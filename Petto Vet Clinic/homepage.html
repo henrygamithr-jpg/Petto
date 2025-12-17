@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Petto Veterinary Clinic Homepage</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../HOMEPAGE/home_page.css">
+</head>
+<body>
+
+    <div id="intro" onclick="revealContent()" class="fixed inset-0 z-50 bg-gradient-to-b from-blue-100 to-blue-300 flex flex-col items-center justify-center text-center cursor-pointer overflow-hidden">
+        <div id="introLogoContainer">
+            <img src="../PHOTOS/pettoLogo.png" alt="Petto Veterinary Clinic Logo" />
+        </div>
+    </div>
+
+    <header id="header" class="bg-[color:var(--header-bg)] text-[color:var(--primary-text)] sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <img id="logoTarget" src="../PHOTOS/headerLogo.png" alt="Petto Logo" class="w-10 h-10" />
+                <span class="text-xl font-extrabold tracking-tight text-white">Petto Veterinary Clinic</span>
+            </div>
+            <nav id="navLinks" class="flex space-x-4 sm:space-x-8 text-sm font-medium">
+                <a id="navAbout" href="about.html" class="hover:text-amber-300 transition duration-150 p-2 rounded-lg nav-link">About</a>
+                <a id="navLogin" href="../SIGNUP_LOGIN/signup_login.html" class="hover:text-amber-300 transition duration-150 p-2 rounded-lg nav-link">Login</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="mainContent" class="py-24 flex items-center justify-center min-h-[calc(100vh-80px)]">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <h2 id="headline" class="text-center text-4xl sm:text-5xl font-extrabold text-[color:var(--text-blue)] mb-12 tracking-tight">
+                <span id="word1" class="headline-word">Caring</span> 
+                <span id="word2" class="headline-word">for</span> 
+                <span id="word3" class="headline-word">Your</span> 
+                <span id="word4" class="headline-word text-amber-500">Furry</span> 
+                <span id="word5" class="headline-word text-amber-500">Friends</span>
+            </h2>
+
+            <div id="card" class="container-card p-8 md:p-16 shadow-2xl mx-auto max-w-2xl">
+                <div class="text-center mb-6">
+                    <img id="cardIcon" src="https://cdn-icons-png.flaticon.com/512/616/616408.png" alt="Pet Icon" class="mx-auto w-20 h-20" />
+                </div>
+
+                <p id="cardText" class="text-lg sm:text-xl text-gray-700 leading-relaxed mb-12 text-center card-stagger">
+                    Welcome to Petto! We treat your pets like family. Our team offers <strong>gentle, expert care</strong> in a warm and welcoming environment. Whether it's a routine checkup or a health concern, we're here to help every paw step of the way.
+                </p>
+
+                <div id="cta" class="text-center card-stagger">
+                    <a href="../SIGNUP_LOGIN/signup_login.html" class="inline-block w-full sm:w-auto">
+                        <button class="btn-primary w-full sm:w-96 px-12 py-4 bg-[color:var(--button-bg)] text-white text-lg font-bold rounded-full shadow-xl focus:outline-none focus:ring-4 focus:ring-blue-500/50 active:scale-[0.98]">
+                            Book an Appointment with us!
+                        </button>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+const transitionTime = 2000; 
+
+function revealContent() {
+    const intro = document.getElementById('intro');
+    const introLogoContainer = document.getElementById('introLogoContainer');
+    const header = document.getElementById('header');
+    const mainContent = document.getElementById('mainContent');
+
+    
+    header.style.display = 'block';
+    mainContent.style.display = 'block';
+
+    
+    introLogoContainer.classList.add('slide-out-diagonal');
+
+    
+    setTimeout(() => {
+        header.classList.add('show');
+        mainContent.classList.add('show');
+        intro.classList.add('hide-screen');
+    }, 100);
+
+    
+    setTimeout(() => {
+        introLogoContainer.remove();
+    }, transitionTime + 50); 
+
+    
+    setTimeout(() => {
+        document.getElementById('navAbout').classList.add('show');
+    }, transitionTime * 0.55); 
+    setTimeout(() => {
+        document.getElementById('navLogin').classList.add('show');
+    }, transitionTime * 0.625); 
+
+    
+    const headlineStartTime = transitionTime + 200; 
+    ['word1', 'word2', 'word3', 'word4', 'word5'].forEach((id, index) => {
+        setTimeout(() => {
+            document.getElementById(id).classList.add('show');
+        }, headlineStartTime + index * 100);
+    });
+
+    
+    const cardStartTime = headlineStartTime + 800; 
+    setTimeout(() => {
+        document.getElementById('cardIcon').classList.add('show');
+    }, cardStartTime);
+    setTimeout(() => {
+        document.getElementById('card').classList.add('show');
+    }, cardStartTime + 100);
+    setTimeout(() => {
+        document.getElementById('cardText').classList.add('show');
+    }, cardStartTime + 500);
+    setTimeout(() => {
+        document.getElementById('cta').classList.add('show');
+    }, cardStartTime + 700);
+
+    
+    setTimeout(() => {
+        intro.remove();
+    }, cardStartTime + 1200);
+}
+    </script>
+
+</body>
+</html>

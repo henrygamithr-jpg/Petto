@@ -1,0 +1,296 @@
+:root {
+    /* Changed font to Arial */
+    font-family: 'Arial', sans-serif;
+}
+
+/* Custom class to manage body padding for the fixed header */
+.fixed-header-body-padding {
+    padding-top: 60px;
+}
+
+/* Apply custom grid structure */
+.product-grid-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    /* Desktop: Name (wide), Stock (narrow), Price (narrow) */
+}
+
+@media (max-width: 768px) {
+    .product-grid-layout {
+        grid-template-columns: 1fr 0.5fr 0.5fr;
+        /* Mobile: Name (wide), Stock (narrow), Price (narrow) */
+    }
+}
+/* --- RETAINED EXISTING INVENTORY-SPECIFIC STYLES --- */
+
+/* Hide the original subcategory tabs container (not used in this layout) */
+.subcategory-tabs {
+    display: none !important;
+}
+
+/* --- NEW: Main Content Area Styles (Converted from Tailwind) --- */
+#main-content-area {
+    background-color: white;
+    margin: 1.25rem auto;
+    padding: 1rem;
+    max-width: 56rem;
+    width: 95%;
+    border-radius: 0.75rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    flex-grow: 1;
+}
+
+@media (min-width: 768px) {
+    #main-content-area {
+        padding: 1.5rem;
+    }
+}
+
+/* --- NEW: Category Tabs Styles (Converted from Tailwind) --- */
+.category-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start; /* Align tabs to the left */
+    border-bottom: 2px solid #e0e0e0; /* Match patient record border */
+    margin-bottom: 1.5rem;
+}
+
+.tab-button {
+    padding: 0.75rem 1.25rem; /* Match patient record padding */
+    font-weight: 600;
+    text-transform: uppercase;
+    transition: all 0.2s ease-in-out;
+    border-radius: 0; /* Remove border radius for a flat look */
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    background-color: transparent; /* Remove background color */
+    border: none; /* Remove all borders initially */
+    border-bottom: 3px solid transparent; /* Add transparent bottom border for transition */
+    margin-bottom: -2px; /* Align with container bottom border */
+    white-space: nowrap;
+}
+
+/* Inactive Tab State */
+.tab-button:not(.active) {
+    color: #6c757d; /* Grayish text for inactive tabs */
+}
+
+.tab-button:not(.active):hover {
+    background-color: #f8f9fa; /* Very light gray on hover */
+    color: #03045e; /* Dark blue text on hover */
+}
+
+/* Active Tab State */
+.tab-button.active {
+    color: #0077b6; /* Medium blue for active tab text */
+    border-bottom-color: #0077b6; /* Medium blue for the active indicator line */
+    background-color: #eef8fc; /* Very light blue background for active tab */
+    /* Add a blue "blur" or "glow" effect */
+    box-shadow: 0 0 10px rgba(0, 119, 182, 0.4); 
+}
+
+/* --- NEW: Subcategory Dropdown Styles (Converted from Tailwind) --- */
+#subcategory-dropdown {
+    padding: 0.25rem;
+    font-size: 0.875rem;
+    border: 2px solid #0e7490; /* border-cyan-700 */
+    border-radius: 0.375rem;
+    background-color: white;
+    color: #03045e; /* text-blue-900 */
+    font-weight: 600;
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%2303045e%22%20d%3D%22M7.41%208.59L12%2013.17l4.59-4.58L18%2010l-6%206-6-6%z%22%2F%3E%3C%2Fsvg%3E');
+    background-repeat: no-repeat;
+    background-position: right 5px center;
+    background-size: 10px;
+    cursor: pointer;
+    outline: none;
+    min-width: 120px;
+}
+
+.tab-button.active #subcategory-dropdown {
+    display: block;
+}
+
+.tab-button:not(.active) #subcategory-dropdown {
+    display: none;
+}
+
+/* --- NEW: Product List Styles (Converted from Tailwind) --- */
+.product-box-container {
+    background-color: white;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); /* shadow-lg */
+    border: 1px solid #f3f4f6; /* border-gray-100 */
+}
+
+.product-list-header {
+    background-color: #03045e; /* bg-blue-900 */
+    color: white;
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.75rem 1rem;
+}
+
+@media (min-width: 768px) {
+    .product-list-header {
+        font-size: 1rem;
+    }
+}
+
+/* --- NEW: Header Column Alignment --- */
+.product-list-header > span:nth-child(1) {
+    text-align: left;
+}
+
+.product-list-header > span:nth-child(2) {
+    text-align: right;
+}
+
+.product-list-header > span:nth-child(3) {
+    text-align: right;
+}
+
+.product-box {
+    align-items: center;
+    font-size: 0.875rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #e5e7eb; /* border-gray-200 */
+    transition: background-color 0.3s;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.product-box:hover {
+    background-color: #ecfeff; /* hover:bg-cyan-50 */
+}
+
+.product-box:last-child {
+    border-bottom: none;
+}
+
+@media (min-width: 768px) {
+    .product-box {
+        font-size: 1rem;
+    }
+}
+
+.product-name {
+    color: #03045e; /* text-blue-900 */
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.stock-qty {
+    text-align: right;
+    color: #374151; /* text-gray-700 */
+    font-weight: 700;
+}
+
+.stock-qty.low-stock {
+    color: #ef4444; /* text-red-500 */
+    font-weight: 800; /* font-extrabold */
+}
+
+.price-val {
+    text-align: right;
+    color: #0e7490; /* text-cyan-700 */
+    font-weight: 600;
+}
+
+/* --- NEW: Message Styles (Converted from Tailwind) --- */
+#initial-loading-message, #loading-message, #no-results-message {
+    padding: 1.5rem;
+    text-align: center;
+    color: #6b7280; /* text-gray-500 */
+}
+
+/* --- NEW: Expiring Product Badge Style --- */
+.expiring-product-badge {
+    display: inline-block;
+    vertical-align: baseline;
+    background-color: #f59e0b; /* Yellow/Amber color */
+    color: #422006; /* Dark brown text for contrast */
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 700; /* Bolder text */
+    margin-left: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 5px rgba(245, 158, 11, 0.4);
+    animation: pulse 2s infinite;
+}
+
+/* --- NEW: Expired Product Badge Style --- */
+.expired-product-badge {
+    display: inline-block;
+    vertical-align: baseline;
+    background-color: #e53e3e; /* Strong Red */
+    color: white;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-left: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 5px rgba(229, 62, 62, 0.5);
+}
+
+/* Animation for the badge to grab attention */
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 2px 5px rgba(245, 158, 11, 0.4);
+    }
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 4px 10px rgba(245, 158, 11, 0.6);
+    }
+    100% {
+        transform: scale(1);
+        box-shadow: 0 2px 5px rgba(245, 158, 11, 0.4);
+    }
+}
+
+/* --- NEW SEARCH BAR STYLES --- */
+
+.inventory-title {
+    font-size: 1.8em;
+    font-weight: bold;
+    color: #03045e;
+    margin-bottom: 15px; /* Slightly less space than the previous element */
+    text-align: center;
+}
+
+.search-container {
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: center;
+}
+
+#searchInput {
+    width: 100%;
+    max-width: 600px;
+    padding: 10px 15px;
+    border-radius: 25px; 
+    border: 1px solid #0077b6;
+    font-size: 1rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: border-color 0.3s, box-shadow 0.3s;
+    outline: none;
+    box-sizing: border-box; /* Crucial for width calculation */
+}
+
+#searchInput:focus {
+    outline: none;
+    border-color: #00b4d8;
+    box-shadow: 0 0 8px rgba(0, 180, 216, 0.5);
+}

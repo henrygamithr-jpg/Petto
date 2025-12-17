@@ -1,0 +1,943 @@
+* {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            /* Light blue/white gradient background to match the design */
+            background: linear-gradient(180deg, #f0f8ff 0%, #b0d0e0 100%);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            /* Thinner Header: Reduced padding-top */
+            padding-top: 50px;
+        }
+
+        /* --- Header Styles --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to right, #03045e, #0077b6);
+            /* Dark Blue Gradient */
+            padding: 5px 20px;
+            /* Thinner Header: Reduced vertical padding */
+            /* CHANGES: Set header to be fixed at the top */
+            position: fixed;
+            top: 0;
+            width: 100%;
+            color: white;
+            z-index: 1000;
+        }
+
+        /* Header Left (Logo & Menu) */
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Menu Container (Hamburger Button) */
+        .menu-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .menu-container:focus,
+        .menu-container:hover {
+            background-color: rgba(202, 240, 248, 0.2);
+            outline: none;
+        }
+
+        .hamburger {
+            display: flex;
+            flex-direction: column;
+            width: 25px;
+            height: 20px;
+            justify-content: space-between;
+        }
+
+        .hamburger span {
+            background: #ffffff;
+            height: 3px;
+            width: 100%;
+            border-radius: 2px;
+        }
+
+        .logo img {
+            width: 100px;
+            /* Thinner Header: Smaller logo */
+            height: auto;
+            border-radius: 4px;
+        }
+
+        /* Dropdown Menu */
+        .dropdown {
+            display: none;
+            flex-direction: column;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: #0077b6;
+            padding: 10px 0;
+            border-radius: 5px;
+            min-width: 180px;
+            z-index: 1000;
+            box-shadow: 0 5px 15px rgba(3, 4, 94, 0.3);
+        }
+
+        .dropdown a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            transition: background-color 0.2s;
+        }
+
+        .dropdown a:hover {
+            background-color: #03045e;
+        }
+
+        .menu-container:hover .dropdown,
+        .menu-container:focus-within .dropdown {
+            display: flex;
+        }
+
+        /* Header Center (Dashboard Title) */
+        .header-center {
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        /* Header Right (Icons) */
+        .header-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+
+        /* --- Icon Overrides (to make them plain white/borderless) --- */
+        .header-right a,
+        .notification-icon {
+            width: auto !important;
+            height: auto !important;
+            background: none !important;
+            border: none !important;
+            border-radius: 0 !important;
+            padding: 0 !important;
+            margin: 0 10px !important;
+            display: inline-block !important;
+            transition: none !important;
+        }
+
+        /* Remove all hover effects */
+        .header-right a:hover,
+        .header-right a:focus,
+        .notification-icon:hover,
+        .notification-icon:focus,
+        .notification-container:hover .notification-icon {
+            background: none !important;
+            color: white !important;
+            box-shadow: none !important;
+            transform: none !important;
+            opacity: 1 !important;
+            outline: none !important;
+        }
+
+        /* Ensure the SVG icons are plain white and sized correctly */
+        .header-right a svg,
+        .notification-icon svg {
+            stroke: white !important;
+            color: white !important;
+            width: 20px !important;
+            height: 20px !important;
+            transition: none !important;
+            stroke-width: 2.5;
+        }
+
+        .notification-container {
+            padding: 0 !important;
+            margin: 0 !important;
+            background: none !important;
+            display: inline-block;
+            position: relative;
+        }
+
+        /* --- Notification Dropdown Styles --- */
+        .notification-badge {
+            position: absolute;
+            top: -3px;
+            right: 5px;
+            background-color: #ff0000;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 5px;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1;
+            min-width: 18px;
+            text-align: center;
+            pointer-events: none;
+            box-shadow: 0 0 5px rgba(3, 4, 94, 0.5);
+            display: block;
+        }
+
+        .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: #0077b6;
+            padding: 5px 0;
+            border-radius: 5px;
+            min-width: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 99999;
+            box-shadow: 0 5px 15px rgba(3, 4, 94, 0.3);
+        }
+
+        .notification-dropdown.show {
+            display: block;
+        }
+
+        .notification-item {
+            color: #caf0f8;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            display: block;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+            white-space: normal;
+            cursor: pointer;
+        }
+
+        .notification-item:hover {
+            background-color: #03045e;
+            color: white;
+        }
+
+        .notification-item.unread {
+            background-color: #caf0f8;
+            color: #03045e;
+            box-shadow: inset 0 0 5px rgba(3, 4, 94, 0.5);
+        }
+
+        .notification-item.unread:hover {
+            background-color: #90e0ef;
+        }
+
+        .notification-item-empty {
+            padding: 10px 15px;
+            text-align: center;
+            color: #caf0f8;
+            font-style: italic;
+        }
+
+        .notification-item.read {
+            background-color: transparent;
+            color: #90e0ef;
+            font-weight: normal;
+        }
+
+        /* --- Special Notification Type Styles (from adminDash) --- */
+        .notification-item.expiring {
+            background-color: #ffdddd;
+            color: #d90429;
+            font-weight: bold;
+            border-left: 4px solid #d90429;
+        }
+
+        .notification-item.expiring.read {
+            background-color: transparent;
+            color: #e56b6f;
+            font-weight: normal;
+            border-left: 4px solid #e56b6f;
+        }
+
+        .notification-item.low-stock {
+            background-color: #fff3d4;
+            color: #856404;
+            font-weight: bold;
+            border-left: 4px solid #ffc107;
+        }
+
+        .notification-item.low-stock.read {
+            background-color: transparent;
+            color: #ffc107;
+            border-left: 4px solid #ffc107;
+            font-weight: normal;
+        }
+
+        .notification-item.expired {
+            background-color: #a4161a;
+            color: #ffffff;
+            font-weight: bold;
+            border-left: 4px solid #660708;
+        }
+
+        /* --- Responsive Styles (Header specific) --- */
+        @media(max-width: 768px) {
+            header {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .header-center {
+                display: none;
+                order: -1;
+                width: 100%;
+                margin-bottom: 10px;
+                text-align: left;
+                font-size: 1.2rem;
+            }
+
+            .header-left {
+                width: 50%;
+                justify-content: flex-start;
+            }
+
+            .header-right {
+                width: 50%;
+                justify-content: flex-end;
+                gap: 10px;
+            }
+
+            /* Icon size adjustment */
+            .header-right a,
+            .notification-icon {
+                /* Resetting the forced auto width/height for responsiveness */
+                width: 36px;
+                height: 36px;
+                margin: 0 5px !important;
+            }
+
+            .header-right a svg,
+            .notification-icon svg {
+                width: 18px !important;
+                height: 18px !important;
+            }
+
+            /* Fix dropdown positioning for mobile */
+            .notification-dropdown {
+                right: 5px !important;
+                left: auto !important;
+                min-width: 280px;
+            }
+        }
+
+/* ------------------------------------------------------------------ */
+/* --- ACTION BAR CONTAINER & BUTTON STYLES (NEW FIXED BAR) --- */
+/* ------------------------------------------------------------------ */
+
+.action-bar-container {
+    position: fixed;
+    top: 60px; /* Panatilihin ang original top mo */
+    right: 0; /* Nakadikit sa kanan */
+    left: 0;  /* Naka-stretch pero kontrolado ng padding */
+    width: auto; /* Huwag pilitin ang 100% */
+    background: transparent; /* Iwasan ang puting bar na nakaharang sa UI */
+    z-index: 999;
+    padding: 10px 20px;
+    display: flex;
+    justify-content: flex-end; /* Dito napanatili ang pwesto ng buttons sa kanan */
+    gap: 15px;
+    pointer-events: none; /* Mahalaga: Para ma-click mo pa rin ang nasa likod ng bar */
+}
+
+/* Para ma-click pa rin ang buttons kahit naka-pointer-events: none ang container */
+.action-bar-container button, 
+.action-bar-container a {
+    pointer-events: auto;
+}
+
+/* Save Button (Now inside the fixed action bar) */
+.save-btn {
+    position: static;
+width: 120px; 
+    
+    display: block;
+    background-color: #03045e;
+    color: white;
+    padding: 8px 15px; 
+    border: 1px solid #03045e;
+    border-radius: 5px; 
+    font-size: 0.9rem;
+font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease-in-out;
+    margin: 0;
+}
+
+.save-btn:hover {
+    background-color: #fff;
+    color: #03045e;
+    border: 1px solid #03045e;
+box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* Add Product Button (Now inside the fixed action bar) */
+.add-product-btn {
+    width: 120px;
+height: auto; 
+    margin: 0; 
+    padding: 8px 15px; 
+    
+    background-color: #00b4d8;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 0.95rem;
+    cursor: pointer;
+box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    transition: background-color 0.2s;
+    flex-shrink: 0;
+}
+
+.add-product-btn:hover {
+    background-color: #0077b6;
+}
+
+/* ------------------------------------------------------------------ */
+/* --- MAIN CONTENT & FORM STYLES --- */
+/* ------------------------------------------------------------------ */
+
+.main-content-wrapper {
+    padding-top: 130px; /* Tumaas ito (50px header + 60px action bar + extra space) */
+    padding-bottom: 20px;
+    padding-left: 20px;
+    padding-right: 20px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+#productFormsContainer, 
+.form-and-button-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    max-width: 450px; /* Mas malapad nang kaunti para sa readability */
+}
+
+#productFormsContainer {
+    position: static; 
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+max-width: 500px; 
+}
+
+.product-container {
+    max-width: 100%; 
+    margin: 0; 
+    background: white;
+    border-radius: 8px; 
+    padding: 15px 20px;
+box-shadow: 0 3px 10px rgba(3, 4, 94, 0.25);
+}
+
+/* --- GENERAL FORM STYLES --- */
+h2 {
+    font-size: 1rem;
+margin-top: 0;
+    color: #03045e;
+    margin-bottom: 6px; 
+}
+
+/* NEW: Styles for the new H3/Button container */
+.product-header-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px; 
+    margin-bottom: 15px;
+}
+
+h3 {
+    text-align: left; /* Changed from center to left for use in flex container */
+    color: #0077b6 !important;
+    margin-top: 0; /* Adjusted for use within the control div */
+    font-size: 0.9rem;
+    flex-grow: 1; /* Allows h3 to take up available space */
+}
+
+/* NEW: Style for the Remove Button */
+.remove-product-btn {
+    background-color: #ff3366; /* Red color for delete action */
+    color: white;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: bold;
+    transition: background-color 0.2s, transform 0.1s;
+    display: none; /* Hidden by default in the template, shown by JS on clone */
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+/* Module Modal Styles */
+        #moduleModal.modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 50;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+
+        #moduleModal.modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+       #moduleModal .modal-content {
+    background-color: white;
+    border-radius: 0.5rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    width: 95%; /* Mas malapad sa mobile */
+    max-width: 42rem;
+    max-height: 85vh; /* Limit sa taas para mag-scroll ang loob */
+    overflow-y: auto;
+    padding: 1.5rem;
+    transform: scale(0.95);
+    transition: transform 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+        #moduleModal.modal-overlay.show .modal-content {
+            transform: scale(1);
+        }
+
+        #moduleModal .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        #moduleModal .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        /* --- NEW: Styles for Module Modal from adminDash --- */
+        #moduleModal.modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 1050;
+            /* Higher than header */
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+
+        #moduleModal.modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        #moduleModal .modal-content {
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 42rem;
+            max-height: 90vh;
+            padding: 1.5rem;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #moduleModal.modal-overlay.show .modal-content {
+            transform: scale(1);
+        }
+
+        #moduleModal .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        #moduleModal .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        #moduleModal #moduleModalCloseBtn {
+            color: #6b7280;
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        #moduleModal #moduleModalCloseBtn:hover {
+            color: #1f2937;
+        }
+
+        #moduleGrid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        @media (min-width: 640px) {
+            #moduleGrid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 1024px) {
+            #moduleGrid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        .module-btn {
+            display: block;
+            text-align: center;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.2s, transform 0.1s;
+            text-decoration: none;
+        }
+
+        .module-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .module-btn p {
+            margin: 0;
+        }
+
+        .module-btn.bg-blue-100 {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .module-btn.bg-blue-100:hover {
+            background-color: #bfdbfe;
+        }
+
+        .module-btn.bg-yellow-100 {
+            background-color: #fef9c3;
+            color: #854d0e;
+        }
+
+        .module-btn.bg-yellow-100:hover {
+            background-color: #fef08a;
+        }
+
+        .module-btn.bg-green-100 {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .module-btn.bg-green-100:hover {
+            background-color: #a7f3d0;
+        }
+
+        .module-btn.bg-purple-100 {
+            background-color: #f3e8ff;
+            color: #6b21a8;
+        }
+
+        .module-btn.bg-purple-100:hover {
+            background-color: #e9d5ff;
+        }
+
+        .module-btn.bg-red-100 {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .module-btn.bg-red-100:hover {
+            background-color: #fecaca;
+        }
+
+
+        #moduleModal #moduleModalCloseBtn {
+            color: #6b7280;
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        #moduleModal #moduleModalCloseBtn:hover {
+            color: #1f2937;
+        }
+
+        #moduleGrid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        @media (min-width: 640px) {
+            #moduleGrid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 1024px) {
+            #moduleGrid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        .module-btn {
+            display: block;
+            text-align: center;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.2s, transform 0.1s;
+            text-decoration: none;
+        }
+
+        .module-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .module-btn.bg-blue-100 {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .module-btn.bg-blue-100:hover {
+            background-color: #bfdbfe;
+        }
+
+        .module-btn.bg-green-100 {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .module-btn.bg-green-100:hover {
+            background-color: #a7f3d0;
+        }
+
+        .module-btn.bg-purple-100 {
+            background-color: #f3e8ff;
+            color: #6b21a8;
+        }
+
+        .module-btn.bg-purple-100:hover {
+            background-color: #e9d5ff;
+        }
+
+        .module-btn.bg-red-100 {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .module-btn.bg-red-100:hover {
+            background-color: #fecaca;
+        }
+
+        .patients-list-btn {
+            display: block;
+            text-align: center;
+            padding: 1rem;
+            background-color: #fef9c3;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            color: #854d0e;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .patients-list-btn:hover {
+            background-color: #fef08a;
+        }
+/* Show the template button as flex only if JavaScript decides to */
+#removeButton_1 {
+    display: none; 
+}
+
+.remove-product-btn:hover {
+    background-color: #e00040;
+    transform: translateY(-1px);
+}
+
+.remove-product-btn i {
+    font-size: 0.8rem;
+    color: white;
+}
+
+
+.subtext {
+    font-size: 0.75rem; 
+    color: #0077b6;
+    margin-bottom: 10px; 
+}
+
+.form-row-2,
+.form-row-3 {
+    display: flex;
+    gap: 10px;
+margin-bottom: 8px; 
+    flex-wrap: wrap; 
+}
+
+.form-row-2 .form-group,
+.form-row-3 .form-group {
+    flex: 1 1 0; 
+    margin-bottom: 0;
+}
+
+.form-group {
+    margin-bottom: 8px; 
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    font-size: 0.75rem; 
+    margin-bottom: 2px;
+color: #03045e;
+}
+
+input[type="text"],
+input[type="number"],
+select,
+textarea,
+input[type="date"] {
+    width: 100%;
+    padding: 4px; 
+    font-size: 0.8rem; 
+    background-color: #f8ffff;
+    border: 1px solid #90e0ef;
+border-radius: 4px; 
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s ease;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+select:focus,
+textarea:focus,
+input[type="date"]:focus {
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.1), 0 0 3px #00b4d8;
+    border-color: #00b4d8;
+outline: none;
+}
+
+textarea {
+    resize: vertical;
+}
+
+.photo-upload {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+justify-content: center;
+    border: 1px dashed #00b4d8; 
+    padding: 20px; 
+    border-radius: 6px; 
+    background-color: #f0f8ff;
+    cursor: pointer;
+    margin-bottom: 10px;
+}
+
+.photo-upload i {
+    font-size: 1.2rem; 
+    color: #0077b6;
+}
+
+.photo-upload span {
+    margin-top: 5px; 
+    font-size: 0.75rem;
+color: #0077b6;
+}
+
+.unit-switch-container {
+    display: flex;
+    align-items: center;
+    gap: 10px; 
+    flex-wrap: wrap;
+    padding: 5px;
+border: 1px solid #00b4d8;
+    border-radius: 5px;
+}
+
+.unit-option {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.unit-text {
+    font-weight: bold;
+    font-size: 0.75rem; 
+    color: #03045e;
+    min-width: 50px;
+    margin-bottom: 0;
+}
+
+.unit-option label {
+    display: inline;
+    margin-bottom: 0;
+}
+
+/* --- RESPONSIVE STYLES --- */
+@media (max-width: 768px) {
+    .main-content-wrapper {
+        align-items: center;
+}
+    
+    .action-bar-container {
+        top: 55px; /* Bahagyang adjustment para sa mobile header */
+        padding: 10px;
+        gap: 10px;
+    }
+    .save-btn, .add-product-btn {
+        width: auto; /* Hayaan silang mag-shrink base sa text */
+        min-width: 100px;
+        font-size: 0.8rem;
+        padding: 6px 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .form-row-2, .form-row-3 {
+        display: block; /* I-stack ang input fields nang patayo */
+    }
+    
+    .form-row-2 .form-group,
+    .form-row-3 .form-group {
+        margin-bottom: 8px;
+}
+}

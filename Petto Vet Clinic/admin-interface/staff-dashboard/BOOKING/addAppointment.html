@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Clinic Staff Appointment Booking</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <script type="module" src="../../../SIGNUP_LOGIN/firebase_config.js"></script>
+    <script type="module" src="../../../SIGNUP_LOGIN/firebase_auth.js"></script>
+    <script type="module" src="../../../SIGNUP_LOGIN/firebase_appointments.js"></script> 
+
+    <style>
+        /* RESET AND BASE STYLES */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(180deg, #f0f8ff 0%, #b0d0e0 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            /* MODIFIED: Add padding-top to account for fixed header */
+            padding-top: 50px; /* Adjust based on header height */
+            padding-left: 20px;
+            padding-right: 20px;
+            box-sizing: border-box;
+        }
+
+
+        /* --- Header Styles --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to right, #03045e, #0077b6);
+            /* Dark Blue Gradient */
+            padding: 5px 20px;
+            /* Thinner Header: Reduced vertical padding */
+            /* CHANGES: Set header to be fixed at the top */
+            position: fixed;
+            top: 0;
+            width: 100%;
+            color: white;
+            z-index: 1000;
+        }
+
+        /* Header Left (Logo & Menu) */
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Menu Container (Hamburger Button) */
+        .menu-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .menu-container:focus,
+        .menu-container:hover {
+            background-color: rgba(202, 240, 248, 0.2);
+            outline: none;
+        }
+
+        .hamburger {
+            display: flex;
+            flex-direction: column;
+            width: 25px;
+            height: 20px;
+            justify-content: space-between;
+        }
+
+        .hamburger span {
+            background: #ffffff;
+            height: 3px;
+            width: 100%;
+            border-radius: 2px;
+        }
+
+        .logo img {
+            width: 100px;
+            /* Thinner Header: Smaller logo */
+            height: auto;
+            border-radius: 4px;
+        }
+
+        /* Dropdown Menu */
+        .dropdown {
+            display: none;
+            flex-direction: column;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: #0077b6;
+            padding: 10px 0;
+            border-radius: 5px;
+            min-width: 180px;
+            z-index: 1000;
+            box-shadow: 0 5px 15px rgba(3, 4, 94, 0.3);
+        }
+
+        .dropdown a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            transition: background-color 0.2s;
+        }
+
+        .dropdown a:hover {
+            background-color: #03045e;
+        }
+
+        .menu-container:hover .dropdown,
+        .menu-container:focus-within .dropdown {
+            display: flex;
+        }
+
+        /* Header Center (Dashboard Title) */
+        .header-center {
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        /* Header Right (Icons) */
+        .header-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+
+        /* --- Icon Overrides (to make them plain white/borderless) --- */
+        .header-right a,
+        .notification-icon {
+            width: auto !important;
+            height: auto !important;
+            background: none !important;
+            border: none !important;
+            border-radius: 0 !important;
+            padding: 0 !important;
+            margin: 0 10px !important;
+            display: inline-block !important;
+            transition: none !important;
+        }
+
+        /* Remove all hover effects */
+        .header-right a:hover,
+        .header-right a:focus,
+        .notification-icon:hover,
+        .notification-icon:focus,
+        .notification-container:hover .notification-icon {
+            background: none !important;
+            color: white !important;
+            box-shadow: none !important;
+            transform: none !important;
+            opacity: 1 !important;
+            outline: none !important;
+        }
+
+        /* Ensure the SVG icons are plain white and sized correctly */
+        .header-right a svg,
+        .notification-icon svg {
+            stroke: white !important;
+            color: white !important;
+            width: 20px !important;
+            height: 20px !important;
+            transition: none !important;
+            stroke-width: 2.5;
+        }
+
+        .notification-container {
+            padding: 0 !important;
+            margin: 0 !important;
+            background: none !important;
+            display: inline-block;
+            position: relative;
+        }
+
+        /* --- Notification Dropdown Styles --- */
+        .notification-badge {
+            position: absolute;
+            top: -3px;
+            right: 5px;
+            background-color: #ff0000;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 5px;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1;
+            min-width: 18px;
+            text-align: center;
+            pointer-events: none;
+            box-shadow: 0 0 5px rgba(3, 4, 94, 0.5);
+            display: block;
+        }
+
+        .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: #0077b6;
+            padding: 5px 0;
+            border-radius: 5px;
+            min-width: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 99999;
+            box-shadow: 0 5px 15px rgba(3, 4, 94, 0.3);
+        }
+
+        .notification-dropdown.show {
+            display: block;
+        }
+
+        .notification-item {
+            color: #caf0f8;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            display: block;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+            white-space: normal;
+            cursor: pointer;
+        }
+
+        .notification-item:hover {
+            background-color: #03045e;
+            color: white;
+        }
+
+        .notification-item.unread {
+            background-color: #caf0f8;
+            color: #03045e;
+            box-shadow: inset 0 0 5px rgba(3, 4, 94, 0.5);
+        }
+
+        .notification-item.unread:hover {
+            background-color: #90e0ef;
+        }
+
+        .notification-item-empty {
+            padding: 10px 15px;
+            text-align: center;
+            color: #caf0f8;
+            font-style: italic;
+        }
+
+        .notification-item.read {
+            background-color: transparent;
+            color: #90e0ef;
+            font-weight: normal;
+        }
+
+        /* --- Special Notification Type Styles (from adminDash) --- */
+        .notification-item.expiring {
+            background-color: #ffdddd;
+            color: #d90429;
+            font-weight: bold;
+            border-left: 4px solid #d90429;
+        }
+
+        .notification-item.expiring.read {
+            background-color: transparent;
+            color: #e56b6f;
+            font-weight: normal;
+            border-left: 4px solid #e56b6f;
+        }
+
+        .notification-item.low-stock {
+            background-color: #fff3d4;
+            color: #856404;
+            font-weight: bold;
+            border-left: 4px solid #ffc107;
+        }
+
+        .notification-item.low-stock.read {
+            background-color: transparent;
+            color: #ffc107;
+            border-left: 4px solid #ffc107;
+            font-weight: normal;
+        }
+
+        .notification-item.expired {
+            background-color: #a4161a;
+            color: #ffffff;
+            font-weight: bold;
+            border-left: 4px solid #660708;
+        }
+
+        /* --- Responsive Styles (Header specific) --- */
+        @media(max-width: 768px) {
+            header {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .header-center {
+                display: none;
+                order: -1;
+                width: 100%;
+                margin-bottom: 10px;
+                text-align: left;
+                font-size: 1.2rem;
+            }
+
+            .header-left {
+                width: 50%;
+                justify-content: flex-start;
+            }
+
+            .header-right {
+                width: 50%;
+                justify-content: flex-end;
+                gap: 10px;
+            }
+
+            /* Icon size adjustment */
+            .header-right a,
+            .notification-icon {
+                /* Resetting the forced auto width/height for responsiveness */
+                width: 36px;
+                height: 36px;
+                margin: 0 5px !important;
+            }
+
+            .header-right a svg,
+            .notification-icon svg {
+                width: 18px !important;
+                height: 18px !important;
+            }
+
+            /* Fix dropdown positioning for mobile */
+            .notification-dropdown {
+                right: 5px !important;
+                left: auto !important;
+                min-width: 280px;
+            }
+        }
+        /* Module Modal Styles */
+        #moduleModal.modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 50;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+
+        #moduleModal.modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        #moduleModal .modal-content {
+            background-color: #fff;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            width: 90%;
+            max-width: 42rem;
+            padding: 1.5rem;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+
+        #moduleModal.modal-overlay.show .modal-content {
+            transform: scale(1);
+        }
+
+        #moduleModal .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        #moduleModal .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        /* --- NEW: Styles for Module Modal from adminDash --- */
+        #moduleModal.modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 1050;
+            /* Higher than header */
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+
+        #moduleModal.modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        #moduleModal .modal-content {
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 42rem;
+            max-height: 90vh;
+            padding: 1.5rem;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #moduleModal.modal-overlay.show .modal-content {
+            transform: scale(1);
+        }
+
+        #moduleModal .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        #moduleModal .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        #moduleModal #moduleModalCloseBtn {
+            color: #6b7280;
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        #moduleModal #moduleModalCloseBtn:hover {
+            color: #1f2937;
+        }
+
+        #moduleGrid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        @media (min-width: 640px) {
+            #moduleGrid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 1024px) {
+            #moduleGrid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        .module-btn {
+            display: block;
+            text-align: center;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.2s, transform 0.1s;
+            text-decoration: none;
+        }
+
+        .module-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .module-btn p {
+            margin: 0;
+        }
+
+        .module-btn.bg-blue-100 {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .module-btn.bg-blue-100:hover {
+            background-color: #bfdbfe;
+        }
+
+        .module-btn.bg-yellow-100 {
+            background-color: #fef9c3;
+            color: #854d0e;
+        }
+
+        .module-btn.bg-yellow-100:hover {
+            background-color: #fef08a;
+        }
+
+        .module-btn.bg-green-100 {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .module-btn.bg-green-100:hover {
+            background-color: #a7f3d0;
+        }
+
+        .module-btn.bg-purple-100 {
+            background-color: #f3e8ff;
+            color: #6b21a8;
+        }
+
+        .module-btn.bg-purple-100:hover {
+            background-color: #e9d5ff;
+        }
+
+        .module-btn.bg-red-100 {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .module-btn.bg-red-100:hover {
+            background-color: #fecaca;
+        }
+
+
+        #moduleModal #moduleModalCloseBtn {
+            color: #6b7280;
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        #moduleModal #moduleModalCloseBtn:hover {
+            color: #1f2937;
+        }
+
+        #moduleGrid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        @media (min-width: 640px) {
+            #moduleGrid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 1024px) {
+            #moduleGrid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        .module-btn {
+            display: block;
+            text-align: center;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.2s, transform 0.1s;
+            text-decoration: none;
+        }
+
+        .module-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .module-btn.bg-blue-100 {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .module-btn.bg-blue-100:hover {
+            background-color: #bfdbfe;
+        }
+
+        .module-btn.bg-green-100 {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .module-btn.bg-green-100:hover {
+            background-color: #a7f3d0;
+        }
+
+        .module-btn.bg-purple-100 {
+            background-color: #f3e8ff;
+            color: #6b21a8;
+        }
+
+        .module-btn.bg-purple-100:hover {
+            background-color: #e9d5ff;
+        }
+
+        .module-btn.bg-red-100 {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .module-btn.bg-red-100:hover {
+            background-color: #fecaca;
+        }
+
+        .patients-list-btn {
+            display: block;
+            text-align: center;
+            padding: 1rem;
+            background-color: #fef9c3;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            color: #854d0e;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .patients-list-btn:hover {
+            background-color: #fef08a;
+        }
+        /* --- Container Adjustments to hold the full Appointment Form --- */
+        .dashboard-container {
+            text-align: center;
+            padding: 20px;
+            width: 100%;
+            max-width: 800px;
+            /* Max width to contain the form */
+        }
+
+        .access-container {
+            /* Sign-up specific styling applied to the main box */
+            background-color: #daeaf8;
+            box-shadow: 0 4px 8px #2446b5;
+            border-radius: 10px;
+            padding: 30px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        /* Forms are hidden/shown based on JS */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Main Welcome Header */
+        h1#main-header {
+            color: #00bfff;
+            font-size: 2em;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        /* Appointment Form Header (inside the container) */
+        .form-container h1 {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #5b75e6;
+        }
+
+        /* --- Toggle Buttons (Tabs) --- */
+        .toggle-buttons {
+            display: flex;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid #007bff;
+        }
+
+        .toggle-buttons button {
+            flex: 1;
+            padding: 10px 15px;
+            border: none;
+            background-color: #e9ecef;
+            color: #333;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .toggle-buttons button.active {
+            background-color: #007bff;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* --- General Form and Input Styles --- */
+        .form-container,
+        .form-box {
+            padding: 0;
+            /* Remove padding from inner forms */
+        }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .input-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group.full-width {
+            flex: none;
+            width: 100%;
+        }
+
+        label {
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 5px;
+            text-align: left;
+            /* Ensure labels align left */
+        }
+
+        input:not([type="submit"]),
+        textarea,
+        select {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Search Bar Specific Styling */
+        #patient-search-container {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        #patientSearchInput {
+            padding-left: 40px;
+            /* Make space for the icon */
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="%23999" d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.1-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: 10px center;
+            background-size: 20px;
+        }
+
+        /* Register form specific input styling (for consistency) */
+        #register-form-box input[type="email"],
+        #register-form-box input[type="password"],
+        #register-form-box input[type="text"],
+        #register-form-box input[type="tel"] {
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #999;
+            border-radius: 8px;
+            width: 100%; /* Ensure full width inside the form box */
+            box-sizing: border-box;
+        }
+
+
+        /* --- Register Button Style --- */
+        #register-form-box button[type="button"] {
+            width: 100%;
+            padding: 12px;
+            background-color: #567ef7;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+
+        #register-form-box button[type="button"]:hover {
+            background-color: #2878d0;
+        }
+
+        /* --- Appointment Submit Button Style (MATCHES JS NAME) --- */
+        .submit-button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 25px;
+            background-color: #5b75e6;
+            /* The default blue for the button */
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .submit-button:hover:not([disabled]) {
+            background-color: #4a64d1;
+        }
+
+        .submit-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Styling for Service Checkboxes (for better display) */
+        .service-options-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .service-label {
+            display: flex;
+            align-items: center;
+            font-weight: normal;
+            /* Override bold style for individual labels */
+            color: #333;
+        }
+
+        .service-checkbox {
+            margin-right: 8px;
+            /* Custom color for checkbox */
+            accent-color: #567ef7;
+        }
+        
+        /* --- New Styles for Pet Card Selection --- */
+        .pet-selection-panel {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .pet-card-label {
+            display: block;
+            cursor: pointer;
+            flex: 1 1 calc(50% - 10px); /* Two cards per row on larger screens */
+            max-width: calc(50% - 10px);
+            box-sizing: border-box;
+        }
+
+        .pet-radio-input {
+            display: none; /* Hide the actual radio button */
+        }
+
+        .pet-card-content {
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            padding: 15px;
+            transition: border-color 0.2s, background-color 0.2s;
+            background-color: #fff;
+            text-align: left;
+        }
+
+        .pet-radio-input:checked + .pet-card-content {
+            border-color: #007bff; /* Blue border when selected */
+            background-color: #e6f7ff; /* Light blue background when selected */
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+        }
+
+        .pet-card-content h4 {
+            margin-top: 0;
+            margin-bottom: 5px;
+            color: #5b75e6;
+            font-size: 1.1em;
+        }
+
+        .pet-card-content p {
+            margin: 0;
+            font-size: 0.9em;
+            color: #555;
+        }
+        
+        .text-prompt, .text-loading, .text-error {
+            width: 100%;
+            padding: 10px;
+            text-align: center;
+            color: #777;
+            font-style: italic;
+        }
+        
+        .register-pet-button {
+            display: inline-block;
+            padding: 8px 15px;
+            background-color: #567ef7;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+
+        /* --- Responsiveness --- */
+        @media (max-width: 640px) {
+            .dashboard-container {
+                max-width: 100%;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .input-group {
+                margin-bottom: 15px;
+            }
+            
+            .pet-card-label {
+                flex: 1 1 100%; /* Single card per row on small screens */
+                max-width: 100%;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+<header>
+        <div class="header-left">
+            <div class="menu-container" tabindex="0">
+                <div class="hamburger" aria-label="Menu" role="button" tabindex="0">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="dropdown">
+                    <a href="#" id="userNameDisplay" class="font-bold">Loading...</a>
+                    <a href="#" id="moduleDisplayLink" class="font-bold">Modules</a>
+                    <a href="#" id="logoutLink">Log Out</a>
+                </div>
+            </div>
+
+            <div class="logo">
+                <a id="logoLink" href=""><img src="../../../PHOTOS/headerLogo.png" alt="Petto Logo" /></a>
+            </div>
+        </div>
+
+        <div class="header-center">Add Appointment</div>
+
+        <div class="header-right">
+            <a href="../staffUseriInfo.html" aria-label="Profile" title="Profile">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                </svg>
+            </a>
+
+            <!-- Notification Container Structure -->
+            <div class="notification-container" tabindex="0" id="notificationContainer">
+                <span class="notification-icon" aria-label="Notifications" title="Notifications">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.332A8.938 8.938 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.938 8.938 0 0 1-2.31 5.07c.8 3.553 4.148 5.75 7.972 5.75a24.148 24.148 0 0 0 5.454-1.332Zm-4.464 2.593a.75.75 0 0 0 1.5 0h-1.5Z" />
+                    </svg>
+                    <!-- Badge for unread count -->
+                    <span class="notification-badge" id="notificationBadge" style="display: none;"></span>
+
+                    <!-- Dropdown Content -->
+                    <div class="notification-dropdown" id="notificationDropdown">
+                    </div>
+                </span>
+            </div>
+            <!-- End Notification Container -->
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <div class="access-container" id="client-access-box">
+
+            <div class="toggle-buttons">
+                <button id="existing-client-btn" class="active">Book Appointment</button>
+                <button id="register-tab" data-form="register">New Client Sign Up</button>
+            </div>
+
+            <div class="form-container" id="appointment-form-box">
+
+                <h1>Book a Pet Appointment</h1>
+
+                <div id="patient-search-container" class="input-group full-width">
+                    <label for="patientSearchInput">Search Client Name</label>
+                    <input type="search" id="patientSearchInput" list="patient-suggestions"
+                        placeholder="Type client's full name to pre-fill form">
+                    <datalist id="patient-suggestions">
+                    </datalist>
+                </div>
+      
+                <form id="appointment-form">
+
+                    <!-- MODIFIED: Pet Selection is now a container for cards -->
+                    <div class="input-group full-width">
+                        <h3 class="panel-heading">Select Pet for Appointment</h3>
+                        <div id="pet-selection-container" class="pet-selection-panel form-group">
+                            <p class="text-prompt">Search for a client above to load pet list.</p>
+                        </div>
+                    </div>
+                    <!-- END MODIFIED BLOCK -->
+
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label for="firstName">First Name</label>
+                            <input type="text" id="firstName" required>
+                        </div>
+ 
+                        <div class="input-group">
+                            <label for="lastName">Last Name</label>
+                            <input type="text" id="lastName" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label for="date">Appointment Date</label>
+                            <input type="date" id="date" required>
+                        </div>
+                        <div class="input-group" id="time-container">
+                            <label for="time-select">Available Appointment Times:</label>
+                            <p class="time-prompt">Select date and services.</p>
+                        </div>
+                    </div>
+
+                    <div class="input-group full-width">
+                        <label>Select Services 
+                            (Required)</label>
+                        <div id="service-options" class="service-options-group">
+                            <label class="service-label"><input type="checkbox" name="service" value="Check-up"
+                                        class="service-checkbox"> Check-up</label>
+                            <label class="service-label"><input type="checkbox" name="service" value="Vaccination"
+                                        class="service-checkbox"> Vaccination</label>
+                            <label class="service-label"><input type="checkbox" name="service" value="Deworming"
+                                        class="service-checkbox"> Deworming</label>
+                            <label class="service-label"><input type="checkbox" name="service" value="Surgery"
+                                        class="service-checkbox"> Surgery
+                                (Consultation)</label>
+                        </div>
+                    </div>
+
+      
+                    <div class="input-group full-width">
+                        <label for="medicalHistory">Reason for Visit / Medical History</label>
+                        <textarea id="medicalHistory" rows="4"
+                            placeholder="e.g., Annual check-up, limping since yesterday, due for rabies shot"></textarea>
+                    </div>
+
+     
+                    <button type="submit" class="submit-button" disabled>Book Appointment</button>
+
+                </form>
+            </div>
+
+
+            <!-- MODIFIED: Detailed Client Sign Up Form -->
+            <div id="register-form-box" class="form-box hidden">
+                <h2>New Client Sign Up</h2>
+                <form id="register-form">
+                    <label for="fullname-reg">Full Name:</label>
+                    <input type="text" id="fullname-reg" name="fullname" placeholder="Enter full name" required />
+
+                    <label for="email-reg">Email:</label>
+                    <input type="email" id="email-reg" name="email" placeholder="Enter your email" required />
+
+                    <label for="phoneNum-reg">Phone Number (11 digits):</label>
+                    <input 
+                        type="tel" 
+                        id="phoneNum-reg" 
+                        name="phoneNum" 
+                        placeholder="e.g., 09171234567" 
+                        required 
+                        pattern="[0-9]{11}" 
+                        maxlength="11" 
+                        title="Phone number must be exactly 11 numeric digits (e.g., 09171234567)." 
+                    />
+
+                    <label for="username-reg">Username:</label>
+                    <input type="text" id="username-reg" name="username" placeholder="Choose a username" required />
+                    
+                    <label for="password-reg">Password:</label>
+                    <input type="password" id="password-reg" name="password" placeholder="Create a password" required />
+
+                    <label for="confirmPass-reg">Confirm Password:</label>
+                    <input type="password" id="confirmPass-reg" name="confirmPass" placeholder="Confirm your password" required />
+                    
+                    <button onclick="signUp()" id="register-submit" type="button">Sign Up</button>
+                    <div id="message"></div>
+                </form>
+            </div>
+            <!-- END MODIFIED BLOCK -->
+
+        </div>
+    </div>
+
+    <!-- MODULE MODAL HTML -->
+    <div id="moduleModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Select a Module</h3>
+                <button id="moduleModalCloseBtn">&times;</button>
+            </div>
+            <div id="moduleGrid">
+                <!-- Staff Modules -->
+                <a href="./addAppointment.html" class="module-btn staff-module bg-blue-100">
+                    <p>Add Appointment</p>
+                </a>
+                <a href="../../staff-dashboard/BOOKING/appointmentCalendar.html" class="module-btn staff-module bg-blue-100">
+                    <p>Appointments Calendar</p>
+                </a>
+                <a href="../register-pet/registerPet.html" class="module-btn staff-module bg-yellow-100">
+                    <p>Register Pet</p>
+                </a>
+                <a href="../../patientRecord/patientList.html" class="module-btn staff-module bg-yellow-100">
+                    <p>Patients List</p>
+                </a>
+                <a href="../add pet products/addProducts.html" class="module-btn staff-module bg-green-100">
+                    <p>Add Products</p>
+                </a>
+                <a href="../inventory Module/inventoryCategories.html" class="module-btn staff-module bg-green-100">
+                    <p>Inventory</p>
+                </a>
+                <a href="../../admin-dashboard/arrivedPatients/arrivedPatients.html" class="module-btn staff-module bg-purple-100">
+                    <p>Arrived/Finished Patients</p>
+                </a>
+                <a href="../../feedback/feedbacks.html" class="module-btn staff-module bg-purple-100">
+                    <p>Feedback</p>
+                </a>
+
+                <!-- Admin Modules -->
+                 <a href="../../patientRecord/staffList.html" class="module-btn admin-module bg-yellow-100">
+                    <p>Staff List</p>
+                </a>
+                <a href="../../reports/reportsSummary.html" class="module-btn staff-module bg-red-100">
+                    <p>Reports</p>
+                </a>
+                <a href="../../../SIGNUP_LOGIN/adminSignup.html" class="module-btn admin-module bg-red-100">
+                    <p>Register Staff/Admin</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+
+    <script type="module">
+        // Import the required functions from your Firebase modules
+        import { fetchAllClients, fetchOwnerPets } from "../../../SIGNUP_LOGIN/firebase_auth.js";
+        import { serverTimestamp, db, auth, fetchUserData } from "../../../SIGNUP_LOGIN/firebase_config.js";
+        import { collection, addDoc, doc, getDoc, updateDoc, writeBatch, query, orderBy, getDocs, deleteDoc, onSnapshot, where } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+        // Note: signOut is imported but was unused. It's needed for the header logout.
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+        // Global variables to store fetched client data and the currently selected client's ID
+        let ALL_CLIENT_RECORDS = [];
+        let CURRENT_CLIENT_ID = null; // Critical: Holds the UID of the client whose appointment is being booked
+        let CURRENT_PET_ID = null; // NEW: Holds the ID of the selected pet
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const appointmentFormBox = document.getElementById('appointment-form-box');
+            const existingClientBtn = document.getElementById('existing-client-btn'); 
+            const registerTab = document.getElementById('register-tab');
+            const registerFormBox = document.getElementById('register-form-box');
+
+            
+            const registerForm = document.getElementById('register-form');
+            const messageDiv = document.getElementById('message');
+
+            // ELEMENTS FOR STAFF SEARCH AND APPOINTMENT FORM
+            const staffBookingForm = document.getElementById('appointment-form');
+            const patientSearchInput = document.getElementById('patientSearchInput');
+            const patientSuggestionsDatalist = document.getElementById('patient-suggestions');
+      
+            // const petNameSelect = document.getElementById('petId'); // REMOVED: Replaced with dynamic radio buttons
+            const firstNameInput = document.getElementById('firstName');
+            const lastNameInput = document.getElementById('lastName');
+            const emailInput = document.getElementById('email');
+            const phoneInput = document.getElementById('phone');
+            const dateInput = document.getElementById('date');
+            const serviceOptions = document.getElementById('service-options');
+            const timeContainer = document.getElementById('time-container');
+            const submitButton = document.querySelector('.submit-button');
+            const petContainer = document.getElementById('pet-selection-container'); // NEW REFERENCE
+
+            let CURRENT_USER_NAME = 'Staff'; // Default user name
+
+// Notification variables
+const notificationBadge = document.getElementById('notificationBadge');
+const notificationDropdown = document.getElementById('notificationDropdown');
+let notificationListener = null;
+
+// --- NOTIFICATION UTILITY FUNCTIONS ---
+const formatTimestamp = (firestoreTimestamp) => {
+    if (!firestoreTimestamp || typeof firestoreTimestamp.toDate !== 'function') return 'Unknown Time';
+    return firestoreTimestamp.toDate().toLocaleString(undefined, {
+        year: 'numeric', month: 'short', day: 'numeric',
+        hour: '2-digit', minute: '2-digit', hour12: true
+    });
+};
+function renderNotifications(notifications) {
+    notificationDropdown.innerHTML = `<div class="notification-item-header" style="padding: 10px 15px; font-weight: bold; color: white; border-bottom: 1px solid rgba(255, 255, 255, 0.4);">Notifications</div>`;
+    const unreadCount = notifications.filter(n => !n.read).length;
+
+    if (notifications.length === 0) {
+        notificationDropdown.insertAdjacentHTML('beforeend', `<div class="notification-item-empty">No new notifications.</div>`);
+    } else {
+        notifications.forEach(notif => {
+            const isRead = notif.read;
+            const item = document.createElement('div');
+            item.classList.add('notification-item');
+            if (!isRead) item.classList.add('unread'); else item.classList.add('read');
+
+            // Add special classes for different notification types
+            if (notif.type === 'PRODUCT_EXPIRING') item.classList.add('expiring');
+            if (notif.type === 'LOW_STOCK') item.classList.add('low-stock');
+            if (notif.type === 'PRODUCT_EXPIRED') item.classList.add('expired');
+
+            const timestampColor = isRead ? '#666' : '#0077b6';
+            item.innerHTML = `
+                        <div style="font-weight: ${isRead ? 'normal' : 'bold'};">${notif.message}</div>
+                        <div style="font-size: 0.75rem; color: ${timestampColor}; margin-top: 3px;">${formatTimestamp(notif.timestamp)}</div>
+                    `;
+
+            item.addEventListener('click', async () => {
+                if (!isRead) {
+                    await updateDoc(doc(db, "Notifications", notif.id), { read: true });
+                }
+                if (notif.link) {
+                    window.location.href = notif.link;
+                }
+            });
+            notificationDropdown.appendChild(item);
+        });
+    }
+
+    if (unreadCount > 0) {
+        notificationBadge.textContent = unreadCount;
+        notificationBadge.style.display = 'block';
+    } else {
+        notificationBadge.style.display = 'none';
+    }
+}
+
+            // This function initializes the header and modal functionality
+            const initializePage = async (user) => {
+    const userNameDisplay = document.getElementById('userNameDisplay');
+    const moduleDisplayLink = document.getElementById('moduleDisplayLink');
+    const moduleModal = document.getElementById('moduleModal');
+    const moduleModalCloseBtn = document.getElementById('moduleModalCloseBtn');
+    const logoLink = document.getElementById('logoLink');
+    const logoutLink = document.getElementById('logoutLink');
+
+    // Fetch and display user data
+    const userData = await fetchUserData(user.uid);
+    if (userData && userNameDisplay) {
+        userNameDisplay.textContent = userData.fullname || 'Staff User';
+    }
+
+    // Role-based module visibility
+    const staffModules = document.querySelectorAll('.staff-module');
+    const adminModules = document.querySelectorAll('.admin-module');
+    if (userData && (userData.role === 'admin' || userData.role === 'staff')) {
+
+        // --- NOTIFICATION LISTENER ---
+        if (notificationListener) notificationListener(); // Detach any existing listener
+
+        // Set up a real-time listener for notifications targeted at staff/admin
+        const q = query(
+            collection(db, "Notifications"),
+            where("recipientRole", "in", ["admin", "staff"]),
+            orderBy("timestamp", "desc")
+        );
+
+        notificationListener = onSnapshot(q, (snapshot) => {
+            const notifications = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            }));
+            renderNotifications(notifications); // This function is already defined in the file
+        }, (error) => console.error("Notification listener failed:", error));
+
+
+        if (moduleDisplayLink) moduleDisplayLink.style.display = 'block';
+        if (userData.role === 'admin') {
+            adminModules.forEach(btn => btn.style.display = 'block');
+            staffModules.forEach(btn => btn.style.display = 'block');
+            if (logoLink) logoLink.href = '../../admin-dashboard/adminDash.html';
+        } else { // staff
+            staffModules.forEach(btn => btn.style.display = 'block');
+            adminModules.forEach(btn => btn.style.display = 'none');
+            if (logoLink) logoLink.href = '../../staff-dashboard/staffDash.html';
+        }
+    } else {
+        if (moduleDisplayLink) moduleDisplayLink.style.display = 'none';
+    }
+
+                    // Modal event listeners
+    function showModal(modal) { if (modal) { modal.classList.remove('hidden'); setTimeout(() => modal.classList.add('show'), 10); } }
+    function hideModal(modal) { if (modal) { modal.classList.remove('show'); setTimeout(() => modal.classList.add('hidden'), 300); } }
+    if (moduleDisplayLink) moduleDisplayLink.addEventListener('click', (e) => { e.preventDefault(); showModal(moduleModal); });
+    if (moduleModalCloseBtn) moduleModalCloseBtn.addEventListener('click', () => hideModal(moduleModal));
+    if (moduleModal) moduleModal.addEventListener('click', (e) => { if (e.target === moduleModal) hideModal(moduleModal); });
+
+    // --- NOTIFICATION DROPDOWN LOGIC ---
+    const notificationContainer = document.getElementById('notificationContainer');
+    if (notificationContainer) {
+        notificationContainer.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const isVisible = notificationDropdown.style.display === 'block';
+            notificationDropdown.style.display = isVisible ? 'none' : 'block';
+        });
+    }
+    // Close the dropdown if the user clicks outside of it
+    window.addEventListener('click', (event) => {
+        if (notificationDropdown.style.display === 'block' && !notificationContainer.contains(event.target)) {
+            notificationDropdown.style.display = 'none';
+        }
+    });
+
+    // Logout listener
+    logoutLink.addEventListener('click', async (e) => {
+            e.preventDefault();
+            if (confirm('Are you sure you want to log out?')) {
+                if (notificationListener) notificationListener(); // Detach listener on logout
+                await signOut(auth);
+                // The onAuthStateChanged listener will automatically handle the redirect to the login page.
+            }
+        });
+    if (logoutLink) logoutLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        signOut(auth).then(() => window.location.href = '../../SIGNUP_LOGIN/signup_login.html');
+    });
+};
+
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        initializePage(user);
+    } else {
+        window.location.href = '../../../SIGNUP_LOGIN/login.html';
+    }
+});
+
+            const showForm = (formToShow, tabToActivate) => {
+                appointmentFormBox.classList.add('hidden');
+                registerFormBox.classList.add('hidden');
+                existingClientBtn.classList.remove('active');
+                registerTab.classList.remove('active');
+                formToShow.classList.remove('hidden');
+                tabToActivate.classList.add('active');
+            };
+
+            const resetAppointmentFormFields = () => {
+                // MODIFIED: Reset pet selection container instead of select element
+                petContainer.innerHTML = '<p class="text-prompt">Search for a client above to load pet list.</p>'; 
+                CURRENT_PET_ID = null; // Important: Clear the selected pet ID
+                
+                firstNameInput.value = '';
+                lastNameInput.value = '';
+                emailInput.value = '';
+                phoneInput.value = '';
+                dateInput.value = '';
+                document.getElementById('medicalHistory').value = '';
+                document.querySelectorAll('.service-checkbox').forEach(cb => cb.checked = false);
+                submitButton.disabled = true;
+                // Reset time container display
+                const timePrompt = document.querySelector('#time-container .time-prompt');
+                if (timePrompt) {
+                     timePrompt.textContent = 'Select date and services.';
+                } else {
+                    timeContainer.innerHTML = `<p class="time-prompt">Select date and services.</p>`;
+                }
+
+                // Call updateAvailableTimes to re-initialize time slots if function exists
+                if (window.updateAvailableTimes) {
+                    window.updateAvailableTimes();
+                }
+            };
+            
+            /**
+             * Populates the Datalist with client names from Firestore.
+             */
+            const populateSearchDatalist = () => {
+                patientSuggestionsDatalist.innerHTML = '';
+                const searchOptions = new Set();
+                
+                ALL_CLIENT_RECORDS.forEach(record => {
+                    // Only add 'patient' roles for booking and ensure they have a name
+                    if(record.fullname && record.role === 'patient') {
+                        searchOptions.add(record.fullname); 
+                    }
+                });
+                searchOptions.forEach(displayValue => {
+                    const option = document.createElement('option');
+                    option.value = displayValue;
+                    patientSuggestionsDatalist.appendChild(option);
+                });
+            };
+
+            // Checks if all necessary fields for booking are filled
+            const checkBookingReadiness = () => {
+                // MODIFIED: Check for checked radio button and update global variable
+                const checkedPetRadio = document.querySelector('input[name="petId"]:checked');
+                const selectedPetId = checkedPetRadio ? checkedPetRadio.value : null;
+                CURRENT_PET_ID = selectedPetId; // Update global variable
+
+                const dateSelected = dateInput.value;
+                const timeSelected = document.getElementById('time-select') ? document.getElementById('time-select').value : null;
+                const serviceSelected = document.querySelectorAll('.service-checkbox:checked').length > 0;
+                
+                // Ensure a client is selected, a pet is selected, and all form data is present
+                const isReady = !!CURRENT_CLIENT_ID && !!CURRENT_PET_ID && !!dateSelected && !!timeSelected && serviceSelected;
+                submitButton.disabled = !isReady;
+                return isReady;
+            };
+            
+            /**
+             * Fetches pets for the selected client and populates the radio button list.
+             * @param {string} ownerId - The UID of the selected client.
+             */
+            const loadClientPets = async (ownerId) => {
+                const petContainer = document.getElementById('pet-selection-container');
+                
+                if (!ownerId) {
+                    // Clear and show initial prompt if no owner is selected
+                    petContainer.innerHTML = '<p class="text-prompt">Search for a client above to load pet list.</p>';
+                    CURRENT_PET_ID = null;
+                    checkBookingReadiness();
+                    return;
+                }
+
+                petContainer.innerHTML = '<p class="text-loading">Loading pets...</p>';
+                CURRENT_PET_ID = null;
+                checkBookingReadiness(); 
+
+                try {
+                    const pets = await fetchOwnerPets(ownerId);
+                    let petOptionsHtml = '';
+                    
+                    if (pets.length > 0) {
+                        pets.forEach((pet, index) => {
+                            // CRITICAL: Base64 encode pet data for transfer in a data attribute
+                            const petData = { petName: pet.petName, species: pet.species, breed: pet.breed };
+                            const petDataString = btoa(JSON.stringify(petData));
+
+                            // Generate a pet "card" using a radio button for selection
+                            petOptionsHtml += `
+                                <label class="pet-card-label">
+                                    <input 
+                                        type="radio" 
+                                        name="petId" 
+                                        value="${pet.id}" 
+                                        data-pet-data="${petDataString}"
+                                        class="pet-radio-input"
+                                        id="pet-${pet.id}"
+                                        ${index === 0 ? 'checked' : ''} <!-- Optionally check the first pet -->
+                                    <div class="pet-card-content">
+                                        <h4>${pet.petName}</h4>
+                                        <p>${pet.species}${pet.breed ? ', ' + pet.breed : ''}</p>
+                                    </div>
+                                </label>
+                            `;
+                        });
+                        
+                        // Add option to register a new pet below the cards
+                        petOptionsHtml += `
+                            <div class="form-group register-pet-container" style="width: 100%; margin-top: 15px;">
+                                <p> <!-- MODIFIED: Link to registerPet.html with ownerId -->
+                                    <a href="admin-interface/staff-dashboard/register-pet/registerPet.html?ownerId=${ownerId}" id="register-new-pet-link" class="register-pet-button" target="_blank">
+                                        + Register a New Pet
+                                    </a>
+                                </p>
+                            </div>
+                        `;
+
+                        petContainer.innerHTML = petOptionsHtml;
+                        
+                        // Re-attach event listener to the new radio buttons
+                        document.querySelectorAll('input[name="petId"]').forEach(radio => {
+                            radio.addEventListener('change', checkBookingReadiness);
+                        });
+
+                    } else {
+                        // No pets registered - display message and "Register New Pet" link
+                        petContainer.innerHTML = `
+                            <p class="text-error">It looks like you haven't registered any pets yet! Please use the button below to register a new one.</p>
+                            <div class="form-group register-pet-container" style="width: 100%; margin-top: 15px;">
+                                <p> <!-- MODIFIED: Link to registerPet.html with ownerId -->
+                                    <a href="admin-interface/staff-dashboard/register-pet/registerPet.html?ownerId=${ownerId}" id="register-new-pet-link" class="register-pet-button" target="_blank">
+                                        + Register a New Pet
+                                    </a>
+                                </p>
+                            </div>`;
+                    }
+
+                } catch (error) {
+                    console.error("Failed to load client pets:", error);
+                    petContainer.innerHTML = '<p class="text-error">Error loading pets. See console for details.</p>';
+                }
+                
+                // Set initial pet ID if one was checked (the first one)
+                const checkedRadio = document.querySelector('input[name="petId"]:checked');
+                CURRENT_PET_ID = checkedRadio ? checkedRadio.value : null;
+
+                checkBookingReadiness(); // Re-check readiness after loading
+            };
+
+            /**
+             * Main function to fetch data and initialize the search bar.
+             */
+            const initializeStaffSearch = async () => {
+                try {
+                    // Fetch all client records from Firestore
+                    const records = await fetchAllClients();
+                    // Filter records for only patients and ensure they have a UID (id) and name
+                    ALL_CLIENT_RECORDS = records.filter(r => r.fullname && r.role === 'patient' && r.id);
+                    populateSearchDatalist();
+                    
+                } catch (error) {
+                    console.error("Failed to initialize staff search:", error);
+                    patientSearchInput.placeholder = "Error loading client data. See console.";
+                }
+            };
+            // --- Event Listener for Staff Search ---
+
+            patientSearchInput.addEventListener('input', (event) => {
+                const searchName = event.target.value.trim();
+
+                // Find the corresponding record based on the full name
+                const selectedRecord = ALL_CLIENT_RECORDS.find(record => record.fullname === searchName);
+
+           
+                if (selectedRecord) {
+                    // 1. Auto-Fill Owner Contact Info
+                    const nameParts = selectedRecord.fullname.split(' ');
+                    firstNameInput.value = nameParts[0] || '';
+                    lastNameInput.value = nameParts.slice(1).join(' ') || '';
+                    emailInput.value = selectedRecord.email || '';
+                    phoneInput.value = selectedRecord.phoneNum || '';
+                
+                    // CRITICAL FIX: Set the global client ID
+                    CURRENT_CLIENT_ID = selectedRecord.id;
+                    // 2. Load and Populate Pet Name Dropdown
+                    loadClientPets(CURRENT_CLIENT_ID);
+                } else {
+                    // If no valid record is selected/found, clear and reset ID
+                    resetAppointmentFormFields();
+                    CURRENT_CLIENT_ID = null; // Reset the client ID
+                }
+            });
+            // --- Event Listeners for Booking Readiness ---
+            // Note: Pet selection check is now handled by change listeners on the radio buttons added inside loadClientPets
+
+            dateInput.addEventListener('change', () => {
+                if (window.updateAvailableTimes) {
+                    window.updateAvailableTimes(); // Updates time slots based on date/service
+                }
+                checkBookingReadiness();
+            });
+            serviceOptions.addEventListener('change', () => {
+                if (window.updateAvailableTimes) {
+                    window.updateAvailableTimes(); // Updates time slots based on date/service
+                }
+                checkBookingReadiness();
+            });
+            // MutationObserver to watch for the creation of #time-select 
+            const observer = new MutationObserver((mutationsList, observer) => {
+                for (const mutation of mutationsList) {
+                    if (mutation.type === 'childList') {
+                        const timeSelect = 
+                            document.getElementById('time-select');
+                        if (timeSelect && !timeSelect.hasAttribute('data-listener-added')) {
+                            // Add listener to re-check readiness when time is selected
+                            timeSelect.addEventListener('change', checkBookingReadiness);
+      
+                            timeSelect.setAttribute('data-listener-added', 'true');
+                            checkBookingReadiness(); 
+              
+                        }
+                    }
+    
+                }
+            });
+            observer.observe(timeContainer, { childList: true, subtree: true });
+
+
+            // --- CRITICAL FIX: Custom Submission Handler for Staff Booking ---
+            staffBookingForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                // Use the client ID selected from the search bar
+          
+                const userId = CURRENT_CLIENT_ID; 
+
+                // Safety checks
+                if (!userId) {
+                    showCustomAlert("Please search and select a client first.", "Error");
+                 
+                    return;
+       
+                }
+                if (!checkBookingReadiness()) {
+                    showCustomAlert("Please fill out all required fields (Pet, Date, Services, and Time Slot).", "Error");
+                    return;
+    
+                }
+
+     
+                // --- Data Retrieval (Same as in firebase_appointments.js) ---
+                const firstName = firstNameInput.value;
+                const lastName = lastNameInput.value;
+                const email = emailInput.value;
+                const phone = phoneInput.value;
+                
+                // MODIFIED: Get Pet Data from checked radio button
+                const checkedPetRadio = document.querySelector('input[name="petId"]:checked');
+                let petName, species, breed, petId;
+
+                if (checkedPetRadio) {
+                    petId = checkedPetRadio.value;
+                    
+                    const petDataString = checkedPetRadio.getAttribute('data-pet-data');
+                    const petData = JSON.parse(atob(petDataString));
+                    
+                    petName = petData.petName;
+                    species = petData.species;
+                    breed = petData.breed;
+
+                } else {
+                    showCustomAlert("Please select a registered pet for the client.", "Error");
+                    return;
+                }
+                
+                const medicalHistory = document.getElementById('medicalHistory').value;
+                const date = dateInput.value;
+                const services = Array.from(document.querySelectorAll('input[name="service"]:checked')).map(cb => cb.value);
+                const selectedTime = document.getElementById('time-select') ? document.getElementById('time-select').value : null;
+                if (services.length === 0 || !selectedTime) {
+                    showCustomAlert("Please select at least one service and an available time slot.", "Error");
+                    return;
+                }
+                
+                // Disable button and show status
+                submitButton.setAttribute('disabled', 'disabled');
+                submitButton.textContent = 'Booking...';
+
+                try {
+                    const appointmentsRef = collection(db, "appointments");
+                    const docRef = await addDoc(appointmentsRef, {
+                        ownerId: userId, // <<< CRITICAL: Uses the SELECTED client's ID
+                        owner: {
+                            firstName: firstName,
+        
+                            lastName: lastName,
+                            email: email,
+                            phone: phone
+             
+                        },
+                        pet: {
+                            id: petId,
+              
+                            name: petName,
+              
+                            species: species,
+                            breed: breed
+             
+                        },
+                        appointment: {
+       
+                            date: date,
+                            
+                            services: services,
+                            startTime: selectedTime,
+                    
+                            medicalHistory: medicalHistory,
+                     
+                            status: "Pending" 
+                        },
+                        createdAt: serverTimestamp()
+            
+                    });
+                    console.log("Appointment booked with ID: ", docRef.id);
+                    showCustomAlert("Appointment booked successfully!", "Success");
+                    // Reset UI
+                    staffBookingForm.reset();
+                    patientSearchInput.value = '';
+                    CURRENT_CLIENT_ID = null;
+                    CURRENT_PET_ID = null;
+                    resetAppointmentFormFields();
+
+                } catch (e) {
+                    console.error("Error adding document: ", e);
+                    showCustomAlert(`Error booking: ${e.message.includes('permission') ? 'Permission Denied' : 'Network/Database Issue'}`, "Error");
+                } finally {
+                    submitButton.textContent = 'Book Appointment';
+                    checkBookingReadiness();
+                }
+            });
+            // --- Helper Functions copied from firebase_appointments.js scope ---
+            function showCustomAlert(message, type) {
+                console.log(`${type}: ${message}`);
+                const originalText = 'Book Appointment';
+                const originalDisabled = submitButton.hasAttribute('disabled');
+                
+                submitButton.textContent = `${type}: ${message}`;
+                if(type === 'Error') {
+                    submitButton.style.backgroundColor = 'red';
+                } else if(type === 'Success') {
+                    submitButton.style.backgroundColor = 'green';
+                }
+                submitButton.removeAttribute('disabled');
+                setTimeout(() => {
+                    submitButton.textContent = originalText;
+                    submitButton.style.backgroundColor = '#5b75e6'; // Restore original
+                    if (originalDisabled) {
+                        submitButton.setAttribute('disabled', 'disabled');
+    
+                    }
+                }, 4000);
+            }
+            
+            /**
+             * Handles the new client sign up form submission by calling Firebase logic.
+             */
+            const handleSignUp = async () => {
+                const messageDiv = document.getElementById('message');
+                messageDiv.textContent = 'Registering...';
+                messageDiv.style.color = 'blue';
+
+                const fullname = document.getElementById('fullname-reg').value.trim();
+                const email = document.getElementById('email-reg').value.trim();
+                const phoneNum = document.getElementById('phoneNum-reg').value.trim();
+                const username = document.getElementById('username-reg').value.trim();
+                const password = document.getElementById('password-reg').value;
+                const confirmPass = document.getElementById('confirmPass-reg').value;
+                
+                if (!fullname || !email || !phoneNum || !username || !password || !confirmPass) {
+                    messageDiv.style.color = 'red';
+                    messageDiv.textContent = 'Please fill out all required fields.';
+                    return;
+                }
+                if (password !== confirmPass) {
+                    messageDiv.style.color = 'red';
+                    messageDiv.textContent = 'Passwords do not match.';
+                    return;
+                }
+
+                const { registerUser } = await import('./SIGNUP_LOGIN/firebase_auth.js');
+
+                try {
+                    const result = await registerUser({ fullname, email, phoneNum, username, password, role: 'patient' });
+                    messageDiv.innerHTML = `✅ Registration Successful! A verification link has been sent to ${result.user.email}.`;
+                    messageDiv.style.color = 'green';
+
+                    setTimeout(() => {
+                        document.getElementById('register-form').reset();
+                        messageDiv.textContent = '';
+                        showForm(appointmentFormBox, existingClientBtn);
+                        initializeStaffSearch(); // Refresh the client list
+                    }, 3000);
+
+                } catch (error) {
+                    messageDiv.textContent = `Error: ${error.message.replace(/firebase:/i, '').trim()}`;
+                    messageDiv.style.color = 'red';
+                }
+            };
+
+            // --- Toggling Tabs and Forms ---
+            existingClientBtn.addEventListener('click', () => {
+                showForm(appointmentFormBox, existingClientBtn);
+                if (window.updateAvailableTimes) {
+                    window.updateAvailableTimes();
+                }
+        
+            });
+
+            registerTab.addEventListener('click', () => {
+                showForm(registerFormBox, registerTab);
+            });
+            if (registerForm) {
+                // The submit event listener is only to prevent default if the button type were 'submit'
+                registerForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                });
+
+                // Attach the real signup handler to the button
+                document.getElementById('register-submit').addEventListener('click', handleSignUp);
+            }
+            
+            // --- Initialization ---\
+            showForm(appointmentFormBox, existingClientBtn);
+            resetAppointmentFormFields();
+            initializeStaffSearch(); // Start fetching client data right away
+            
+            // --- NEW: Auth State Change Listener ---
+            onAuthStateChanged(getAuth(), (user) => {
+                if (user) {
+                    document.dispatchEvent(new Event('auth-ready'));
+                } else {
+                    window.location.href = './SIGNUP_LOGIN/login.html';
+                }
+            });
+
+            // Export checkBookingReadiness so it can be called from firebase_appointments.js when time slots are loaded
+            window.checkBookingReadiness = checkBookingReadiness;
+        });
+    </script>
+</body>
+
+</html>

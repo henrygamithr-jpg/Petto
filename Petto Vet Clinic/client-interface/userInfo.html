@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-gray-100">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Petto Veterinary Clinic - User Profile</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+        /* RESET AND BASE STYLES - CUSTOM HEADER INJECTION */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 1rem;
+            padding: 1rem;
+        }
+
+        .loading .spinner {
+            display: inline-block;
+        }
+
+        .loading .button-text {
+            display: none;
+        }
+
+        /* Custom styles for the new settings UI */
+        .settings-item {
+            transition: background-color 0.2s ease-in-out;
+        }
+
+        .settings-item:hover {
+            background-color: #f9fafb;
+            /* very light gray */
+        }
+
+        /* --- Styles from patientRegPet.html --- */
+        .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 320px;
+            max-height: 420px;
+            overflow-y: auto;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 16px;
+            padding: 12px 0;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            z-index: 99999;
+        }
+
+        .notification-dropdown::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .notification-dropdown::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 10px;
+        }
+
+        .notification-item-header {
+            padding: 12px 18px;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(0, 70, 140, 0.824);
+            backdrop-filter: blur(20px);
+            border-radius: 12px 12px 0 0;
+        }
+
+        .notification-item {
+            display: block;
+            padding: 14px 18px;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 12px;
+            margin: 6px 10px;
+            transition: background 0.25s ease, transform 0.15s ease;
+            cursor: pointer;
+        }
+
+        .notification-item:hover {
+            background: rgba(255, 255, 255, 0.55);
+            transform: scale(1.02);
+        }
+
+        .notification-item div:first-child {
+            color: #03396c;
+            font-size: 0.95rem;
+            line-height: 1.3;
+        }
+
+        .notification-item div:last-child {
+            margin-top: 5px;
+            font-size: 0.75rem;
+            color: #003459;
+            opacity: 0.7;
+        }
+
+        .notification-item.unread {
+            background-color: #b0e9f4;
+            color: #03045e;
+            box-shadow: inset 0 0 5px rgba(3, 4, 94, 0.5);
+        }
+
+        .notification-item.unread:hover {
+            background-color: #90e0ef;
+        }
+
+        .notification-item-empty {
+            padding: 18px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: white;
+            opacity: 0.8;
+        }
+
+        .frost-modal {
+            background: rgba(255, 255, 255, 0.217);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        @keyframes cutePopInFinal {
+            0% {
+                opacity: 0;
+                transform: scale(0.7);
+            }
+
+            60% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .modal-anim-in {
+            animation: cutePopInFinal 0.35s ease-out forwards;
+        }
+
+        @keyframes cutePopOutFinal {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: scale(0.7);
+            }
+        }
+
+        .modal-anim-out {
+            animation: cutePopOutFinal 0.25s ease-in forwards;
+        }
+
+        #moduleModal {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 50;
+        }
+
+        #moduleModal.hidden {
+            display: none;
+        }
+
+        #moduleModal .modal-content {
+            background-color: #fff;
+            border-radius: 0.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            width: 100%;
+            max-width: 42rem;
+            padding: 1.5rem;
+            transform: scale(0.95);
+        }
+
+        #moduleModal .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        #moduleModal .modal-title {
+            font-size: 1.5rem;
+            line-height: 2rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        #moduleModal #moduleModalCloseBtn {
+            color: #6b7280;
+            font-size: 1.5rem;
+            line-height: 2rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        #moduleModal #moduleModalCloseBtn:hover {
+            color: #1f2937;
+        }
+
+        #moduleModal .module-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        @media (min-width: 640px) {
+            #moduleModal .module-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 1024px) {
+            #moduleModal .module-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        .module-btn {
+            display: flex; 
+            flex-direction: column; /* Stack icon and text vertically */
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.2s, transform 0.1s;
+            text-decoration: none;
+        }
+
+        .module-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .module-btn p {
+            font-size: 1.2rem;
+            margin-top: 0.5rem; /* Add space above the text */
+        }
+
+        #appointmentDetailsModal {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background-color: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+
+        #appointmentDetailsModal.hidden {
+            display: none;
+        }
+
+        #appointmentModalBox {
+            position: relative;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            width: 91.666667%;
+            max-width: 32rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        #appointmentModalBox h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #1e3a8a;
+            text-align: center;
+        }
+
+        #appointmentModalBox .details-container {
+            color: #1f2937;
+            font-size: 1.125rem;
+        }
+
+        #appointmentModalBox .close-btn-container {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        #closeAppointmentDetails {
+            padding: 0.5rem 1.5rem;
+            background-color: #1d4ed8;
+            color: white;
+            border-radius: 0.75rem;
+            cursor: pointer;
+        }
+
+        .module-btn.bg-blue {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .module-btn.bg-blue:hover {
+            background-color: #bfdbfe;
+        }
+
+        .module-btn.bg-green {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .module-btn.bg-green:hover {
+            background-color: #a7f3d0;
+        }
+
+        .module-btn.bg-purple {
+            background-color: #e9d5ff;
+            color: #5b21b6;
+        }
+
+        .module-btn.bg-purple:hover {
+            background-color: #d8b4fe;
+        }
+
+        .module-btn.bg-yellow {
+            background-color: #fef08a;
+            color: #854d0e;
+        }
+
+        .module-btn.bg-yellow:hover {
+            background-color: #fde047;
+        }
+
+        .module-btn.bg-indigo {
+            background-color: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .module-btn.bg-indigo:hover {
+            background-color: #c7d2fe;
+        }
+
+        .module-btn.bg-red {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .module-btn.bg-red:hover {
+            background-color: #fecaca;
+        }
+
+        body {
+            background: linear-gradient(180deg, #caf0f8 0%, #caf0f8 100%);
+            /* Smooth gradient transition */
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: 5px;
+            background-color: red;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notification-badge[style*="display: none;"] {
+            display: none !important;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to right, #03045e, #0077b6);
+            padding: 10px 20px;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            color: white;
+            z-index: 1000;
+            height: 50px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-right {
+            justify-content: flex-end;
+        }
+
+        .header-center {
+            font-weight: 600;
+            font-size: 1.4rem;
+            text-align: center;
+        }
+
+        .menu-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .menu-container:focus,
+        .menu-container:hover {
+            background-color: rgba(202, 240, 248, 0.2);
+            outline: none;
+        }
+
+        .hamburger {
+            display: flex;
+            flex-direction: column;
+            width: 25px;
+            height: 20px;
+            justify-content: space-between;
+        }
+
+        .hamburger span {
+            background: #ffffff;
+            height: 3px;
+            width: 100%;
+            border-radius: 2px;
+        }
+
+        .logo img {
+            width: 100px;
+            height: auto;
+            border-radius: 4px;
+        }
+
+        .dropdown {
+            display: none;
+            flex-direction: column;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: #0077b6;
+            padding: 10px 0;
+            border-radius: 5px;
+            min-width: 180px;
+            z-index: 1000;
+            box-shadow: 0 5px 15px rgba(3, 4, 94, 0.3);
+        }
+
+        .dropdown a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            transition: background-color 0.2s;
+        }
+
+        .dropdown a:hover {
+            background-color: #03045e;
+        }
+
+        .menu-container:hover .dropdown,
+        .menu-container:focus-within .dropdown {
+            display: flex;
+        }
+
+        .header-right a,
+        .notification-icon {
+            border-radius: 0 !important;
+            width: auto !important;
+            height: auto !important;
+            background: none !important;
+            border: none !important;
+            padding: 0 !important;
+            margin: 0 10px !important;
+            display: inline-block !important;
+            transition: none !important;
+        }
+
+        .header-right a:hover,
+        .header-right a:focus,
+        .notification-icon:hover,
+        .notification-icon:focus,
+        .notification-container:hover .notification-icon {
+            background: none !important;
+            color: white !important;
+            box-shadow: none !important;
+            transform: none !important;
+            opacity: 1 !important;
+            outline: none !important;
+        }
+
+        .notification-container:hover .notification-dropdown,
+        .notification-container:focus-within .notification-dropdown {
+            display: block !important;
+        }
+
+        .header-right a svg,
+        .notification-icon svg {
+            stroke: white !important;
+            color: white !important;
+            width: 20px !important;
+            height: 20px !important;
+            transition: none !important;
+            stroke-width: 2.5;
+        }
+
+        .notification-container {
+            padding: 0 !important;
+            margin: 0 !important;
+            background: none !important;
+            display: inline-block;
+            position: relative;
+        }
+
+        /* --- Data List Styles (Preserved) --- */
+        .data-list li {
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 0.75rem;
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s;
+        }
+
+        .data-list li:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .data-list li strong {
+            display: block;
+            font-size: 1.125rem;
+            margin-bottom: 0.25rem;
+            color: #00b4d8;
+            /* Accent Cyan Blue */
+        }
+
+        /* Tab pane visibility (Preserved) */
+        .tab-pane:not(.active) {
+            display: none;
+        }
+
+        /* --- NEW PURE CSS REPLACEMENTS FOR TAILWIND --- */
+
+        /* Main Content & Card */
+        .main-container {
+            margin-top: 50px;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 2rem 1rem;
+            /* Add horizontal padding for mobile */
+            width: 100%;
+            /* Make it full-width by default */
+            max-width: 56rem;
+            /* Set a maximum width for larger screens (896px) */
+        }
+
+        .profile-card {
+            background-color: #ffffff;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .profile-card-header h1 {
+            font-size: 1.875rem;
+            /* 30px */
+            font-weight: 800;
+            color: #111827;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-card-header .user-id {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 1.5rem;
+            font-family: monospace;
+            word-break: break-all;
+        }
+
+        /* Tabs */
+        .tabs-nav {
+            display: flex;
+            border-bottom: 1px solid #e5e7eb;
+            margin-bottom: 2rem;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .tab-link {
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #6b7280;
+            border-bottom: 2px solid transparent;
+            transition: color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+            text-decoration: none;
+        }
+
+        .tab-link:hover {
+            color: #0077b6;
+            border-bottom-color: #0077b6;
+        }
+
+        .tab-link.active {
+            color: #00b4d8;
+            border-bottom-color: #00b4d8;
+            font-weight: 600;
+        }
+
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.25rem;
+        }
+
+        .form-group input[readonly] {
+            width: 100%;
+            padding: 0.5rem 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            background-color: #f3f4f6;
+            /* gray-100 */
+            cursor: not-allowed;
+        }
+
+        /* Tab Panes & Section Headers */
+        .tab-pane h2,
+        .section-header h2 {
+            font-size: 1.5rem;
+            /* 24px */
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 1rem;
+        }
+
+        .tab-pane .section-description,
+        .section-header .section-description {
+            color: #4b5563;
+            margin-bottom: 2rem;
+        }
+
+        /* Booking History */
+        #booking-list-container {
+            border: 1px solid #e5e7eb;
+            /* Add a full border */
+            border-radius: 0.5rem;
+            /* Rounded corners */
+            max-height: 450px;
+            /* Set a maximum height */
+            overflow-y: auto;
+            /* Enable vertical scrolling when needed */
+        }
+
+        #booking-loading-message,
+        .booking-empty-message {
+            font-style: italic;
+            color: #6b7280;
+            padding: 1.5rem;
+        }
+
+        .booking-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .booking-item {
+            padding: 1rem 0;
+            border-bottom: 1px solid #e5e7eb;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .booking-item-date {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #4b5563;
+        }
+
+        .booking-item-details {
+            font-size: 0.875rem;
+            color: #111827;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .booking-item-details strong {
+            font-weight: 600;
+        }
+
+        .booking-status {
+            margin-left: 1rem;
+            padding: 0.25rem 0.75rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: 9999px;
+            background-color: #f3f4f6;
+        }
+
+        .booking-status.confirmed {
+            color: #059669;
+        }
+
+        /* green-600 */
+        .booking-status.canceled {
+            color: #dc2626;
+        }
+
+        /* red-600 */
+        .booking-status.pending {
+            color: #6b7280;
+        }
+
+        /* gray-500 */
+
+        /* Settings List */
+        .settings-list {
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .settings-dl {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+
+        }
+
+        .settings-item {
+            padding: 1rem 0;
+            align-items: center;
+        }
+
+        .settings-item-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #4b5563;
+        }
+
+        .settings-item-label.danger {
+            color: #dc2626;
+        }
+
+        .settings-item-label .fa-fw {
+            margin-right: 0.5rem;
+            color: #9ca3af;
+        }
+
+        .settings-item-label.danger .fa-fw {
+            color: #f87171;
+        }
+
+        .settings-item-content {
+            margin-top: 0.25rem;
+            font-size: 0.875rem;
+            color: #111827;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .settings-btn {
+            margin-left: 1rem;
+            /* ml-4 */
+            padding: 0.25rem 0.75rem;
+            /* px-3 py-1 */
+            font-size: 0.875rem;
+            /* text-sm */
+            font-weight: 600;
+            /* font-semibold */
+            border-radius: 9999px;
+            /* rounded-full */
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s, transform 0.1s;
+            background-color: #e0f2fe;
+            /* light blue bg-blue-100 */
+            color: #0c4a6e;
+            /* dark blue text-blue-800 */
+        }
+
+        .settings-btn:hover {
+            background-color: #bae6fd;
+            /* lighter blue bg-blue-200 */
+            transform: translateY(-1px);
+        }
+
+        .settings-btn.danger {
+            background-color: #fee2e2;
+            /* light red bg-red-100 */
+            color: #991b1b;
+            /* dark red text-red-800 */
+        }
+
+        .settings-btn.danger:hover {
+            background-color: #fecaca;
+            /* lighter red bg-red-200 */
+        }
+
+        /* Responsive Adjustments */
+        @media (min-width: 640px) {
+
+            /* sm */
+            .main-container {
+                padding: 2rem;
+            }
+
+            .profile-card {
+                padding: 2rem;
+            }
+
+            .settings-item {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1rem;
+            }
+
+            .settings-item-content {
+                margin-top: 0;
+                grid-column: span 2 / span 2;
+            }
+
+            .booking-item {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1rem;
+            }
+
+            .booking-item-details {
+                margin-top: 0;
+                grid-column: span 2 / span 2;
+            }
+        }
+
+        @media (min-width: 768px) {
+
+            /* md */
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /*
+    Color Palette Reference:
+    - Darkest Blue: #03045e
+    - Medium Blue: #0077b6
+    - Lighter Medium Blue: #00b4d8
+    - Light Blue: #90e0ef
+    - Very Light Blue: #caf0f8
+*/
+
+        /* --- Base and Body Styles --- */
+        body {
+            background-color: #caf0f8;
+            /* Very Light Blue */
+            font-family: 'Inter', sans-serif;
+            padding-top: 70px;
+            /* Provide space for the fixed header */
+        }
+
+        /* --- Header Styles --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to right, #03045e, #0077b6);
+            /* Dark Blue Gradient */
+            padding: 10px 20px;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            color: white;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(3, 4, 94, 0.3);
+        }
+
+        .header-left,
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-center {
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        .header-right a {
+            color: #caf0f8;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .header-right a:hover {
+            color: #ffffff;
+        }
+
+        .header-right svg {
+            width: 24px;
+            height: 24px;
+            stroke-width: 2;
+        }
+
+        /* --- Menu/Dropdown Styles --- */
+        .menu-container {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .hamburger {
+            display: flex;
+            flex-direction: column;
+            width: 25px;
+            height: 20px;
+            justify-content: space-between;
+        }
+
+        .hamburger span {
+            background: #ffffff;
+            height: 3px;
+            width: 100%;
+            border-radius: 2px;
+        }
+
+        .logo img {
+            width: 100px;
+            height: auto;
+        }
+
+        .dropdown {
+            display: none;
+            flex-direction: column;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: #0077b6;
+            padding: 10px 0;
+            border-radius: 5px;
+            min-width: 180px;
+            z-index: 1001;
+            box-shadow: 0 5px 15px rgba(3, 4, 94, 0.3);
+        }
+
+        .dropdown a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            transition: background-color 0.2s;
+        }
+
+        .dropdown a:hover {
+            background-color: #03045e;
+        }
+
+        .menu-container:hover .dropdown,
+        .menu-container:focus-within .dropdown {
+            display: flex;
+        }
+
+        /* --- Tab Pane Visibility --- */
+        .tab-pane {
+            display: none;
+            /* Hide all panes by default */
+        }
+
+        .tab-pane.active {
+            display: block;
+            /* Show only the active one */
+        }
+
+        /* --- Form & Input Styles --- */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: #03045e;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #90e0ef;
+            border-radius: 0.5rem;
+            background-color: #f0f8ff;
+            box-shadow: inset 2px 2px 5px rgba(144, 224, 239, 0.6), inset -2px -2px 5px #ffffff;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: #00b4d8;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(0, 180, 216, 0.3);
+        }
+
+        /* --- Data List Styles (for History/Bookings) --- */
+        .data-list {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+            color: #0077b6;
+        }
+
+        /* --- Notification Banner Styles --- */
+        .notification-banner-container {
+            background-color: #0077b6;
+            /* Medium Blue */
+            color: white;
+            padding: 12px 20px;
+            text-align: center;
+            font-size: 0.9rem;
+            box-shadow: 0 3px 8px rgba(3, 4, 94, 0.2);
+            z-index: 999;
+            /* Below header, above content */
+        }
+
+        .notification-item-banner {
+            margin: 4px 0;
+            font-weight: 500;
+        }
+
+        /* --- PURE CSS FOR MODALS --- */
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 50;
+            opacity: 0;
+            /* Initial state for transition */
+            visibility: hidden;
+            /* Initial state for transition */
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Modal Content (Dialog Box) */
+        .modal-dialog {
+            background-color: #ffffff;
+            border-radius: 0.5rem;
+            /* rounded-lg */
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            /* shadow-xl */
+            width: 100%;
+            /* w-full */
+            padding: 1.5rem;
+            /* p-6 */
+            transform: scale(0.95);
+            /* Initial state for transition */
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-dialog {
+            transform: scale(1);
+        }
+
+        /* Specific max-widths for different modals */
+        .modal-dialog-lg {
+            max-width: 42rem;
+            /* max-w-2xl (672px) */
+        }
+
+        .modal-dialog-md {
+            max-width: 28rem;
+            /* max-w-md (448px) */
+        }
+
+        /* Modal Header */
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            /* mb-6 */
+        }
+
+        .modal-header h3 {
+            font-size: 1.5rem;
+            /* text-2xl */
+            font-weight: 700;
+            /* font-bold */
+            color: #1f2937;
+            /* text-gray-800 */
+        }
+
+        .modal-header .close-btn {
+            color: #6b7280;
+            /* text-gray-500 */
+            font-size: 1.5rem;
+            /* text-2xl */
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        .modal-header .close-btn:hover {
+            color: #1f2937;
+            /* hover:text-gray-800 */
+        }
+
+        /* Modal Body (Form/Content) */
+        .modal-body {
+            /* This class is for the message div within the modal body */
+            margin-bottom: 1rem;
+            /* mb-4 */
+        }
+
+        .modal-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            /* space-y-4 */
+        }
+
+        .modal-form label {
+            display: block;
+            font-size: 0.875rem;
+            /* text-sm */
+            font-weight: 500;
+            /* font-medium */
+            color: #374151;
+            /* text-gray-700 */
+        }
+
+        .modal-form input {
+            margin-top: 0.25rem;
+            /* mt-1 */
+            display: block;
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            /* px-3 py-2 */
+            border: 1px solid #d1d5db;
+            /* border border-gray-300 */
+            border-radius: 0.375rem;
+            /* rounded-md */
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            /* shadow-sm */
+            outline: none;
+            /* focus:outline-none */
+        }
+
+        .modal-form input:focus {
+            border-color: #3b82f6;
+            /* focus:border-blue-500 */
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+            /* focus:ring-blue-500 */
+        }
+
+        /* Specific input focus for delete modal */
+        .modal-form input.input-danger:focus {
+            border-color: #ef4444;
+            /* focus:border-red-500 */
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.5);
+            /* focus:ring-red-500 */
+        }
+
+        /* Modal Footer (Buttons) */
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            /* justify-end */
+            gap: 0.75rem;
+            /* space-x-3 */
+            padding-top: 1rem;
+            /* pt-4 */
+        }
+
+        .modal-btn {
+            padding: 0.5rem 1rem;
+            /* px-4 py-2 */
+            border-radius: 0.375rem;
+            /* rounded-md */
+            font-weight: 600;
+            /* font-semibold */
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            border: none;
+            /* Ensure no default button border */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .modal-btn-secondary {
+            background-color: #e5e7eb;
+            /* bg-gray-200 */
+            color: #374151;
+            /* text-gray-800 */
+        }
+
+        .modal-btn-primary {
+            background-color: #3b82f6;
+            /* bg-blue-600 */
+            color: #ffffff;
+            /* text-white */
+        }
+
+        .modal-btn-danger {
+            background-color: #ef4444;
+            /* bg-red-600 */
+            color: #ffffff;
+            /* text-white */
+        }
+
+        /* Loading state for buttons */
+        .modal-btn.loading {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .modal-btn .spinner {
+            display: none;
+            width: 1.25rem;
+            /* w-5 */
+            height: 1.25rem;
+            /* h-5 */
+            border: 2px solid #ffffff;
+            /* border-2 border-white */
+            border-top-color: transparent;
+            /* border-t-transparent */
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .modal-btn.loading .spinner {
+            display: inline-block;
+        }
+
+        .modal-btn.loading .button-text {
+            display: none;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Message divs */
+        .message-success {
+            padding: 0.75rem;
+            /* p-3 */
+            border-radius: 0.375rem;
+            /* rounded-md */
+            background-color: #d1fae5;
+            /* bg-green-100 */
+            color: #065f46;
+            /* text-green-800 */
+        }
+
+        .message-error {
+            padding: 0.75rem;
+            /* p-3 */
+            border-radius: 0.375rem;
+            /* rounded-md */
+            background-color: #fee2e2;
+            /* bg-red-100 */
+            color: #991b1b;
+            /* text-red-800 */
+        }
+    </style>
+    <style>
+        /* Additional styles from giveFeedback.html for modals and notifications */
+        .frost-modal {
+            background: rgba(255, 255, 255, 0.217);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.5)
+        }
+
+        @keyframes cutePopInFinal {
+            0% {
+                opacity: 0;
+                transform: scale(.7)
+            }
+
+            60% {
+                opacity: 1;
+                transform: scale(1.05)
+            }
+
+            100% {
+                transform: scale(1)
+            }
+        }
+
+        .modal-anim-in {
+            animation: cutePopInFinal .35s ease-out forwards
+        }
+
+        @keyframes cutePopOutFinal {
+            0% {
+                opacity: 1;
+                transform: scale(1)
+            }
+
+            100% {
+                opacity: 0;
+                transform: scale(.7)
+            }
+        }
+
+        .font-bold {
+            font-weight: 700;
+        }
+
+        .modal-anim-out {
+            animation: cutePopOutFinal .25s ease-in forwards
+        }
+
+        #appointmentDetailsModal {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background-color: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50
+        }
+
+        #appointmentDetailsModal.hidden {
+            display: none
+        }
+
+        #appointmentModalBox {
+            position: relative;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            width: 91.666667%;
+            max-width: 32rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25)
+        }
+
+        #appointmentModalBox h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #1e3a8a;
+            text-align: center
+        }
+
+        #appointmentModalBox .details-container {
+            color: #1f2937;
+            font-size: 1.125rem
+        }
+
+        #appointmentModalBox .close-btn-container {
+            text-align: center;
+            margin-top: 1.5rem
+        }
+
+        #closeAppointmentDetails {
+            padding: .5rem 1.5rem;
+            background-color: #1d4ed8;
+            color: #fff;
+            border-radius: .75rem;
+            cursor: pointer
+        }
+    </style>
+</head>
+
+<body class="bg-[#caf0f8] min-h-screen">
+
+    <!-- HEADER from patientRegPet.html -->
+    <header>
+        <div class="header-left">
+            <div class="menu-container" tabindex="0">
+                <div class="hamburger" aria-label="Menu" role="button" tabindex="0">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="dropdown">
+                    <a href="#" id="userNameDisplay" class="font-bold">Loading...</a>
+                    <a href="#" id="moduleDisplayLink" class="font-bold">Modules</a>
+                    <a href="#" id="logoutLink">Log Out</a>
+                </div>
+
+            </div>
+
+            <div class="logo">
+                <!-- Placeholder image -->
+                <a id="logoLink"><img src="../PHOTOS/headerLogo.png" alt="Petto Logo" /></a>
+            </div>
+        </div>
+
+        <div class="header-center">My Profile</div>
+
+        <div class="header-right">
+            <a href="userInfo.html" aria-label="Profile" title="Profile">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                </svg>
+            </a>
+
+            <!-- CRITICAL: Notification Container Structure -->
+            <div class="notification-container" tabindex="0" id="notificationContainer">
+                <span class="notification-icon" aria-label="Notifications" title="Notifications">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.332A8.938 8.938 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.938 8.938 0 0 1-2.31 5.07c.8 3.553 4.148 5.75 7.972 5.75a24.148 24.148 0 0 0 5.454-1.332Zm-4.464 2.593a.75.75 0 0 0 1.5 0h-1.5Z" />
+                    </svg>
+                    <span class="notification-badge" id="notificationBadge" style="display: none;"></span>
+                    <div class="notification-dropdown" id="notificationDropdown"></div>
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Module Selection Modal -->
+    <div id="moduleModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Select a Module</h3>
+                <button id="moduleModalCloseBtn">&times;</button>
+            </div>
+            <div class="module-grid">
+                <!-- Client Modules -->
+                <a href="appointment booking/bookAnAppointment.html" class="module-btn client-module bg-blue">
+                    <i class="fas fa-calendar-check fa-2x"></i>
+                    <p>Book an Appointment</p>
+                </a>
+                <a href="pet product/petProducts.html" class="module-btn client-module bg-green">
+                    <i class="fas fa-shopping-cart fa-2x"></i>
+                    <p>Pet Products</p>
+                </a>
+                <a href="../admin-interface/admin-dashboard/patientRecord/patientRecord.html"
+                    class="module-btn client-module bg-purple">
+                    <i class="fas fa-file-medical fa-2x"></i>
+                    <p>My Records</p>
+                </a>
+                <a href="client-registerPet/patientRegPet.html" class="module-btn client-module bg-yellow">
+                    <i class="fas fa-paw fa-2x"></i>
+                    <p>Register Pet</p>
+                </a>
+                <a href="give feedback/giveFeedback.html" class="module-btn client-module bg-indigo">
+                    <i class="fas fa-comment-dots fa-2x"></i>
+                    <p>Give Feedback</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointment Details Modal (from giveFeedback.html) -->
+    <div id="appointmentDetailsModal" class="hidden">
+        <div id="appointmentModalBox" class="frost-modal">
+            <h2>Appointment Details</h2>
+            <div class="details-container">
+                <p><strong>Pet Name:</strong> <span id="modalPetName"></span></p>
+                <p><strong>Breed:</strong> <span id="modalPetBreed"></span></p>
+                <p><strong>Date:</strong> <span id="modalApptDate"></span></p>
+                <p><strong>Time:</strong> <span id="modalApptTime"></span></p>
+                <p><strong>Services:</strong> <span id="modalApptServices"></span></p>
+                <p><strong>Reason:</strong> <span id="modalApptReason"></span></p>
+            </div>
+            <div class="close-btn-container">
+                <button id="closeAppointmentDetails">Close</button>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-container">
+        <div class="profile-card">
+            <div class="profile-card-header">
+                <h1>My Profile</h1>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div class="tabs-nav">
+                <!-- Active Tab using the accent blue -->
+                <a href="#" class="tab-link active" onclick="showTab(event, 'info')">Profile</a>
+                <a href="#" class="tab-link" onclick="showTab(event, 'booking-history')">Booking History</a>
+                <a href="#" class="tab-link" onclick="showTab(event, 'settings')">Account Settings</a>
+            </div>
+
+            <!-- Tab Panes -->
+            <div id="info" class="tab-pane active">
+                <div class="section-header">
+                    <h2>User Profile</h2>
+                </div>
+                <form id="info-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="name">Full Name</label>
+                            <input type="text" id="name" name="name" placeholder="Loading..." required readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="username">Username</label>
+                            <input type="text" id="username" name="username" placeholder="Loading..." readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="contact-number">Contact Number</label>
+                            <input type="tel" id="contact-number" name="contactNumber" placeholder="Loading..."
+                                readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" placeholder="Loading..." readonly>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div id="booking-history" class="tab-pane">
+                <div class="section-header">
+                    <h2>Booking History</h2>
+                    <p class="section-description">A record of your past and upcoming appointments.</p>
+                </div>
+                <div id="booking-list-container">
+                    <p id="booking-loading-message">Loading booking history...</p>
+                </div>
+            </div>
+
+            <div id="settings" class="tab-pane">
+                <div class="section-header">
+                    <h2>Account Settings</h2>
+                    <p class="section-description">Manage your login credentials and session settings.</p>
+                </div>
+                <div class="settings-list">
+                    <dl class="settings-dl">
+                        <!-- Change Password -->
+                        <div class="settings-item">
+                            <dt class="settings-item-label"><i class="fas fa-key fa-fw"></i>Password</dt>
+                            <dd class="settings-item-content">
+                                <span>Update your password to keep your account secure.</span>
+                                <button id="changePasswordBtn" class="settings-btn">Change</button>
+                            </dd>
+                        </div>
+
+                        <!-- Change Email -->
+                        <div class="settings-item">
+                            <dt class="settings-item-label"><i class="fas fa-envelope fa-fw"></i>Email Address</dt>
+                            <dd class="settings-item-content">
+                                <span>Change the email address associated with your account.</span>
+                                <button id="changeEmailBtn" class="settings-btn">Change</button>
+                            </dd>
+                        </div>
+
+                        <!-- Change Phone Number -->
+                        <div class="settings-item">
+                            <dt class="settings-item-label"><i class="fas fa-phone fa-fw"></i>Phone Number</dt>
+                            <dd class="settings-item-content">
+                                <span>Update the contact number for your profile.</span>
+                                <button id="changePhoneBtn" class="settings-btn">Change</button>
+                            </dd>
+                        </div>
+
+                    </dl>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- MODALS (Moved from settings.html) -->
+    <!-- Change Password Modal -->
+    <div id="passwordModal" class="modal-overlay hidden">
+        <div class="modal-dialog modal-dialog-md">
+            <div class="modal-header">
+                <h3>Change Password</h3>
+            </div>
+            <div id="password-message" class="modal-body"></div>
+            <form id="password-form" class="modal-form">
+                <div>
+                    <label for="currentPassword">Current Password</label>
+                    <input type="password" id="currentPassword" required>
+                </div>
+                <div>
+                    <label for="newPassword">New Password</label>
+                    <input type="password" id="newPassword" required minlength="6">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="passwordCancelBtn" class="modal-btn modal-btn-secondary">Cancel</button>
+                    <button type="submit" id="passwordSaveBtn" class="modal-btn modal-btn-primary">
+                        <span class="button-text">Save</span>
+                        <div
+                            class="spinner hidden w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin">
+                        </div>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Change Email Modal -->
+    <div id="emailModal" class="modal-overlay hidden">
+        <div class="modal-dialog modal-dialog-md">
+            <div class="modal-header">
+                <h3>Change Email</h3>
+            </div>
+            <div id="email-message" class="modal-body"></div>
+            <form id="email-form" class="modal-form">
+                <div>
+                    <label for="newEmail">New Email Address</label>
+                    <input type="email" id="newEmail" required>
+                </div>
+                <div>
+                    <label for="passwordForEmail">Current Password (for verification)</label>
+                    <input type="password" id="passwordForEmail" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="emailCancelBtn" class="modal-btn modal-btn-secondary">Cancel</button>
+                    <button type="submit" id="emailSaveBtn" class="modal-btn modal-btn-primary">
+                        <span class="button-text">Send Verification Email</span>
+                        <div
+                            class="spinner hidden w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin">
+                        </div>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Change Phone Number Modal -->
+    <div id="phoneModal" class="modal-overlay hidden">
+        <div class="modal-dialog modal-dialog-md">
+            <div class="modal-header">
+                <h3>Change Phone Number</h3>
+            </div>
+            <div id="phone-message" class="modal-body"></div>
+            <form id="phone-form" class="modal-form">
+                <div>
+                    <label for="newPhone">New Phone Number</label>
+                    <input type="tel" id="newPhone" required pattern="[0-9]{11}" maxlength="11"
+                        placeholder="e.g., 09171234567">
+                </div>
+                <div>
+                    <label for="passwordForPhone">Current Password (for verification)</label>
+                    <input type="password" id="passwordForPhone" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="phoneCancelBtn" class="modal-btn modal-btn-secondary">Cancel</button>
+                    <button type="submit" id="phoneSaveBtn" class="modal-btn modal-btn-primary">
+                        <span class="button-text">Save</span>
+                        <div
+                            class="spinner hidden w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin">
+                        </div>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Account Modal -->
+    <div id="deleteModal" class="modal-overlay hidden">
+        <div class="modal-dialog modal-dialog-md">
+            <div class="modal-header">
+                <h3 class="text-red-700">Delete Account</h3>
+            </div>
+            <p class="text-sm text-gray-600 mb-4">This action is irreversible. All your profile data will be permanently
+                removed. To confirm, please enter your password.</p>
+            <div id="delete-message" class="modal-body"></div>
+            <form id="delete-form" class="modal-form">
+                <div>
+                    <label for="passwordForDelete">Current Password</label>
+                    <input type="password" id="passwordForDelete" required class="input-danger">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="deleteCancelBtn" class="modal-btn modal-btn-secondary">Cancel</button>
+                    <button type="submit" id="deleteConfirmBtn" class="modal-btn modal-btn-danger">
+                        <span class="button-text">Delete My Account</span>
+                        <div
+                            class="spinner hidden w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin">
+                        </div>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        // Import necessary Firebase functions and your app's configuration
+        import { onAuthStateChanged, reauthenticateWithCredential, EmailAuthProvider, updatePassword, verifyBeforeUpdateEmail, signOut, deleteUser } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+        import { doc, getDoc, updateDoc, deleteDoc, collection, query, where, getDocs, orderBy, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+        import { auth, db, fetchUserData } from "../SIGNUP_LOGIN/firebase_config.js";
+
+        // --- DOM Elements ---
+        const nameInput = document.getElementById('name');
+        const usernameInput = document.getElementById('username');
+        const contactNumberInput = document.getElementById('contact-number');
+        const emailInput = document.getElementById('email');
+        const logoLink = document.getElementById('logoLink');
+        const userNameDisplayHeader = document.getElementById('userNameDisplay');
+
+        // Settings Modal Elements
+        const changePasswordBtn = document.getElementById('changePasswordBtn');
+        const passwordModal = document.getElementById('passwordModal');
+        const passwordCancelBtn = document.getElementById('passwordCancelBtn');
+        const passwordForm = document.getElementById('password-form');
+        const passwordSaveBtn = document.getElementById('passwordSaveBtn');
+
+        const changeEmailBtn = document.getElementById('changeEmailBtn');
+        const emailModal = document.getElementById('emailModal');
+        const emailCancelBtn = document.getElementById('emailCancelBtn');
+        const emailForm = document.getElementById('email-form');
+        const emailSaveBtn = document.getElementById('emailSaveBtn');
+
+        const logoutLink = document.getElementById('logoutLink');
+
+        const changePhoneBtn = document.getElementById('changePhoneBtn');
+        const phoneModal = document.getElementById('phoneModal');
+        const phoneCancelBtn = document.getElementById('phoneCancelBtn');
+        const phoneForm = document.getElementById('phone-form');
+        const phoneSaveBtn = document.getElementById('phoneSaveBtn');
+
+        // Module Modal Elements
+        const moduleDisplayLink = document.getElementById('moduleDisplayLink');
+        const moduleModal = document.getElementById('moduleModal');
+        const moduleModalCloseBtn = document.getElementById('moduleModalCloseBtn');
+        const clientModule = document.querySelectorAll(".client-module")
+        // Corrected: Ensure these selectors are defined for the new comprehensive modal
+        const staffModule = document.querySelectorAll(".staff-module")
+        const adminModule = document.querySelectorAll(".admin-module")
+
+        function updateModuleVisibility(role) {
+            const allModules = document.querySelectorAll('.module-btn');
+            allModules.forEach(module => module.classList.add('hidden'));
+
+            // Always show only client modules, regardless of the user's role.
+            document.querySelectorAll('.client-module').forEach(module => {
+                module.classList.remove('hidden');
+            });
+        }
+
+        // Notification Elements
+        const notificationBadge = document.getElementById('notificationBadge');
+        const notificationDropdown = document.getElementById('notificationDropdown');
+
+
+        /**
+         * Sets the destination of the main logo link based on the user's role.
+         * @param {string|null} role The user's role ('admin', 'staff', 'patient').
+         */
+        function updateUserDashboardLink(role) {
+            if (!logoLink) return;
+
+            switch (role) {
+                case 'admin':
+                    logoLink.href = '../admin-interface/admin-dashboard/adminDash.html';
+                    break;
+                case 'staff':
+                    logoLink.href = '../admin-interface/staff-dashboard/staffDash.html';
+                    break;
+                default: // 'patient' or any other case
+                    logoLink.href = 'client-dashboard/clientDash.html';
+            }
+        }
+        /**
+         * Populates the form fields with data from the user's Firestore document.
+         * @param {object} userData - The user data object from Firestore.
+         */
+        function populateProfileData(userData) {
+            const userRole = userData ? userData.role : 'patient'; // Default to 'patient' if no user data
+            updateModuleVisibility(userRole);
+            updateUserDashboardLink(userRole);
+
+            if (!userData) {
+                console.warn("No user data provided to populate form.");
+                // ... (rest of the code to handle no user data)
+            }
+
+            // Populate the input fields with the fetched data
+            nameInput.value = userData.fullname || '';
+            usernameInput.value = userData.username || '';
+            contactNumberInput.value = userData.phoneNum || '';
+            emailInput.value = userData.email || '';
+
+            // Update the header display name
+            userNameDisplayHeader.textContent = userData.fullname || 'User';
+        }
+
+        /**
+         * Fetches all appointments for a given user ID from Firestore.
+         * @param {string} userId The user's UID.
+         * @returns {Promise<Array<object>>} A promise that resolves to an array of booking objects.
+         */
+        async function fetchUserBookings(userId) {
+            if (!userId) return []; // Exit if no user ID is provided
+            try {
+                // 1. Create a query to get all appointments for the current user
+                const q = query(
+                    collection(db, "appointments"),
+                    where("ownerId", "==", userId),
+                    orderBy("appointment.date", "desc") // Show most recent first
+                );
+
+                // 2. Execute the query
+                const querySnapshot = await getDocs(q);
+
+                // 3. Process each appointment to fetch the pet's name
+                const bookingPromises = querySnapshot.docs.map(async (doc) => {
+                    const bookingData = { id: doc.id, ...doc.data() };
+
+                    // Check if there is a pet reference in the appointment data
+                    if (bookingData.appointment?.pet) {
+                        // Fetch the referenced pet document from the 'pets' collection
+                        const petSnap = await getDoc(bookingData.appointment.pet);
+                        if (petSnap.exists()) {
+                            // If the pet document exists, merge its name into the booking data
+                            bookingData.appointment.pet.name = petSnap.data().name;
+                        }
+                    }
+                    return bookingData;
+                });
+
+                // 4. Wait for all pet data to be fetched and return the complete booking list
+                return await Promise.all(bookingPromises);
+            } catch (error) {
+                console.error("Error fetching user bookings:", error);
+                return [];
+            }
+        }
+
+        /**
+         * Renders the fetched booking history into the UI.
+         * @param {Array<object>} bookings The array of booking objects.
+         */
+        function renderBookingHistory(bookings) {
+            const container = document.getElementById('booking-list-container');
+            container.innerHTML = ''; // Clear loading message
+
+            if (bookings.length === 0) {
+                container.innerHTML = `<p class="booking-empty-message">You have no booking history.</p>`;
+                return;
+            }
+
+            const list = document.createElement('ul');
+            list.className = 'booking-list';
+
+            bookings.forEach(booking => {
+                const item = document.createElement('li');
+                item.className = 'booking-item';
+
+                const status = booking.appointment?.status || 'N/A';
+                const statusClass = status === 'Confirmed' ? 'confirmed' : (status === 'Canceled' ? 'canceled' : 'pending');
+
+                item.innerHTML = `
+                    <div class="booking-item-date">
+                        <i class="fas fa-calendar-alt w-5 mr-2 text-gray-400"></i>
+                        ${booking.appointment?.date || 'No Date'}
+                    </div>
+                    <div class="booking-item-details">
+                        <span>
+                            <strong>Pet:</strong> ${booking.appointment?.pet?.name || 'N/A'} <br>
+                            <strong>Service:</strong> ${booking.appointment?.services?.join(', ') || 'N/A'}
+                        </span>
+                        <span class="booking-status ${statusClass}">${status}</span>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+            container.appendChild(list);
+        }
+
+        // --- Notification and Modal Functions (from giveFeedback.html) ---
+        let notificationListener = null;
+
+        const formatTimestamp = (firestoreTimestamp) => {
+            if (!firestoreTimestamp || typeof firestoreTimestamp.toDate !== 'function') return 'Unknown Time';
+            return firestoreTimestamp.toDate().toLocaleString(undefined, {
+                year: 'numeric', month: 'short', day: 'numeric',
+                hour: '2-digit', minute: '2-digit', hour12: true
+            });
+        };
+
+        const appointmentDetailsModal = document.getElementById("appointmentDetailsModal");
+        const modalPetName = document.getElementById("modalPetName");
+        const modalPetBreed = document.getElementById("modalPetBreed");
+        const modalApptDate = document.getElementById("modalApptDate");
+        const modalApptTime = document.getElementById("modalApptTime");
+        const modalApptServices = document.getElementById("modalApptServices");
+        const modalApptReason = document.getElementById("modalApptReason");
+        const modalBox = document.getElementById("appointmentModalBox");
+
+        function showAppointmentModal(appt) {
+            modalPetName.textContent = appt.pet?.name || "N/A";
+            modalPetBreed.textContent = appt.pet?.breed || "N/A";
+            modalApptDate.textContent = appt.appointment?.date || "N/A";
+            modalApptTime.textContent = appt.appointment?.startTime || "N/A";
+            const services = appt.services || appt.appointment?.services;
+            modalApptServices.textContent = Array.isArray(services) ? services.join(", ") : "N/A";
+            modalApptReason.textContent = appt.appointment?.reason || "N/A";
+
+            appointmentDetailsModal.classList.remove("hidden");
+            modalBox.classList.remove("modal-anim-out");
+            modalBox.classList.add("modal-anim-in");
+        }
+
+        document.getElementById("closeAppointmentDetails").addEventListener("click", () => {
+            modalBox.classList.remove("modal-anim-in");
+            modalBox.classList.add("modal-anim-out");
+            setTimeout(() => { appointmentDetailsModal.classList.add("hidden"); }, 250);
+        });
+
+        async function checkVaccineDueDates(user) {
+            const today = new Date();
+            const sevenDaysFromNow = new Date();
+            sevenDaysFromNow.setDate(today.getDate() + 7);
+
+            const recentNotifs = new Map();
+            const aWeekAgo = new Date();
+            aWeekAgo.setDate(today.getDate() - 7);
+
+            const notifQuery = query(collection(db, "Notifications"), where("type", "==", "VACCINE_DUE"), where("recipientId", "==", user.uid), where("timestamp", ">", aWeekAgo));
+            const recentNotifSnapshot = await getDocs(notifQuery);
+            recentNotifSnapshot.forEach(doc => recentNotifs.set(`${doc.data().petId}_${doc.data().vaccineName}`, true));
+
+            const petsQuery = query(collection(db, "pets"), where("ownerId", "==", user.uid));
+            const petsSnapshot = await getDocs(petsQuery);
+            for (const petDoc of petsSnapshot.docs) {
+                const petData = petDoc.data();
+                const vaccines = Array.isArray(petData.records?.vaccination) ? petData.records.vaccination : [];
+                for (const vaccine of vaccines) {
+                    if (vaccine.nextDue) {
+                        const dueDate = new Date(vaccine.nextDue);
+                        if (dueDate >= today && dueDate <= sevenDaysFromNow && !recentNotifs.has(`${petDoc.id}_${vaccine.vaccine}`)) {
+                            await addDoc(collection(db, "Notifications"), {
+                                message: `${petData.petName}'s ${vaccine.vaccine} vaccine is due on ${vaccine.nextDue}.`,
+                                recipientId: user.uid, read: false, timestamp: serverTimestamp(),
+                                link: `appointment booking/bookAnAppointment.html`, type: "VACCINE_DUE",
+                                petId: petDoc.id, vaccineName: vaccine.vaccine
+                            });
+                        }
+                    }
+                }
+            }
+        }
+
+        async function checkUpcomingAppointments(user) {
+            const now = new Date();
+            const fiveDaysFromNow = new Date();
+            fiveDaysFromNow.setDate(now.getDate() + 5);
+
+            const recentNotifQuery = query(collection(db, "Notifications"), where("type", "==", "APPOINTMENT_REMINDER"), where("recipientId", "==", user.uid), where("timestamp", ">", new Date(Date.now() - 24 * 60 * 60 * 1000)));
+            const recentNotifSnapshot = await getDocs(recentNotifQuery);
+            const sent = new Set(recentNotifSnapshot.docs.map(d => d.data().appointmentId));
+
+            const appointmentsQuery = query(collection(db, "appointments"), where("ownerId", "==", user.uid), orderBy("appointment.date", "asc"));
+
+            const appointmentSnapshot = await getDocs(appointmentsQuery);
+            for (const docSnap of appointmentSnapshot.docs) {
+                const appt = docSnap.data();
+                const dateParts = appt.appointment.date.split('-');
+                const timeParts = appt.appointment.startTime.match(/(\d+):(\d+)/);
+                const apptDateTime = new Date(dateParts[0], dateParts[1] - 1, dateParts[2], timeParts[1], timeParts[2]);
+                if (apptDateTime > now && apptDateTime <= fiveDaysFromNow && !sent.has(docSnap.id)) {
+                    const apptString = apptDateTime.toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+                    await addDoc(collection(db, "Notifications"), {
+                        message: `Reminder: ${appt.pet?.name || "your pet"}'s appointment is scheduled on ${apptString}.`,
+                        recipientId: user.uid, read: false, timestamp: serverTimestamp(),
+                        type: "APPOINTMENT_REMINDER", link: "appointment booking/bookAnAppointment.html", appointmentId: docSnap.id
+                    });
+                }
+            }
+        }
+
+        function renderNotifications(notifications) {
+            notificationDropdown.innerHTML = `<div class="notification-item-header">Notifications</div>`;
+            const unreadCount = notifications.filter(n => !n.read).length;
+
+            if (notifications.length === 0) {
+                notificationDropdown.insertAdjacentHTML('beforeend', `<div class="notification-item-empty">No notifications.</div>`);
+            } else {
+                notifications.forEach(notif => {
+                    const isRead = notif.read;
+                    const item = document.createElement('a');
+                    item.href = notif.link || '#';
+                    item.classList.add('notification-item');
+                    if (!isRead) item.classList.add('unread');
+
+                    if (notif.type === 'VACCINE_DUE') {
+                        item.classList.add('vaccine-due');
+                    }
+
+                    const icon = notif.type === "VACCINE_DUE" ? "💉"
+                        : notif.type === "APPOINTMENT_REMINDER" ? "📅"
+                            : "🔔";
+                    item.innerHTML = `
+                        <div style="display:flex; align-items:flex-start; gap:10px;">
+                            <span style="font-size:1.2rem;">${icon}</span>
+                            <div>
+                                <div style="font-weight:${isRead ? 'normal' : 'bold'};">${notif.message}</div>
+                                <div style="font-size:0.75rem; opacity:0.8;">${formatTimestamp(notif.timestamp)}</div>
+                            </div>
+                        </div>
+                    `;
+
+                    item.addEventListener('click', async (e) => {
+                        e.preventDefault();
+                        if (!isRead) {
+                            await updateDoc(doc(db, "Notifications", notif.id), { read: true });
+                        }
+                        if (notif.type === "APPOINTMENT_REMINDER" && notif.appointmentId) {
+                            const apptSnap = await getDoc(doc(db, "appointments", notif.appointmentId));
+                            if (apptSnap.exists()) {
+                                showAppointmentModal(apptSnap.data());
+                            }
+                        } else if (notif.link) {
+                            window.location.href = notif.link;
+                        }
+                    });
+                    notificationDropdown.appendChild(item);
+                });
+            }
+            notificationBadge.textContent = unreadCount;
+            notificationBadge.style.display = unreadCount > 0 ? 'block' : 'none';
+        }
+
+        let currentUser = null;
+
+        // --- Global Tab Switching Function ---
+        window.showTab = function (evt, tabId) {
+            evt.preventDefault();
+            // Deactivate all tab panes
+            document.querySelectorAll('.tab-pane').forEach(tab => { tab.classList.remove('active'); });
+            // Deactivate all tab links and reset styling
+            document.querySelectorAll('.tab-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            // Activate target tab pane
+            document.getElementById(tabId).classList.add('active');
+            // Activate target tab link and apply blue styling
+            evt.currentTarget.classList.add('active');
+        }
+
+        // --- Main Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Listen for changes in authentication state
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    // Initialize notifications
+                    checkVaccineDueDates(user);
+                    checkUpcomingAppointments(user);
+
+                    if (notificationListener) notificationListener();
+                    const q = query(collection(db, "Notifications"), where("recipientId", "==", user.uid), orderBy("timestamp", "desc"));
+                    notificationListener = onSnapshot(q, (snapshot) => renderNotifications(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))));
+
+
+                    try {
+                        // Fetch the user's data from Firestore using the helper function
+                        const userData = await fetchUserData(user.uid);
+
+                        // --- CRITICAL: Sync Email Address ---
+                        // If the auth email is different from the Firestore email, update Firestore.
+                        // This happens after a user verifies a new email address.
+                        if (userData && user.email !== userData.email) {
+                            console.log("Auth email differs from Firestore. Updating Firestore...");
+                            const userDocRef = doc(db, "users", user.uid);
+                            await updateDoc(userDocRef, { email: user.email });
+                            // Re-fetch data to get the absolute latest version
+                            userData = await fetchUserData(user.uid);
+                        }
+
+                        // Dynamically set the logo's link based on the user's role
+
+                        updateUserDashboardLink(userData?.role);
+
+                        // Fetch and render booking history
+                        const bookings = await fetchUserBookings(user.uid);
+                        renderBookingHistory(bookings);
+
+                        populateProfileData(userData);
+
+                    } catch (error) {
+
+                        console.error("Error fetching user data:", error);
+                        uidDisplay.textContent = "Error loading profile.";
+                        populateProfileData(null); // Clear form on error
+                    }
+
+                } else {
+                    // User is not logged in
+                    console.log("No user is logged in. Redirecting to login page.");
+                    uidDisplay.textContent = "Not authenticated. Please log in.";
+                    // Redirect to the login page if no user is found
+                    window.location.href = '../SIGNUP_LOGIN/login_signup.html';
+                }
+            });
+        });
+
+        // --- Settings Utility Functions ---
+        function showModal(modal) {
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            // Use a timeout to allow the display property to change before starting the transition
+            setTimeout(() => modal.classList.add('active'), 10);
+        }
+
+        function hideModal(modal) {
+            if (!modal) return;
+            modal.classList.remove('active');
+            // Wait for the transition to finish before hiding the element completely
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300); // This should match your CSS transition duration
+        }
+
+        function displayMessage(elementId, message, isError = false) {
+            const el = document.getElementById(elementId);
+            el.innerHTML = `<div class="p-3 rounded-md ${isError ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}">${message}</div>`;
+        }
+
+        function setLoadingState(button, isLoading) {
+            if (isLoading) { // Check for the new modal-btn class
+                button.classList.add('loading');
+                button.disabled = true;
+            } else {
+                button.classList.remove('loading');
+                button.disabled = false;
+            }
+        }
+
+        // --- Settings Modal Event Listeners ---
+        changePasswordBtn.addEventListener('click', () => showModal(passwordModal));
+        passwordCancelBtn.addEventListener('click', () => hideModal(passwordModal));
+
+        changeEmailBtn.addEventListener('click', () => showModal(emailModal));
+        emailCancelBtn.addEventListener('click', () => hideModal(emailModal));
+
+        changePhoneBtn.addEventListener('click', () => showModal(phoneModal));
+        phoneCancelBtn.addEventListener('click', () => hideModal(phoneModal));
+
+        // Module Modal Listeners
+        moduleDisplayLink.addEventListener('click', (e) => { e.preventDefault(); showModal(moduleModal); });
+        moduleModalCloseBtn.addEventListener('click', () => hideModal(moduleModal));
+        moduleModal.addEventListener('click', (e) => { if (e.target === moduleModal) hideModal(moduleModal); });
+
+        // --- Change Password Logic ---
+        passwordForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            setLoadingState(passwordSaveBtn, true);
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+
+            try {
+                const credential = EmailAuthProvider.credential(currentUser.email, currentPassword);
+                await reauthenticateWithCredential(currentUser, credential);
+                await updatePassword(currentUser, newPassword);
+                displayMessage('password-message', 'Password updated successfully! You will be logged out for security.');
+                setTimeout(async () => {
+                    await signOut(auth);
+                    window.location.href = '../SIGNUP_LOGIN/login.html';
+                }, 3000);
+            } catch (error) {
+                let friendlyMessage = 'An error occurred. Please try again.';
+                if (error.code === 'auth/wrong-password') friendlyMessage = 'The current password you entered is incorrect.';
+                else if (error.code === 'auth/weak-password') friendlyMessage = 'The new password is too weak. It must be at least 6 characters.';
+                displayMessage('password-message', friendlyMessage, true);
+            } finally {
+                setLoadingState(passwordSaveBtn, false);
+            }
+        });
+
+        // --- Change Email Logic ---
+        emailForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            setLoadingState(emailSaveBtn, true);
+            const newEmail = document.getElementById('newEmail').value;
+            const password = document.getElementById('passwordForEmail').value;
+
+            try {
+                const credential = EmailAuthProvider.credential(currentUser.email, password);
+                await reauthenticateWithCredential(currentUser, credential);
+                await verifyBeforeUpdateEmail(currentUser, newEmail);
+                displayMessage('email-message', `Verification email sent to <strong>${newEmail}</strong>. Please click the link in that email to complete the change.`);
+                setTimeout(() => hideModal(emailModal), 5000);
+            } catch (error) {
+                let friendlyMessage = 'An error occurred. Please try again.';
+                if (error.code === 'auth/wrong-password') friendlyMessage = 'The password you entered is incorrect.';
+                else if (error.code === 'auth/email-already-in-use') friendlyMessage = 'This email address is already in use by another account.';
+                else if (error.code === 'auth/invalid-email') friendlyMessage = 'The new email address is not valid.';
+                displayMessage('email-message', friendlyMessage, true);
+            } finally {
+                setLoadingState(emailSaveBtn, false);
+            }
+        });
+
+        // --- Change Phone Number Logic ---
+        phoneForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            setLoadingState(phoneSaveBtn, true);
+            const newPhone = document.getElementById('newPhone').value;
+            const password = document.getElementById('passwordForPhone').value;
+
+            try {
+                // 1. Re-authenticate the user for security
+                const credential = EmailAuthProvider.credential(currentUser.email, password);
+                await reauthenticateWithCredential(currentUser, credential);
+
+                // 2. Update the phone number in Firestore
+                const userDocRef = doc(db, "users", currentUser.uid);
+                await updateDoc(userDocRef, { phoneNum: newPhone });
+
+                // 3. Update the UI and show success
+                contactNumberInput.value = newPhone; // Update the read-only field
+                displayMessage('phone-message', 'Phone number updated successfully!');
+
+                setTimeout(() => hideModal(phoneModal), 3000);
+
+            } catch (error) {
+                let friendlyMessage = 'An error occurred. Please try again.';
+                if (error.code === 'auth/wrong-password') {
+                    friendlyMessage = 'The password you entered is incorrect.';
+                }
+                displayMessage('phone-message', friendlyMessage, true);
+            } finally {
+                setLoadingState(phoneSaveBtn, false);
+            }
+        });
+
+        logoutLink.addEventListener('click', async (e) => {
+            e.preventDefault();
+            if (confirm('Are you sure you want to log out?')) {
+                await signOut(auth);
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Attach logout functionality to the header link
+            if (logoutLink) {
+                logoutLink.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    if (confirm('Are you sure you want to log out?')) {
+                        try {
+                            await signOut(auth);
+                            window.location.href = '../SIGNUP_LOGIN/login_signup.html';
+                        } catch (error) {
+                            alert('Error logging out. Please try again.');
+                        }
+                    }
+                });
+            }
+
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    try {
+                        // Fetch the user's data from Firestore using the helper function
+                        const userData = await fetchUserData(user.uid);
+                        populateProfileData(userData);
+
+                    } catch (error) {
+                        console.error("Error fetching user data:", error);
+                        uidDisplay.textContent = "Error loading profile.";
+                        populateProfileData(null); // Clear form on error
+                    }
+
+                } else {
+                    // User is not logged in
+                    console.log("No user is logged in. Redirecting to login page.");
+                    uidDisplay.textContent = "Not authenticated. Please log in.";
+                    // Redirect to the login page if no user is found
+                    window.location.href = '../SIGNUP_LOGIN/login_signup.html';
+                }
+            });
+        });
+    </script>
+</body>
+
+
+</html>

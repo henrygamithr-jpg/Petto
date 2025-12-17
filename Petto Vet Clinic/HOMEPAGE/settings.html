@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings Page </title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+
+
+<header>
+  
+  <div class="header-left">
+    <!-- Hamburger menu -->
+    <div class="menu-container" tabindex="0">
+      <div class="hamburger" aria-label="Menu" role="button" tabindex="0">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      <div class="dropdown">
+        <a href="#">User   Name</a>
+        <a href="#">Modules</a>
+        <a href="#">Settings</a>
+        <a href="#">Log Out</a>
+      </div>
+    </div>
+    <!-- Logo -->
+    <div class="logo">
+      <img src="PHOTOS/headerLogo.png" alt="Petto Logo" />
+    </div>
+  </div>
+  <!-- Centered Dashboard -->
+  <div class="header-center">Dashboard</div>
+  <!-- Right side nav -->
+  <div class="header-right">
+    <a href="#">Profile</a>
+    <a href="#">Settings</a>
+    <a href="#">Notification</a>
+  </div>
+</header>
+
+<div class="settings-container">
+  <h2>Settings</h2>
+
+  <!-- Dark/Light Mode toggle -->
+  <div class="mode-toggle">
+    <label class="switch">
+      <input type="checkbox" id="themeSwitch" checked>
+      <span class="slider"></span>
+    </label>
+    <span id="modeLabel">Light Mode</span>
+  </div>
+
+  <!-- Settings labels -->
+  <div class="setting-label">Change Email</div>
+  <div class="setting-label">Change Password</div>
+  <div class="setting-label">Change Recovery Phone Number</div>
+
+  <!-- Action buttons -->
+  <button class="action-btn" id="logOutButton">Log Out</button>
+  <button class="action-btn" id="saveButton">Save</button>
+</div>
+
+<script>
+  const themeSwitch = document.getElementById('themeSwitch');
+  const modeLabel = document.getElementById('modeLabel');
+
+  // Function to switch themes
+  function toggleTheme(isDark) {
+    if (isDark) {
+      document.documentElement.style.setProperty('--bg-color', '#222');
+      document.documentElement.style.setProperty('--text-color', '#000');
+      document.documentElement.style.setProperty('--header-bg', '#333');
+      modeLabel.textContent = 'Dark Mode';
+    } else {
+      document.documentElement.style.setProperty('--bg-color', '#f4f4f4');
+      document.documentElement.style.setProperty('--text-color', '#000');
+      document.documentElement.style.setProperty('--header-bg', '#fff');
+      modeLabel.textContent = 'Light Mode';
+    }
+  }
+
+  // Initialize theme based on checkbox
+  toggleTheme(themeSwitch.checked);
+
+  // Event listener for theme toggle
+  themeSwitch.addEventListener('change', () => {
+    toggleTheme(themeSwitch.checked);
+  });
+
+  // Log Out button functionality (placeholder)
+  document.getElementById('logOutButton').addEventListener('click', function() {
+    alert('Logged out successfully!');
+  });
+
+  // Save button functionality (placeholder)
+  document.getElementById('saveButton').addEventListener('click', function() {
+    alert('Settings saved successfully!');
+  });
+</script>
+
+</body>
+</html>

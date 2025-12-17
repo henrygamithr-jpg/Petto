@@ -1,0 +1,202 @@
+    :root {
+      /* Default theme (light mode) */
+      --bg-color: #f4f4f4;
+      --text-color: #000;
+      --header-bg: #fff;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: var(--bg-color); /* Light background */
+      color: var(--text-color);
+      margin: 0;
+      padding: 20px;
+    }
+
+   
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(to right, #5792ff, #2446b5);
+      padding: 5px 10px;
+      border-bottom-left-radius: 30px;
+      border-bottom-right-radius: 30px;
+      box-shadow: 0 5px 15px #226bff;
+      position: relative; /* for dropdown positioning */
+    }
+
+   
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    
+    .menu-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .hamburger {
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      width: 25px;
+    }
+    .hamburger span {
+      background: #000;
+      height: 3px;
+      width: 100%;
+      margin: 4px 0;
+      border-radius: 2px;
+    }
+    .logo img {
+      width: 150px;
+      height: auto;
+    }
+
+    /* Centered Dashboard title */
+    .header-center {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-weight: lighter;
+      font-size: 1.2rem;
+    }
+
+    /* Dropdown menu styles */
+    .dropdown {
+      display: none;
+      flex-direction: column;
+      position: absolute;
+      top: 35px; /* position below hamburger */
+      left: 0;
+      background-color: #0181b4;
+      padding: 10px;
+      border-radius: 5px;
+      min-width: 150px;
+      z-index: 10;
+    }
+    .dropdown a {
+      color: white;
+      text-decoration: none;
+      padding: 8px 0;
+    }
+    .menu-container:hover .dropdown,
+    .menu-container:focus-within .dropdown {
+      display: flex;
+    }
+
+    /* Right side nav */
+    .header-right {
+      display: flex;
+      gap: 20px;
+    }
+    .header-right a {
+      color: #000;
+      text-decoration: none;
+      font-weight: lighter;
+    }
+
+    /* Settings container */
+    .settings-container {
+      width: calc(100% - 40px); /* Fill width of the header */
+      max-width: 600px; /* Optional max width */
+      margin: 20px auto; /* Center the container */
+      background: #fff; /* White background for settings */
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start; /* Align items to the start */
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    /* Dark/Light Mode toggle section */
+    .mode-toggle {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    /* Toggle switch style */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 24px;
+      margin-right: 10px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    /* Slider */
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0;
+      right: 0; bottom: 0;
+      background-color: #ccc;
+      transition: .4s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: #4CAF50;
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(26px);
+    }
+
+    /* Style for labels */
+    #modeLabel {
+      font-size: 16px;
+    }
+
+    /* Button styles */
+    .action-btn {
+      background-color: #4CAF50;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-bottom: 10px; /* Space between buttons */
+    }
+
+    .action-btn:hover {
+      background-color: #45a049;
+    }
+
+    /* Settings labels */
+    .setting-label {
+      font-size: 16px;
+      color: #555;
+      margin-bottom: 10px; /* Space below each label */
+    }

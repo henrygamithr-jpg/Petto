@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Daily Appointments</title>
+    <link rel="stylesheet" href="booked_appointments.css">
+
+</head>
+
+<body>
+    <header>
+        <div class="header-left">
+            <div class="menu-container" tabindex="0">
+                <div class="hamburger" aria-label="Menu" role="button" tabindex="0">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="dropdown">
+                    <a href="#" id="userNameDisplay" class="font-bold">Loading...</a>
+                    <a href="#" id="moduleDisplayLink" class="font-bold">Modules</a>
+                    <a href="#" id="logoutLink">Log Out</a>
+                </div>
+            </div>
+
+            <div class="logo">
+                <a id="logoLink" href="#"><img src="../../../PHOTOS/headerLogo.png" alt="Petto Logo" /></a>
+            </div>
+        </div>
+
+        <div class="header-center">Booked Appointments</div>
+
+        <div class="header-right">
+            <a href="../../../client-interface/userInfo.html" aria-label="Profile" title="Profile">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                </svg>
+            </a>
+
+            <!-- Notification Container Structure -->
+            <div class="notification-container" tabindex="0" id="notificationContainer">
+                <span class="notification-icon" aria-label="Notifications" title="Notifications">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.332A8.938 8.938 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.938 8.938 0 0 1-2.31 5.07c.8 3.553 4.148 5.75 7.972 5.75a24.148 24.148 0 0 0 5.454-1.332Zm-4.464 2.593a.75.75 0 0 0 1.5 0h-1.5Z" />
+                    </svg>
+                    <!-- Badge for unread count -->
+                    <span class="notification-badge" id="notificationBadge" style="display: none;"></span>
+
+                    <!-- Dropdown Content -->
+                    <div class="notification-dropdown" id="notificationDropdown">
+                    </div>
+                </span>
+            </div>
+            <!-- End Notification Container -->
+        </div>
+    </header>
+
+    <!-- MODULE MODAL HTML -->
+    <div id="moduleModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Select a Module</h3>
+                <button id="moduleModalCloseBtn">&times;</button>
+            </div>
+            <div id="moduleGrid">
+                <!-- Staff Modules -->
+                <a href="../../../staffBookingsample.html" class="module-btn staff-module bg-blue-100">
+                    <p>Add Appointment</p>
+                </a>
+                <a href="../BOOKING/appointmentCalendar.html" class="module-btn staff-module bg-blue-100">
+                    <p>Appointments Calendar</p>
+                </a>
+                <a href="./registerPet.html" class="module-btn staff-module bg-yellow-100">
+                    <p>Register Pet</p>
+                </a>
+                <a href="../../admin-dashboard/patientRecord/patientList.html" class="module-btn staff-module bg-yellow-100">
+                    <p>Patients List</p>
+                </a>
+                <a href="../add pet products/addProducts.html" class="module-btn staff-module bg-green-100">
+                    <p>Add Products</p>
+                </a>
+                <a href="../inventory Module/inventoryCategories.html" class="module-btn staff-module bg-green-100">
+                    <p>Inventory</p>
+                </a>
+                <a href="../../admin-dashboard/arrivedPatients/arrivedPatients.html" class="module-btn staff-module bg-purple-100">
+                    <p>Arrived/Finished Patients</p>
+                </a>
+                <a href="../../feedback/feedbacks.html" class="module-btn staff-module bg-purple-100">
+                    <p>Feedback</p>
+                </a>
+                <a href="../../patientRecord/staffList.html" class="module-btn admin-module bg-yellow-100">
+                    <p>Staff List</p>
+                </a>
+
+                <!-- Admin Modules -->
+                <a href="../../reports/reportsSummary.html" class="module-btn staff-module bg-red-100">
+                    <p>Reports</p>
+                </a>
+                <a href="../../../SIGNUP_LOGIN/adminSignup.html" class="module-btn admin-module bg-red-100">
+                    <p>Register Staff/Admin</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <h2 id="selected-date">Appointments for </h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Time Slot</th>
+                <th>Check-up</th>
+                <th>Vaccination</th>
+                <th>Deworming</th>
+                <th>Surgery</th>
+            </tr>
+        </thead>
+        <tbody id="appointments-body"></tbody>
+    </table>
+
+    <div id="cancellationModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h3>Cancel Appointment</h3>
+            <p>Please provide a reason for the cancellation. This message will be sent to the patient.</p>
+            <textarea id="cancellationReason" rows="4" placeholder="Enter cancellation reason here..."></textarea>
+            <div class="modal-actions">
+                <button id="rescheduleBtn" class="btn btn-reschedule">Reschedule</button>
+                <button id="sendCancellationBtn" class="btn btn-confirm">Send Cancellation</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NEW: Reschedule Modal with Calendar -->
+    <div id="rescheduleModal" class="modal">
+        <div class="modal-content reschedule-modal-content">
+            <span id="closeRescheduleModalBtn" class="close-btn">&times;</span>
+            <h3>Select a New Appointment Date</h3>
+            <div class="calendar-card">
+                <div class="calendar-header">
+                    <div class="month-selector">
+                        <button id="prevMonthBtn">&lt;</button>
+                        <span id="calendar-title"></span>
+                        <button id="nextMonthBtn">&gt;</button>
+                    </div>
+                </div>
+                <div class="calendar-body">
+                    <table id="calendar-table">
+                        <thead>
+                            <tr>
+                                <th>Sun</th>
+                                <th>Mon</th>
+                                <th>Tue</th>
+                                <th>Wed</th>
+                                <th>Thu</th>
+                                <th>Fri</th>
+                                <th>Sat</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reschedule-calendar-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL FOR ALERTS/MESSAGES -->
+    <div id="messageBox" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="messageBoxClose">&times;</span>
+            <p id="messageText"></p>
+            <button id="messageOkBtn" class="btn btn-confirm">OK</button>
+        </div>
+    </div>
+
+    <!-- MODAL FOR CONFIRMATIONS -->
+    <div id="customConfirmModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="confirmClose">&times;</span>
+            <p id="confirmText"></p>
+            <div class="modal-actions">
+                <button id="confirmYes" class="btn btn-confirm">Yes</button>
+                <button id="confirmNo" class="btn btn-cancel">No</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 
+        CRITICAL: Add the EmailJS SDK script here. This makes the 'emailjs' object available globally,
+        fixing the 'emailjs is not defined' error in loadAppointments.js.
+    -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+    <script type="module" src="loadAppointments.js"></script>
+
+    <script type="module">
+        import { db, auth, fetchUserData } from "../../../SIGNUP_LOGIN/firebase_config.js";
+        import { collection, query, where, orderBy, onSnapshot, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+
+                // Notification variables
+const notificationBadge = document.getElementById('notificationBadge');
+const notificationDropdown = document.getElementById('notificationDropdown');
+let notificationListener = null;
+
+// --- NOTIFICATION UTILITY FUNCTIONS ---
+const formatTimestamp = (firestoreTimestamp) => {
+    if (!firestoreTimestamp || typeof firestoreTimestamp.toDate !== 'function') return 'Unknown Time';
+    return firestoreTimestamp.toDate().toLocaleString(undefined, {
+        year: 'numeric', month: 'short', day: 'numeric',
+        hour: '2-digit', minute: '2-digit', hour12: true
+    });
+};
+function renderNotifications(notifications) {
+    notificationDropdown.innerHTML = `<div class="notification-item-header" style="padding: 10px 15px; font-weight: bold; color: white; border-bottom: 1px solid rgba(255, 255, 255, 0.4);">Notifications</div>`;
+    const unreadCount = notifications.filter(n => !n.read).length;
+
+    if (notifications.length === 0) {
+        notificationDropdown.insertAdjacentHTML('beforeend', `<div class="notification-item-empty">No new notifications.</div>`);
+    } else {
+        notifications.forEach(notif => {
+            const isRead = notif.read;
+            const item = document.createElement('div');
+            item.classList.add('notification-item');
+            if (!isRead) item.classList.add('unread'); else item.classList.add('read');
+
+            // Add special classes for different notification types
+            if (notif.type === 'PRODUCT_EXPIRING') item.classList.add('expiring');
+            if (notif.type === 'LOW_STOCK') item.classList.add('low-stock');
+            if (notif.type === 'PRODUCT_EXPIRED') item.classList.add('expired');
+
+            const timestampColor = isRead ? '#666' : '#0077b6';
+            item.innerHTML = `
+                        <div style="font-weight: ${isRead ? 'normal' : 'bold'};">${notif.message}</div>
+                        <div style="font-size: 0.75rem; color: ${timestampColor}; margin-top: 3px;">${formatTimestamp(notif.timestamp)}</div>
+                    `;
+
+            item.addEventListener('click', async () => {
+                if (!isRead) {
+                    await updateDoc(doc(db, "Notifications", notif.id), { read: true });
+                }
+                if (notif.link) {
+                    window.location.href = notif.link;
+                }
+            });
+            notificationDropdown.appendChild(item);
+        });
+    }
+
+    if (unreadCount > 0) {
+        notificationBadge.textContent = unreadCount;
+        notificationBadge.style.display = 'block';
+    } else {
+        notificationBadge.style.display = 'none';
+    }
+}
+
+const initializePage = async (user) => {
+    const userNameDisplay = document.getElementById('userNameDisplay');
+    const moduleDisplayLink = document.getElementById('moduleDisplayLink');
+    const moduleModal = document.getElementById('moduleModal');
+    const moduleModalCloseBtn = document.getElementById('moduleModalCloseBtn');
+    const logoLink = document.getElementById('logoLink');
+    const logoutLink = document.getElementById('logoutLink');
+
+    // Fetch and display user data
+    const userData = await fetchUserData(user.uid);
+    if (userData && userNameDisplay) {
+        userNameDisplay.textContent = userData.fullname || 'Staff User';
+    }
+
+    // Role-based module visibility
+    const staffModules = document.querySelectorAll('.staff-module');
+    const adminModules = document.querySelectorAll('.admin-module');
+    if (userData && (userData.role === 'admin' || userData.role === 'staff')) {
+
+        // --- NOTIFICATION LISTENER ---
+        if (notificationListener) notificationListener(); // Detach any existing listener
+
+        // Set up a real-time listener for notifications targeted at staff/admin
+        const q = query(
+            collection(db, "Notifications"),
+            where("recipientRole", "in", ["admin", "staff"]),
+            orderBy("timestamp", "desc")
+        );
+
+        notificationListener = onSnapshot(q, (snapshot) => {
+            const notifications = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            }));
+            renderNotifications(notifications); // This function is already defined in the file
+        }, (error) => console.error("Notification listener failed:", error));
+
+
+        if (moduleDisplayLink) moduleDisplayLink.style.display = 'block';
+        if (userData.role === 'admin') {
+            adminModules.forEach(btn => btn.style.display = 'block');
+            staffModules.forEach(btn => btn.style.display = 'block');
+            if (logoLink) logoLink.href = '../../admin-dashboard/adminDash.html';
+        } else { // staff
+            staffModules.forEach(btn => btn.style.display = 'block');
+            adminModules.forEach(btn => btn.style.display = 'none');
+            if (logoLink) logoLink.href = '../../staff-dashboard/staffDash.html';
+        }
+    } else {
+        if (moduleDisplayLink) moduleDisplayLink.style.display = 'none';
+    }
+
+    // Modal event listeners
+    function showModal(modal) { if (modal) { modal.classList.remove('hidden'); setTimeout(() => modal.classList.add('show'), 10); } }
+    function hideModal(modal) { if (modal) { modal.classList.remove('show'); setTimeout(() => modal.classList.add('hidden'), 300); } }
+    if (moduleDisplayLink) moduleDisplayLink.addEventListener('click', (e) => { e.preventDefault(); showModal(moduleModal); });
+    if (moduleModalCloseBtn) moduleModalCloseBtn.addEventListener('click', () => hideModal(moduleModal));
+    if (moduleModal) moduleModal.addEventListener('click', (e) => { if (e.target === moduleModal) hideModal(moduleModal); });
+
+    // --- NOTIFICATION DROPDOWN LOGIC ---
+    const notificationContainer = document.getElementById('notificationContainer');
+    if (notificationContainer) {
+        notificationContainer.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const isVisible = notificationDropdown.style.display === 'block';
+            notificationDropdown.style.display = isVisible ? 'none' : 'block';
+        });
+    }
+    // Close the dropdown if the user clicks outside of it
+    window.addEventListener('click', (event) => {
+        if (notificationDropdown.style.display === 'block' && !notificationContainer.contains(event.target)) {
+            notificationDropdown.style.display = 'none';
+        }
+    });
+
+    // Logout listener
+    logoutLink.addEventListener('click', async (e) => {
+            e.preventDefault();
+            if (confirm('Are you sure you want to log out?')) {
+                if (notificationListener) notificationListener(); // Detach listener on logout
+                await signOut(auth);
+                // The onAuthStateChanged listener will automatically handle the redirect to the login page.
+            }
+        });
+    if (logoutLink) logoutLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        signOut(auth).then(() => window.location.href = '../../SIGNUP_LOGIN/signup_login.html');
+    });
+};
+
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        initializePage(user);
+    } else {
+        window.location.href = '../../../SIGNUP_LOGIN/login.html';
+    }
+});          
+    </script>
+</body>
+</html>

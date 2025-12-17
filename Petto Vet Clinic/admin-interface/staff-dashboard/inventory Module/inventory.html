@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Petto Veterinary Clinic — Inventory Details</title>
+    <link rel="stylesheet" href="inventory_mod.css">
+    
+    <style> 
+        .history-item { 
+            border: 1px solid #ddd;
+            padding: 10px; 
+            margin-bottom: 10px; 
+            border-radius: 4px; 
+            background-color: #f9f9f9;
+        }
+        .history-item-header { 
+            display: flex;
+            justify-content: space-between; 
+            font-size: 0.9em; 
+            color: #555; 
+            margin-bottom: 5px;
+        }
+        .history-item-description { 
+            font-weight: bold;
+        }
+        /* ADDED STYLES FOR SCROLLABLE CONTAINER (Approx. 3 items visible) */
+        #historyLogContainer {
+            max-height: 250px;
+            overflow-y: scroll; 
+            padding-right: 15px; 
+        }
+        /* Styling for the Primary Batch row for visibility */
+        .primary-batch-row {
+            font-weight: bold;
+        }
+        /* NEW STYLES FOR UI IMPROVEMENT */
+        .product-info-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background-color: #fff;
+        }
+        .expiring-soon-batch-row {
+            background-color: #fffbe6 !important; /* Light yellow background */
+            font-weight: 500;
+        }
+        .expiring-badge {
+            background-color: #f59e0b; /* Amber-500 */
+            color: white;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+        .expired-badge {
+            background-color: #e53e3e; /* A strong red color */
+            color: white;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            margin-left: 8px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-left">
+            <div class="menu-container" tabindex="0">
+                <div class="hamburger" aria-label="Menu" role="button" tabindex="0">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="dropdown">
+                    <a href="#" id="userNameDisplay" class="font-bold">Loading...</a>
+                    <a href="#" id="moduleDisplayLink" class="font-bold">Modules</a>
+                    <a href="#" id="logoutLink">Log Out</a>
+                </div>
+            </div>
+
+            <div class="logo">
+                <a id="logoLink" href="#"><img src="../../../PHOTOS/headerLogo.png" alt="Petto Logo" /></a>
+            </div>
+        </div>
+
+        <div class="header-center">Booked Appointments</div>
+
+        <div class="header-right">
+            <a href="../../../client-interface/userInfo.html" aria-label="Profile" title="Profile">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                </svg>
+            </a>
+
+            <div class="notification-container" tabindex="0" id="notificationContainer">
+                <span class="notification-icon" aria-label="Notifications" title="Notifications">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.332A8.938 8.938 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.938 8.938 0 0 1-2.31 5.07c.8 3.553 4.148 5.75 7.972 5.75a24.148 24.148 0 0 0 5.454-1.332Zm-4.464 2.593a.75.75 0 0 0 1.5 0h-1.5Z" />
+                    </svg>
+                    <span class="notification-badge" id="notificationBadge" style="display: none;"></span>
+                    <div class="notification-dropdown" id="notificationDropdown">
+                    </div>
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- MODULE MODAL HTML -->
+    <div id="moduleModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Select a Module</h3>
+                <button id="moduleModalCloseBtn">&times;</button>
+            </div>
+            <div id="moduleGrid">
+                <!-- Staff Modules -->
+                <a href="../../staffBookingsample.html" class="module-btn staff-module bg-blue-100">
+                    <p>Add Appointment</p>
+                </a>
+                <a href="../staff-dashboard/BOOKING/appointmentCalendar.html" class="module-btn staff-module bg-blue-100">
+                    <p>Appointments Calendar</p>
+                </a>
+                <a href="../staff-dashboard/register-pet/registerPet.html" class="module-btn staff-module patients-list-btn">
+                    <p>Register Pet</p>
+                </a>
+                <a href="../staff-dashboard/add pet products/addProducts.html" class="module-btn staff-module bg-green-100">
+                    <p>Add Products</p>
+                </a>
+                <a href="../staff-dashboard/inventory Module/inventoryCategories.html" class="module-btn staff-module bg-green-100">
+                    <p>Inventory</p>
+                </a>
+                <a href="../admin-dashboard/arrivedPatients/arrivedPatients.html" class="module-btn staff-module bg-purple-100">
+                    <p>Arrived/Finished Patients</p>
+                </a>
+                <a href="../staff-dashboard/inventory Module/inventoryCategories.html" class="module-btn admin-module bg-green-100" style="display: none;">
+                    <p>Inventory</p>
+                </a>
+
+                <!-- Admin Modules -->
+                 <a href="../patientRecord/patientList.html" class="patients-list-btn staff-module">
+                    <p>Patients List</p>
+                </a>
+                <a href="../../SIGNUP_LOGIN/adminSignup.html" class="module-btn admin-module bg-red-100">
+                    <p>Register Staff/Admin</p>
+                </a>
+                <a href="../admin-dashboard/feedbacks.html" class="module-btn admin-module bg-purple-100" style="display: none;">
+                    <p>Clinic Feedbacks</p>
+                </a>
+            </div>
+        </div>
+    </div>
+     </header>
+
+    <main class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <div>
+                <h1 id="productTitle" class="title" style="margin-bottom: 0;">Loading...</h1>
+                <div class="subtitle">Product Details Management</div>
+            </div>
+            <button id="viewHistoryBtn" style="padding: 10px 15px; background-color: #567ef7; color: white; border: none; border-radius: 4px; cursor: pointer;">View Product History</button>
+        </div>
+        <div class="product-info-panel">
+            <div class="section">
+                <h3>SUPPLIER</h3>
+                <p id="supplierNameSpan">N/A</p>
+            </div>
+            <div class="section subcategory-section" style="display: none;">
+                <h3>SUBCATEGORY</h3>
+                <p id="subCategorySpan">N/A</p>
+            </div>
+           
+     <div class="section description-box">
+                <h3>DESCRIPTION</h3>
+                <p id="descriptionSpan">N/A</p>
+            </div>
+            <div class="section">
+                <h3>UNIT COST (Current)</h3>
+                <p id="unitCostSpan">P 0.00</p>
+            </div>
+            <div class="section">
+                <h3>SELLING PRICE (Current)</h3>
+                <p id="sellingPriceSpan">P 0.00</p>
+            </div>
+      
+        </div>
+         <div id="productRowsContainer">
+            <table class="inventory-table">
+    <thead>
+        <tr>
+            <th>Quantity</th>
+            <th>Exp. Date</th>
+            <th>Expiration Code</th>
+            <th>Unit Cost</th>
+            <th>Total Cost</th> 
+            <th>Selling Price</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="inventoryTableBody">
+    </tbody>
+
+    <tfoot id="inventoryTableFooter">
+        <tr>
+            <td colspan="3" class="footer-label-left grand-total">
+                <strong>GRAND TOTAL STOCK</strong>
+            </td>
+            <td colspan="3" class="footer-label-right grand-total">
+                <span id="grandTotalQuantity">0</span> Units
+            </td>
+        </tr>
+    </tfoot>
+</table>
+
+    </div>
+        <!-- MOVED BUTTONS HERE -->
+        <div class="footer-actions inventory-actions">
+            <button id="addProductBtn">Add New Batch (Increase Stock)</button>
+            <button id="saveBtn">SAVE ALL CHANGES</button>
+        </div>
+        </main>
+
+<div id="decreaseReasonModal" style="
+    display: none; 
+    position: fixed; 
+    z-index: 1000; 
+    left: 0; 
+    top: 0; 
+    width: 100%; 
+    height: 100%; 
+    overflow: auto; 
+    background-color: rgba(0,0,0,0.4); 
+    padding-top: 60px;">
+    
+    <div style="
+        background-color: #fefefe;
+        margin: 5% auto; /* 5% from the top and centered */
+        padding: 20px;
+        border: 1px solid #888;
+        width: 80%; 
+        max-width: 450px;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
+
+        <div style="text-align: right;">
+            <span id="closeReasonModal" style="font-size: 28px; font-weight: bold; cursor: pointer;">&times;</span>
+        </div>
+        
+        <h3 style="color: #c0392b; text-align: center;">Reason for Stock Decrease</h3>
+        <p style="text-align: center; margin-bottom: 20px;">Please select or input the reason for decreasing the product quantity.</p>
+
+        <label for="decreaseReasonSelect">Select Reason:</label>
+        <select id="decreaseReasonSelect" style="width: 100%; padding: 8px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 4px;">
+            <option value="">-- Choose One --</option>
+            <option value="Sold">Sold</option>
+            <option value="Defective">Defective</option>
+            <option value="Other">Other (Specify Below)</option>
+        </select>
+
+        <label for="customReasonInput">Custom Reason (if 'Other' is chosen):</label>
+        <textarea id="customReasonInput" placeholder="Enter reason here (e.g., spoilage, lost inventory)..." rows="3" style="width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; resize: vertical;" disabled></textarea>
+
+        <button id="submitReasonBtn" style="
+            width: 100%; 
+            padding: 10px; 
+            margin-top: 20px;
+            background-color: #c0392b; 
+            color: white; 
+            border: none; 
+            border-radius: 4px; 
+            cursor: pointer;">
+            Submit Reason
+        </button>
+    </div>
+</div>
+
+<!-- NEW: History Log Modal -->
+<div id="historyLogModal" style="
+    display: none; 
+    position: fixed; 
+    z-index: 1001; /* Higher than the other modal */
+    left: 0; 
+    top: 0; 
+    width: 100%; 
+    height: 100%; 
+    overflow: auto; 
+    background-color: rgba(0,0,0,0.4); 
+    padding-top: 60px;">
+    
+    <div style="
+        background-color: #fefefe;
+        margin: 5% auto;
+        padding: 20px;
+        border: 1px solid #888;
+        width: 90%; 
+        max-width: 700px;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
+
+        <span id="closeHistoryModal" style="float: right; font-size: 28px; font-weight: bold; cursor: pointer;">&times;</span>
+        <h3 style="margin-bottom: 15px;">Product History Log</h3>
+
+        <!-- NEW: Tabs for filtering history -->
+        <div id="history-tabs" style="display: flex; border-bottom: 1px solid #ccc; margin-bottom: 10px;">
+            <button class="history-tab-button active" data-filter="ALL" style="padding: 8px 12px; border: none; background-color: transparent; cursor: pointer; border-bottom: 2px solid #0077b6; font-weight: bold;">
+                All History
+            </button>
+            <button class="history-tab-button" data-filter="EXPIRED" style="padding: 8px 12px; border: none; background-color: transparent; cursor: pointer; border-bottom: 2px solid transparent;">
+                Expired Removals
+            </button>
+        </div>
+
+        <style>
+            .history-tab-button.active {
+                border-bottom: 2px solid #0077b6;
+                font-weight: bold;
+                color: #0077b6;
+            }
+        </style>
+
+        <!-- Container for the log entries -->
+        <div id="historyLogContainer" style="max-height: 400px; overflow-y: auto; padding-right: 10px; min-height: 100px;">
+            <div style="text-align: center; padding: 10px;">Loading history...</div>
+        </div>
+    </div>
+</div>
+<script type="module">
+        import { doc, getDoc, updateDoc, collection, addDoc, writeBatch, query, orderBy, getDocs, deleteDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js"; 
+        // NOTE: Verify this path is correct for your project
+        import { db } from "../../../SIGNUP_LOGIN/firebase_config.js";
+
+                document.addEventListener('DOMContentLoaded', () => {
+            // This function initializes the header and modal functionality
+            const initializePage = async (user) => {
+                const userNameDisplay = document.getElementById('userNameDisplay');
+                const moduleDisplayLink = document.getElementById('moduleDisplayLink');
+                const moduleModal = document.getElementById('moduleModal');
+                const moduleModalCloseBtn = document.getElementById('moduleModalCloseBtn');
+                const logoLink = document.getElementById('logoLink');
+                const logoutLink = document.getElementById('logoutLink');
+                // Notification variables
+                const notificationBadge = document.getElementById('notificationBadge');
+                const notificationDropdown = document.getElementById('notificationDropdown');
+                let notificationListener = null;
+
+
+                // Fetch and display user data
+                const userData = await fetchUserData(user.uid);
+                if (userData && userNameDisplay) {
+                    userNameDisplay.textContent = userData.fullname || 'Staff User';
+                }
+
+                // Role-based module visibility
+                const staffModules = document.querySelectorAll('.staff-module');
+                const adminModules = document.querySelectorAll('.admin-module');
+                if (userData && (userData.role === 'admin' || userData.role === 'staff')) {
+
+                    // --- NOTIFICATION LISTENER ---
+                    if (notificationListener) notificationListener(); // Detach any existing listener
+
+                    const q = query(
+                        collection(db, "Notifications"),
+                        where("recipientRole", "in", ["admin", "staff"]), // Use 'in' for broader role targeting
+                        orderBy("timestamp", "desc") 
+                    );
+                    notificationListener = onSnapshot(q, (snapshot) => {
+                        const notifications = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                        renderNotifications(notifications);
+                    }, (error) => console.error("Notification listener failed:", error));
+
+                    function renderNotifications(notifications) {
+                        notificationDropdown.innerHTML = `<div class="notification-item-header" style="padding: 10px 15px; font-weight: bold; color: white; border-bottom: 1px solid rgba(255, 255, 255, 0.4);">Notifications</div>`;
+                        const unreadCount = notifications.filter(n => !n.read).length;
+
+                        if (notifications.length === 0) {
+                            notificationDropdown.insertAdjacentHTML('beforeend', `<div class="notification-item-empty">No new notifications.</div>`);
+                        } else {
+                            // Sort notifications: unread first, then by timestamp descending
+                            notifications.sort((a, b) => {
+                                if (a.read !== b.read) return a.read ? 1 : -1;
+                                return b.timestamp.toMillis() - a.timestamp.toMillis();
+                            });
+
+                            notifications.forEach(notif => {
+                                const isRead = notif.read;
+                                const item = document.createElement('div');
+                                item.classList.add('notification-item');
+                                if (!isRead) item.classList.add('unread'); else item.classList.add('read');
+
+                                const timestampColor = isRead ? '#666' : '#0077b6';
+
+                                // Add special classes for different notification types
+                                if (notif.type === 'PRODUCT_EXPIRING') item.classList.add('expiring');
+                                if (notif.type === 'LOW_STOCK') item.classList.add('low-stock');
+                                if (notif.type === 'PRODUCT_EXPIRED') item.classList.add('expired');
+                                item.innerHTML = `
+                                    <div style="font-weight: ${isRead ? 'normal' : 'bold'};">${notif.message}</div>
+                                    <div style="font-size: 0.75rem; color: ${timestampColor}; margin-top: 3px;">${formatTimestamp(notif.timestamp)}</div>
+                                `;
+
+                                item.addEventListener('click', async () => {
+                                    if (!isRead) {
+                                        await updateDoc(doc(db, "Notifications", notif.id), { read: true });
+                                    }
+                                    if (notif.link) {
+                                        window.location.href = notif.link;
+                                    }
+                                });
+                                notificationDropdown.appendChild(item);
+                            });
+                        }
+
+                        if (unreadCount > 0) {
+                            notificationBadge.textContent = unreadCount;
+                            notificationBadge.style.display = 'block';
+                        } else {
+                            notificationBadge.style.display = 'none';
+                        }
+                    }
+
+
+                    if (moduleDisplayLink) moduleDisplayLink.style.display = 'block';
+                    if (userData.role === 'admin') {
+                        adminModules.forEach(btn => btn.style.display = 'block');
+                        staffModules.forEach(btn => btn.style.display = 'block');
+                        if (logoLink) logoLink.href = '../../admin-dashboard/adminDash.html';
+                    } else { // staff
+                        staffModules.forEach(btn => btn.style.display = 'block');
+                        adminModules.forEach(btn => btn.style.display = 'none');
+                        if (logoLink) logoLink.href = '../../staff-dashboard/staffDash.html';
+                    }
+                } else {
+                    if (moduleDisplayLink) moduleDisplayLink.style.display = 'none';
+                }
+
+                // Modal event listeners
+                function showModal(modal) { if (modal) modal.classList.add('show'); }
+                function hideModal(modal) { if (modal) modal.classList.remove('show'); }
+                
+                if (moduleDisplayLink) moduleDisplayLink.addEventListener('click', (e) => { e.preventDefault(); showModal(moduleModal); });
+                if (moduleModalCloseBtn) moduleModalCloseBtn.addEventListener('click', () => hideModal(moduleModal));
+                if (moduleModal) moduleModal.addEventListener('click', (e) => { if (e.target === moduleModal) hideModal(moduleModal); });
+
+                // --- NOTIFICATION DROPDOWN LOGIC ---
+                const notificationContainer = document.getElementById('notificationContainer');
+                if (notificationContainer) {
+                    notificationContainer.addEventListener('click', (event) => {
+                        event.stopPropagation();
+                        const isVisible = notificationDropdown.style.display === 'block';
+                        notificationDropdown.style.display = isVisible ? 'none' : 'block';
+                    });
+                }
+                // Close the dropdown if the user clicks outside of it
+                window.addEventListener('click', (event) => {
+                    if (notificationDropdown.style.display === 'block' && !notificationContainer.contains(event.target)) {
+                        notificationDropdown.style.display = 'none';
+                    }
+                });
+
+                // Logout listener
+                logoutLink.addEventListener('click', async (e) => {
+            e.preventDefault();
+            if (confirm('Are you sure you want to log out?')) {
+                if (notificationListener) notificationListener(); // Detach listener on logout
+                await signOut(auth);
+                // The onAuthStateChanged listener will automatically handle the redirect to the login page.
+            }
+        });
+    if (logoutLink) logoutLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        signOut(auth).then(() => window.location.href = '../../SIGNUP_LOGIN/signup_login.html');
+    });
+            };
+            const formatTimestamp = (firestoreTimestamp) => {
+                if (!firestoreTimestamp || typeof firestoreTimestamp.toDate !== 'function') return 'Unknown Time';
+                return firestoreTimestamp.toDate().toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+            };
+
+            // Check user authentication state
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    // If user is logged in, initialize the page
+                    initializePage(user);
+                } else {
+                    // If not logged in, redirect to the login page
+                    window.location.href = '../../../SIGNUP_LOGIN/login.html';
+                }
+            });
+        });
+        // DOM elements
+        const productTitle = document.getElementById('productTitle');
+        const supplierNameEl = document.getElementById('supplierNameSpan');
+        const descriptionSpan = document.getElementById('descriptionSpan');
+        const unitCostSpan = document.getElementById('unitCostSpan');
+        const sellingPriceSpan = document.getElementById('sellingPriceSpan');
+        const addProductBtn = document.getElementById('addProductBtn');
+        const inventoryTableBody = document.getElementById('inventoryTableBody');
+        // NEW: User Display Element
+        const userNameDisplayEl = document.getElementById('userNameDisplay');
+        const saveBtn = document.getElementById('saveBtn'); // Get the save button
+
+        // FOOTER ELEMENTS
+        const grandTotalQuantity = document.getElementById('grandTotalQuantity'); 
+
+        // New DOM references for the modal
+        const decreaseReasonModal = document.getElementById('decreaseReasonModal');
+        const closeReasonModal = document.getElementById('closeReasonModal');
+        const decreaseReasonSelect = document.getElementById('decreaseReasonSelect');
+        const customReasonInput = document.getElementById('customReasonInput');
+        const submitReasonBtn = document.getElementById('submitReasonBtn');
+
+        // New DOM references for the History Modal
+        const historyLogModal = document.getElementById('historyLogModal');
+        const closeHistoryModal = document.getElementById('closeHistoryModal');
+        const viewHistoryBtn = document.getElementById('viewHistoryBtn');
+        const historyLogContainer = document.getElementById('historyLogContainer');
+        const historyTabsContainer = document.getElementById('history-tabs');
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const productId = urlParams.get('id');
+
+        let productDocRef;
+        let productUnitCost = 0;
+        let productSellingPrice = 0;
+        let currentStockQuantity = 0;
+        let mainProductStaticData = {};
+        let CURRENT_USER_NAME = "Loading User..."; 
+        const auth = getAuth(); 
+
+        // --- USER FETCHING LOGIC ---
+
+        async function fetchUserFullName(uid) {
+            if (!uid) {
+                return "Unknown User (No UID)";
+            }
+            try {
+                const userDocRef = doc(db, "users", uid);
+                const userSnap = await getDoc(userDocRef);
+
+                // Check for 'fullname' first
+                if (userSnap.exists() && userSnap.data().fullname) {
+                    return userSnap.data().fullname;
+                } else if (auth.currentUser && auth.currentUser.displayName) {
+                    // Fallback to display name from Auth
+                    return auth.currentUser.displayName;
+                } else {
+                    // CRITICAL FIX: Fallback to a non-error message if profile is missing
+                    return "User: Logged In";
+                }
+            } catch (error) {
+                console.error("Error fetching user profile:", error);
+                return "Error Loading User";
+            }
+        }
+
+        // --- UTILITY FUNCTIONS ---
+
+        function formatDate(timestamp) {
+            if (!timestamp) return '';
+            if (typeof timestamp === 'object' && timestamp.toDate) {
+                const date = timestamp.toDate();
+                const year = String(date.getFullYear());
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+            if (typeof timestamp === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(timestamp)) {
+                return timestamp;
+            }
+            return '';
+        }
+
+        function formatHistoryTimestamp(timestamp) {
+            if (!timestamp || !timestamp.toDate) return 'N/A';
+            const date = timestamp.toDate();
+            return date.toLocaleString(); 
+        }
+
+        function calculateRowCost(quantity, unitCost) {
+            const cost = parseFloat(unitCost) || 0;
+            const qty = parseFloat(quantity) || 0;
+            return (qty * cost);
+        }
+
+        function generateExpCodeFromDate(dateString, existingCode = '') {
+            if (existingCode && existingCode.trim() !== '') {
+                return existingCode.trim().toUpperCase();
+            }
+            // If no code is provided, use N/A.
+            return 'N/A'; 
+        }
+        
+        // **NEW FUNCTIONALITY:** Show modal and return selected reason via Promise
+        function showDecreaseReasonModal() {
+            return new Promise((resolve) => {
+                // Reset state
+                decreaseReasonSelect.value = '';
+                customReasonInput.value = '';
+                customReasonInput.disabled = true;
+                decreaseReasonModal.style.display = 'block';
+
+                const submitHandler = () => {
+                    let reason = decreaseReasonSelect.value;
+                    let finalReason = '';
+
+                    if (reason === 'Other') {
+                        finalReason = `Other: ${customReasonInput.value.trim()}`;
+                    } else if (reason) {
+                        finalReason = reason;
+                    }
+
+                    if (!finalReason.trim() || (reason === 'Other' && !customReasonInput.value.trim())) {
+                        alert("Please select a reason and/or input a custom reason if 'Other' is selected.");
+                        return;
+                    }
+
+                    // Clean up and close modal
+                    decreaseReasonModal.style.display = 'none';
+                    submitReasonBtn.removeEventListener('click', submitHandler);
+                    closeReasonModal.removeEventListener('click', closeHandler);
+                    
+                    // Resolve the promise with the collected reason
+                    resolve(finalReason);
+                };
+
+                const closeHandler = () => {
+                    decreaseReasonModal.style.display = 'none';
+                    submitReasonBtn.removeEventListener('click', submitHandler);
+                    closeReasonModal.removeEventListener('click', closeHandler);
+                    // Resolve the promise with null to indicate cancellation
+                    resolve(null); 
+                };
+
+                // Attach listeners
+                submitReasonBtn.addEventListener('click', submitHandler);
+                closeReasonModal.addEventListener('click', closeHandler);
+
+                // Logic to show/hide custom input based on selection
+                decreaseReasonSelect.onchange = () => {
+                    const isOtherSelected = decreaseReasonSelect.value === 'Other';
+                    const customReasonLabel = document.querySelector('label[for="customReasonInput"]');
+                    
+                    customReasonInput.style.display = isOtherSelected ? 'block' : 'none';
+                    if (customReasonLabel) customReasonLabel.style.display = isOtherSelected ? 'block' : 'none';
+                    customReasonInput.disabled = !isOtherSelected;
+                    if (isOtherSelected) {
+                        customReasonInput.focus();
+                    }
+                };
+
+                // If the user clicks outside the modal (optional, but good practice)
+                window.onclick = function(event) {
+                    if (event.target == decreaseReasonModal) {
+                        closeHandler();
+                    }
+                }
+            });
+        }
+
+
+        // --- INVENTORY UI LOGIC ---
+
+        window.updateGrandTotals = function() {
+            let totalIncreaseQty = 0;
+            let primaryBatchQuantity = 0; 
+            let currentStockSnapshot = 0; 
+            let totalUnitCostSum = 0;
+            // Track sum of total costs for new batches
+
+            // 1. Sum up quantities and costs from NEW/INCREASE rows
+            document.querySelectorAll('#inventoryTableBody .new-inventory-row').forEach(row => {
+                const quantity = parseFloat(row.querySelector('.quantity-input').value) || 0;
+                totalIncreaseQty += quantity;
+                const unitCost = parseFloat(row.querySelector('.unit-cost-input').value) || 0;
+                const rowCost = calculateRowCost(quantity, unitCost);
+                row.querySelector('.total-cost-display').textContent = `P ${rowCost.toFixed(2)}`;
+                totalUnitCostSum += rowCost;
+            });
+            // 2. Sum up quantities from all EXISTING/DECREASE rows (including the primary row)
+            document.querySelectorAll('#inventoryTableBody .saved-editable-row').forEach(row => {
+                const currentQty = parseInt(row.querySelector('.quantity-input').value) || 0;
+                currentStockSnapshot += currentQty;
+                
+                if (row.classList.contains('primary-batch-row')) 
+                {
+                    primaryBatchQuantity = currentQty;
+                }
+            });
+            const grandTotalQty = currentStockSnapshot + totalIncreaseQty;
+            
+            // UPDATE FOOTER DISPLAYS
+            grandTotalQuantity.textContent = grandTotalQty; 
+        }
+
+        function createNewInputRow() {
+            const today = new Date().toISOString().split('T')[0]; // Get today's date in YYYY-MM-DD format
+            const newRowHtml = `
+                <tr class="new-inventory-row">
+                    <td>
+                        <input type="number" class="quantity-input" value="0" min="1" required 
+                            oninput="updateGrandTotals()">
+                    </td>
+                    <td>
+                        <input type="date" class="exp-date-input" value="" required min="${today}">
+                    </td>
+                    <td>
+                        <input type="text" class="exp-code-input" value="" placeholder="LOT-CODE" required>
+                    </td>
+                    <td>
+                        <input type="number" class="unit-cost-input price-input" value="${productUnitCost.toFixed(2)}" min="0.01" step="0.01" required oninput="updateGrandTotals(); this.closest('tr').querySelector('.selling-price-input').min = this.value;">
+                    </td>
+                    <td class="total-cost-display calculated-value">P 0.00</td>
+                    <td>
+                        <input type="number" class="selling-price-input price-input" value="${productSellingPrice.toFixed(2)}" min="${productUnitCost.toFixed(2)}" step="0.01" required>
+                    </td>
+                    <td>
+                        <button class="remove-new-row-btn" style="background-color: #e53e3e; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.8em;" onclick="this.closest('tr').remove(); updateGrandTotals();">Remove</button>
+                    </td>
+                    </tr>
+            `;
+            inventoryTableBody.insertAdjacentHTML('beforeend', newRowHtml);
+            const newRow = inventoryTableBody.lastElementChild;
+            newRow.style.backgroundColor = '#fffacd';
+            updateGrandTotals();
+        }
+
+        // --- NEW FUNCTION: Check for expiration ---
+        function isExpired(dateString) {
+            if (!dateString) return false;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0); // Set to beginning of today for accurate comparison
+            return new Date(dateString) < today;
+        }
+
+        function isExpiringSoon(dateString) {
+            if (!dateString) return false;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const thirtyDaysFromNow = new Date();
+            thirtyDaysFromNow.setDate(today.getDate() + 30);
+            const expirationDate = new Date(dateString);
+
+            // It's expiring soon if the date is between today and 30 days from now
+            return expirationDate >= today && expirationDate <= thirtyDaysFromNow;
+        }
+
+        /**
+        * Handles quantity change for any saved row (Primary Batch or Sub-Batch).
+        * Allows decrease, but prevents increase beyond original quantity.
+        */
+        window.handleDecreaseRowChange = function(inputEl, unitCost) {
+            const row = inputEl.closest('tr');
+            let quantity = parseFloat(inputEl.value) || 0;
+            const initialQty = parseInt(inputEl.dataset.originalQty);
+            if (quantity > initialQty) {
+                // Prevent increasing quantity beyond the original
+                inputEl.value = initialQty;
+                alert("You can only decrease the quantity of an existing batch here.");
+                quantity = initialQty;
+            } else if (quantity < 0) {
+                // Prevent negative quantity
+                inputEl.value = 0;
+                quantity = 0;
+            }
+
+            // Mark the row as modified if its value is different from the initial value
+            if (quantity !== initialQty) {
+                row.classList.add('quantity-modified');
+            } else {
+                row.classList.remove('quantity-modified');
+            }
+
+            const totalCost = calculateRowCost(quantity, unitCost);
+            row.querySelector('.total-cost-display').textContent = `P ${totalCost.toFixed(2)}`;
+
+            if (quantity === 0) {
+                row.classList.add('remove-on-save');
+                row.style.backgroundColor = '#ffdddd'; 
+            } else {
+                row.classList.remove('remove-on-save');
+                row.style.backgroundColor = ''; 
+            }
+            updateGrandTotals();
+        }
+
+        function createSavedEditableRow(batchData, docId, isPrimaryProduct) {
+            const cost = batchData.unitCost || productUnitCost;
+            const price = batchData.sellingPrice || productSellingPrice;
+            const totalCost = calculateRowCost(batchData.quantity, cost).toFixed(2);
+            const batchDateValue = batchData.expirationDate; 
+            const displayDate = formatDate(batchDateValue);
+            const rawDate = formatDate(batchDateValue); // Get the raw YYYY-MM-DD date
+            const expired = isExpired(displayDate);
+            const expiringSoon = isExpiringSoon(displayDate);
+            const initialQty = batchData.quantity;
+
+            let rowClasses = 'saved-editable-row'; // Base class
+            if (isPrimaryProduct) rowClasses += ' primary-batch-row';
+            if (expiringSoon && !expired) rowClasses += ' expiring-soon-batch-row';
+
+            const displayCode = batchData.productCode || 'N/A';
+            
+            let badgeHtml = '';
+            if (expired) {
+                badgeHtml = '<span class="expired-badge">Expired</span>';
+            } else if (expiringSoon) {
+                badgeHtml = '<span class="expiring-badge">EXPIRING</span>';
+            }
+
+            const expDateCell = `<td class="exp-date-display">${displayDate}${badgeHtml}</td>`;
+            const unitCostCell = `<td class="unit-cost-display">P ${cost.toFixed(2)}</td>`;
+            const sellingPriceCell = `<td class="selling-price-display">P ${price.toFixed(2)}</td>`;
+            // Add a remove button only if the row is expired
+            const actionCell = expired ? `<td><button class="remove-expired-btn" onclick="removeExpiredRow(this, '${docId}')">Remove</button></td>` : '<td></td>';
+
+            const rowHtml = `
+                <tr class="${rowClasses}" data-doc-id="${docId}" data-initial-quantity="${initialQty}" data-unit-cost="${cost}" data-selling-price="${price}" data-exp-date="${rawDate}">
+                    <td>
+                        <input type="number" class="quantity-input" value="${initialQty}" min="0" max="${initialQty}" data-original-qty="${initialQty}" oninput="handleDecreaseRowChange(this, ${cost})" ${expired ? 'disabled' : ''}>
+                    </td>
+                    ${expDateCell}
+                    <td>${displayCode}</td>
+                    ${unitCostCell}
+                    <td class="total-cost-display calculated-value">P ${totalCost}</td>
+                    ${sellingPriceCell}
+                    ${actionCell}
+                    </tr>
+            `; 
+            return rowHtml;
+        }
+
+        // --- HISTORY LOGIC (MODIFIED to include reason) ---
+
+        // Added decreaseReason parameter
+        function addHistoryEntry(batch, actionType, batchId, decreaseReason = null) {
+            let description = '';
+            const name = mainProductStaticData.name || 'Product';
+
+            if (actionType === 'INCREASE') {
+                description = `**Added:** ${batch.quantity} units of ${name} (Code: ${batch.productCode || 'N/A'}) with exp date: ${batch.expDate}`;
+            } else if (actionType === 'DECREASE') {
+                const initialQty = parseInt(batch.initialQuantity);
+                const newQty = parseInt(batch.newQuantity);
+                const decreaseAmount = initialQty - newQty;
+                const status = newQty === 0 ? 'depleted/promoted' : 'decreased';
+                
+                // Add decrease reason to description
+                let reasonText = decreaseReason ? ` Reason: ${decreaseReason}.` : '';
+
+                description = `**Decreased:** ${name} batch (${batch.productCode || 'N/A'}) quantity by ${decreaseAmount} units. New quantity: ${newQty}. Batch status: ${status}.${reasonText}`;
+            } else if (actionType === 'PROMOTION_DEL') {
+                description = `**Promoted/Deleted:** ${name} batch (${batch.productCode || 'N/A'}) was fully depleted and removed/promoted to the main stock.`;
+            } else if (actionType === 'PROMOTION_NEW') {
+                description = `**Promoted/Added:** New batch (${batch.productCode || 'N/A'}) of ${name} was promoted to the main product's display batch.`;
+            }
+
+            return {
+                timestamp: new Date(),
+                userName: CURRENT_USER_NAME, 
+                action: actionType,
+                description: description,
+                productId: productId,
+                batchId: batchId || 'MAIN_PRODUCT_DOC'
+            };
+        }
+
+        async function loadHistoryLog(id, filter = 'ALL') {
+            historyLogContainer.innerHTML = '<div style="text-align: center; padding: 10px;">Loading history...</div>';
+            const historyCollectionRef = collection(db, "products", id, "history_log");
+            const historyQuery = query(historyCollectionRef, orderBy("timestamp", "desc"));
+            const querySnapshot = await getDocs(historyQuery);
+
+            let historyHtml = '';
+            let entriesFound = 0;
+
+            querySnapshot.forEach((doc) => {
+                const entry = doc.data();
+                let description = entry.description || '';
+
+                // Apply filter
+                const isExpiredRemoval = description.includes('Removed (Expired)');
+                if (filter === 'EXPIRED' && !isExpiredRemoval) {
+                    return; // Skip if we only want expired and this isn't one
+                }
+
+                // --- NEW: Custom display for Expired Removals ---
+                if (filter === 'EXPIRED') {
+                    // Ensure the expiration date is formatted, whether it's a string or a Firestore timestamp
+                    const expDate = entry.expirationDate ? formatDate(entry.expirationDate) : 'N/A';
+                    description = `Removed <strong>${entry.quantity || 'N/A'}</strong> units that expired on <strong>${expDate}</strong>.`;
+                } else {
+                    // Fallback for the "All History" tab to still show the original description
+                    description = entry.description || 'No description available.';
+                }
+
+                entriesFound++;
+                historyHtml += `
+                    <div class="history-item">
+                        <div class="history-item-header">
+                            <span class="history-date">${formatHistoryTimestamp(entry.timestamp)}</span>
+                            <span class="history-user">User: <strong>${entry.userName || 'System'}</strong></span>
+                        </div>
+                        <div class="history-item-description">${description}</div>
+                    </div>`;
+            });
+
+            if (querySnapshot.empty) {
+                historyLogContainer.innerHTML = '<div style="text-align: center; padding: 10px;">No history found for this product.</div>';
+            } else if (entriesFound === 0) {
+                historyLogContainer.innerHTML = `<div style="text-align: center; padding: 10px;">No expired product removals found.</div>`;
+            } else {
+                historyLogContainer.innerHTML = historyHtml;
+            }
+        }
+
+        // --- DATA LOADING & INITIALIZATION ---
+
+        async function loadExistingBatches(productId, primaryProduct) {
+            inventoryTableBody.innerHTML = '';
+            const batchesCollectionRef = collection(db, "products", productId, "inventory_batches");
+            const batchesQuery = query(batchesCollectionRef, orderBy("timestamp", "asc"));
+            const querySnapshot = await getDocs(batchesQuery);
+            let subcollectionTotalQty = 0;
+            const subcollectionRows = [];
+
+            querySnapshot.forEach((doc) => {
+                const batch = doc.data();
+                // Always process batches, even if quantity is 0, to handle promotion logic correctly.
+                // The display logic will handle whether to show them.
+                if (batch.quantity > 0) {
+                    subcollectionTotalQty += batch.quantity;
+                    subcollectionRows.push(createSavedEditableRow(batch, doc.id, false));
+                }
+            });
+            
+            // Calculate the quantity of the main product document's batch.
+            // This is the total quantity minus all sub-batch quantities.
+            const primaryBatchQuantity = (primaryProduct.quantity || 0) - subcollectionTotalQty;
+            
+            // Only display the primary batch row if it has a quantity greater than zero.
+            if (primaryBatchQuantity > 0 && primaryProduct.expirationDate) {
+                const primaryBatchData = {
+                    quantity: primaryBatchQuantity,
+                    expirationDate: primaryProduct.expirationDate, 
+                    productCode: primaryProduct.productCode,
+                    unitCost: primaryProduct.unitCost,
+                    sellingPrice: primaryProduct.sellingPrice,
+                };
+                const primaryRowHtml = createSavedEditableRow(primaryBatchData, 'MAIN_PRODUCT_DOC', true);
+                // Insert the primary row at the beginning of the table body.
+                inventoryTableBody.insertAdjacentHTML('beforeend', primaryRowHtml);
+            }
+            
+            inventoryTableBody.insertAdjacentHTML('beforeend', subcollectionRows.join(''));
+        }
+
+        // --- NEW FUNCTION: Remove Expired Row ---
+        window.removeExpiredRow = async function(button, docId) {
+            if (!confirm("Are you sure you want to permanently remove this expired batch? This action cannot be undone.")) {
+                return;
+            }
+
+            const row = button.closest('tr');
+            const productCode = row.querySelector('td:nth-child(3)').textContent;
+            const initialQuantity = row.dataset.initialQuantity;
+            const expirationDate = row.querySelector('.exp-date-display').textContent.trim(); // Get the expiration date from the row
+
+            try {
+                const batch = writeBatch(db);
+
+                // 1. Delete the inventory_batches document
+                const batchDocRef = doc(db, "products", productId, "inventory_batches", docId);
+                batch.delete(batchDocRef);
+
+                // 2. Update the main product's total quantity
+                const mainProductUpdateRef = doc(db, "products", productId);
+                const docSnap = await getDoc(mainProductUpdateRef);
+                if (docSnap.exists()) {
+                    const currentQuantity = docSnap.data().quantity || 0;
+                    const newTotalQuantity = Math.max(0, currentQuantity - parseInt(initialQuantity));
+                    batch.update(mainProductUpdateRef, { quantity: newTotalQuantity });
+                }
+
+                // 3. Add a history log entry for the removal
+                const historyCollectionRef = collection(db, "products", productId, "history_log");
+                const newHistoryRef = doc(historyCollectionRef);
+                
+                // Create a specific history entry for the expired removal, ensuring all necessary fields are present.
+                const expiredHistoryEntry = {
+                    timestamp: new Date(),
+                    userName: CURRENT_USER_NAME,
+                    description: `Removed (Expired) batch with code: ${productCode}.`,
+                    quantity: initialQuantity, // Explicitly add quantity
+                    expirationDate: expirationDate, // Explicitly add expiration date
+                };
+                batch.set(newHistoryRef, expiredHistoryEntry);
+
+                await batch.commit();
+                alert('Expired batch removed successfully.');
+                await loadProductDetails(productId); // Reload to reflect changes
+            } catch (error) {
+                console.error("Error removing expired batch:", error);
+                alert("Failed to remove expired batch. Please check the console and try again.");
+            }
+        }
+
+        async function loadProductDetails(id) {
+            if (!id) {
+                console.log("No product ID provided in URL.");
+                return;
+            }
+
+            productDocRef = doc(db, "products", id);
+            const docSnap = await getDoc(productDocRef);
+
+            if (docSnap.exists()) {
+                const product = docSnap.data();
+                mainProductStaticData = {
+                    name: product.name || 'N/A',
+                    description: product.description || 'N/A', 
+                    quantityUnit: product.quantityUnit || 'N/A',
+                    subCategory: product.subCategory || null,
+                    supplierName: product.supplierName || 'N/A',
+                    initialQuantity: product.quantity || 0, 
+                    initialExpCode: product.productCode || 'N/A'
+                };
+                productTitle.textContent = product.name || "Untitled Product";
+                supplierNameEl.textContent = product.supplierName || 'N/A';
+                descriptionSpan.textContent = product.description || 'N/A';
+                productUnitCost = product.unitCost || 0;
+                productSellingPrice = product.sellingPrice || 0;
+                unitCostSpan.textContent = `P ${productUnitCost.toFixed(2)}`;
+                sellingPriceSpan.textContent = `P ${productSellingPrice.toFixed(2)}`;
+
+                currentStockQuantity = product.quantity || 0;
+                // Load batches into the table first
+                await loadExistingBatches(id, product);
+
+                // --- NEW LOGIC ---
+                // After the table is built, find the first row to get the current prices.
+                const firstRow = inventoryTableBody.querySelector('tr.saved-editable-row');
+                if (firstRow) {
+                    unitCostSpan.textContent = firstRow.querySelector('.unit-cost-display')?.textContent || `P ${productUnitCost.toFixed(2)}`;
+                    sellingPriceSpan.textContent = firstRow.querySelector('.selling-price-display')?.textContent || `P ${productSellingPrice.toFixed(2)}`;
+                }
+
+                updateGrandTotals();
+                
+                await loadHistoryLog(id, 'ALL'); // Load with default filter
+            } else {
+                console.log("No such product found!");
+            }
+        }
+
+        // --- SAVE LOGIC (MODIFIED to await the modal) ---
+
+// --- SAVE LOGIC (FINAL FIXED VERSION WITH SELLING PRICE UPDATE) ---
+    saveBtn.addEventListener('click', async () => {
+        if (!confirm("Are you sure you want to save all changes? This action cannot be undone.")) {
+                alert("Save operation cancelled.");
+                return; // Stop if user cancels
+            }
+        const increaseEntries = [];
+        const decreaseEntries = [];
+        let historyEntries = [];
+        let isValid = true;
+        let hasAnyChange = false;
+        let needsDecreaseReason = false;
+        let currentMainProductData = null;
+        let nextActiveSavedBatchData = null;
+
+        // 1. NEW BATCHES (INCREASE)
+        document.querySelectorAll('#inventoryTableBody tr.new-inventory-row').forEach(row => {
+            const quantity = parseInt(row.querySelector('.quantity-input').value) || 0;
+            const expDate = row.querySelector('.exp-date-input').value;
+            const unitCost = parseFloat(row.querySelector('.unit-cost-input').value) || 0;
+            const sellingPrice = parseFloat(row.querySelector('.selling-price-input').value) || 0;
+            const userCode = row.querySelector('.exp-code-input').value.trim();
+            const productCode = generateExpCodeFromDate(expDate, userCode);
+
+            if (quantity > 0) {
+                if (sellingPrice < unitCost) {
+                    row.style.backgroundColor = '#ffdddd';
+                    isValid = false;
+                    alert(`Error on a new batch row: The Selling Price (P${sellingPrice.toFixed(2)}) cannot be lower than the Unit Cost (P${unitCost.toFixed(2)}).`);
+                }
+                else if (expDate && productCode !== 'N/A' && unitCost > 0 && sellingPrice > 0) {
+                    increaseEntries.push({
+                        rowElement: row,
+                        quantity,
+                        expDate,
+                        productCode,
+                        unitCost,
+                        sellingPrice,
+                        timestamp: new Date(),
+                    });
+                    hasAnyChange = true;
+
+                } else {
+                    row.style.backgroundColor = '#ffdddd';
+                    isValid = false;
+                }
+            }
+        });
+
+        if (!isValid) {
+            if (!document.querySelector('#inventoryTableBody tr.new-inventory-row[style*="ffdddd"]')) alert("Please complete all fields for new batches before saving.");
+            return;
+        }
+
+        // 2. EXISTING BATCHES (DECREASE)
+        document.querySelectorAll('#inventoryTableBody tr.saved-editable-row').forEach(row => {
+            const initialQty = parseInt(row.dataset.initialQuantity) || 0;
+            const currentQty = parseInt(row.querySelector('.quantity-input').value) || 0;
+            const decreasedBy = initialQty - currentQty;
+
+            const batchDocId = row.dataset.docId;
+            const unitCost = parseFloat(row.dataset.unitCost);
+            const sellingPrice = parseFloat(row.dataset.sellingPrice);
+            const expirationDate = row.dataset.expDate;
+            const productCode = row.querySelector('td:nth-child(3)').textContent;
+
+            if (decreasedBy > 0) {
+                needsDecreaseReason = true;
+                hasAnyChange = true;
+            }
+
+            // Identify MAIN PRODUCT ROW
+            if (batchDocId === 'MAIN_PRODUCT_DOC') {
+                currentMainProductData = {
+                    initialQuantity: initialQty,
+                    newQuantity: currentQty,
+                    expDate: expirationDate,
+                    productCode: productCode,
+                    unitCost: unitCost,
+                    sellingPrice: sellingPrice,
+                    isDeleted: (currentQty === 0)
+                };
+            } else {
+                // Identify next oldest active saved batch for FIFO promotion
+                if (!nextActiveSavedBatchData && currentQty > 0) {
+                    nextActiveSavedBatchData = {
+                        docId: batchDocId,
+                        expDate: expirationDate,
+                        productCode: productCode,
+                        unitCost: unitCost,
+                        sellingPrice: sellingPrice
+                    };
+                }
+
+                // Only push decrease if quantity actually changed
+                if (decreasedBy > 0) {
+                    decreaseEntries.push({
+                        docId: batchDocId,
+                        newQuantity: currentQty,
+                        isDeleted: currentQty === 0,
+                        initialQuantity: initialQty,
+                        expirationDate: expirationDate,
+                        productCode: productCode
+                    });
+                }
+            }
+        });
+
+        // 3. SHOW REASON MODAL IF NEEDED
+        let decreaseReason = null;
+        if (needsDecreaseReason) {
+            decreaseReason = await showDecreaseReasonModal();
+            if (decreaseReason === null) {
+                alert("Save cancelled.");
+                return;
+            }
+        }
+
+        if (!hasAnyChange) {
+            alert("No changes to save.");
+            return;
+        }
+
+        // 4. BUILD HISTORY ENTRIES
+        if (currentMainProductData && (currentMainProductData.initialQuantity - currentMainProductData.newQuantity > 0)) {
+            historyEntries.push(addHistoryEntry(currentMainProductData, 'DECREASE', 'MAIN_PRODUCT_DOC', decreaseReason));
+        }
+        decreaseEntries.forEach(entry => {
+            historyEntries.push(addHistoryEntry(entry, 'DECREASE', entry.docId, decreaseReason));
+        });
+        increaseEntries.forEach(entry => {
+            historyEntries.push(addHistoryEntry(entry, 'INCREASE'));
+        });
+
+        // 5. RECALCULATE TOTAL STOCK
+        const currentStockFromRows = Array.from(document.querySelectorAll('#inventoryTableBody tr.saved-editable-row .quantity-input'))
+            .reduce((sum, input) => sum + (parseInt(input.value) || 0), 0);
+        const totalIncreaseQty = increaseEntries.reduce((sum, e) => sum + e.quantity, 0);
+        const calculatedTotalStock = currentStockFromRows + totalIncreaseQty;
+
+        // 6. SET MAIN DOCUMENT UPDATE
+        let mainDocUpdate = { quantity: calculatedTotalStock };
+
+        if (currentMainProductData) {
+            // MAIN BATCH STILL EXISTS → keep its values
+            if (!currentMainProductData.isDeleted) {
+                mainDocUpdate.unitCost = currentMainProductData.unitCost;
+                mainDocUpdate.sellingPrice = currentMainProductData.sellingPrice;
+                mainDocUpdate.expirationDate = currentMainProductData.expDate;
+                mainDocUpdate.productCode = currentMainProductData.productCode;
+            }
+
+            // MAIN BATCH DELETED → FIFO PROMOTION
+            else {
+                let promotionSource = null;
+
+                if (nextActiveSavedBatchData) {
+                    promotionSource = nextActiveSavedBatchData;
+                    decreaseEntries.push({
+                        docId: promotionSource.docId,
+                        newQuantity: 0,
+                        isDeleted: true
+                    });
+                }
+                else if (increaseEntries.length > 0) {
+                    promotionSource = increaseEntries[0];
+                    increaseEntries.splice(0, 1);
+                }
+
+                if (promotionSource) {
+                    mainDocUpdate.expirationDate = promotionSource.expDate;
+                    mainDocUpdate.productCode = promotionSource.productCode;
+                    mainDocUpdate.unitCost = promotionSource.unitCost;
+                    mainDocUpdate.sellingPrice = promotionSource.sellingPrice;
+
+                    historyEntries.push(addHistoryEntry(promotionSource, promotionSource.docId ? 'PROMOTION_DEL' : 'PROMOTION_NEW'));
+                } else {
+                    mainDocUpdate.expirationDate = '';
+                    mainDocUpdate.productCode = '';
+                }
+            }
+        }
+
+        // 🔥 ENSURE SELLING PRICE IS ALWAYS SET FROM THE TOP BATCH
+        if (nextActiveSavedBatchData) {
+            mainDocUpdate.sellingPrice = nextActiveSavedBatchData.sellingPrice;
+        }
+        else if (increaseEntries.length > 0) {
+            mainDocUpdate.sellingPrice = increaseEntries[0].sellingPrice;
+        }
+
+        // 7. FIRESTORE BATCH WRITE
+        const batch = writeBatch(db);
+        const batchCollectionRef = collection(productDocRef, "inventory_batches");
+        const historyCollectionRef = collection(productDocRef, "history_log");
+
+        // Main document update
+        batch.update(productDocRef, mainDocUpdate);
+
+        // Add new batches
+        increaseEntries.forEach(e => {
+            const ref = doc(batchCollectionRef);
+            batch.set(ref, {
+                quantity: e.quantity,
+                expirationDate: e.expDate,
+                productCode: e.productCode,
+                unitCost: e.unitCost,
+                sellingPrice: e.sellingPrice,
+                timestamp: e.timestamp
+            });
+        });
+
+        // Update/delete existing batches
+        decreaseEntries.forEach(entry => {
+            const ref = doc(batchCollectionRef, entry.docId);
+            if (entry.isDeleted) batch.delete(ref);
+            else batch.update(ref, { quantity: entry.newQuantity });
+        });
+
+        // Add history
+        historyEntries.forEach(h => {
+            batch.set(doc(historyCollectionRef), h);
+        });
+
+        // Commit batch
+        await batch.commit();
+        await loadProductDetails(productId);
+
+        alert(`Successfully saved changes! Total stock is now: ${calculatedTotalStock}.`);
+    });
+
+        // --- ADD PRODUCT BUTTON LISTENER ---
+
+        document.getElementById('addProductBtn').addEventListener('click', () => {
+            createNewInputRow();
+        });
+
+        // --- HISTORY MODAL LISTENERS ---
+
+        viewHistoryBtn.addEventListener('click', () => {
+            // Reset to the "All History" tab and load its content by default
+            historyTabsContainer.querySelectorAll('.history-tab-button').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.filter === 'ALL') {
+                    btn.classList.add('active');
+                }
+            });
+            loadHistoryLog(productId, 'ALL');
+            historyLogModal.style.display = 'block';
+        });
+
+        closeHistoryModal.addEventListener('click', () => {
+            historyLogModal.style.display = 'none';
+        });
+
+        historyTabsContainer.addEventListener('click', (e) => {
+            const button = e.target.closest('.history-tab-button');
+            if (!button) return;
+
+            historyTabsContainer.querySelectorAll('.history-tab-button').forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+            loadHistoryLog(productId, button.dataset.filter);
+        });
+
+        // --- APP INITIALIZATION ---
+
+        function initializeApp() {
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    const fullName = await fetchUserFullName(user.uid);
+                    CURRENT_USER_NAME = fullName;
+
+     
+               // Display the fetched name in the header/dropdown
+                    if (userNameDisplayEl) {
+                        userNameDisplayEl.textContent = fullName;
+                    }
+
+          
+                    loadProductDetails(productId);
+                } else {
+                    CURRENT_USER_NAME = "Guest User";
+                    if (userNameDisplayEl) {
+                        userNameDisplayEl.textContent = "Guest User";
+                    }
+                    // If not authenticated, we still attempt to load details, but security rules should prevent it.
+                    loadProductDetails(productId); 
+                }
+        
+    });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeApp(); 
+        });
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,423 @@
+* {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            /* Light blue/white gradient background to match the design */
+            background: linear-gradient(180deg, #f0f8ff 0%, #b0d0e0 100%);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            /* CRITICAL FIX: Match the fixed header height */
+            padding-top: 60px;
+        }
+
+        /* --- Header Styles --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to right, #03045e, #0077b6);
+            /* Dark Blue Gradient */
+            padding: 10px 20px;
+            /* CHANGES: Set header to be fixed at the top */
+            position: fixed;
+            top: 0;
+            width: 100%;
+            color: white;
+            z-index: 1000;
+        }
+
+        /* Header Left (Logo & Menu) */
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Menu Container (Hamburger Button) */
+        .menu-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .menu-container:focus,
+        .menu-container:hover {
+            background-color: rgba(202, 240, 248, 0.2);
+            outline: none;
+        }
+
+        .hamburger {
+            display: flex;
+            flex-direction: column;
+            width: 25px;
+            height: 20px;
+            justify-content: space-between;
+        }
+
+        .hamburger span {
+            background: #ffffff;
+            height: 3px;
+            width: 100%;
+            border-radius: 2px;
+        }
+
+        .logo img {
+            width: 100px;
+            height: auto;
+            border-radius: 4px;
+        }
+
+        /* Dropdown Menu */
+        .dropdown {
+            display: none;
+            flex-direction: column;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: #0077b6;
+            padding: 10px 0;
+            border-radius: 5px;
+            min-width: 180px;
+            z-index: 1000;
+            box-shadow: 0 5px 15px rgba(3, 4, 94, 0.3);
+        }
+
+        .dropdown a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            transition: background-color 0.2s;
+        }
+
+        .dropdown a:hover {
+            background-color: #03045e;
+        }
+
+        .menu-container:hover .dropdown,
+        .menu-container:focus-within .dropdown {
+            display: flex;
+        }
+
+        /* Header Center (Dashboard Title) */
+        .header-center {
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        /* Header Right (Icons) */
+        .header-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        /* --- Icon Overrides (to make them plain white/borderless) --- */
+        .header-right a,
+        .notification-icon {
+            /* Overrides from original inline style */
+            width: auto !important;
+            height: auto !important;
+            background: none !important;
+            border: none !important;
+            border-radius: 0 !important;
+            padding: 0 !important;
+            margin: 0 10px !important;
+            /* Spacing between icons */
+            display: inline-block !important;
+            transition: none !important;
+        }
+
+        /* Remove all hover effects */
+        .header-right a:hover,
+        .header-right a:focus,
+        .notification-icon:hover,
+        .notification-icon:focus,
+        .notification-container:hover .notification-icon {
+            background: none !important;
+            color: white !important;
+            box-shadow: none !important;
+            transform: none !important;
+            opacity: 1 !important;
+            outline: none !important;
+        }
+
+        /* Ensure the SVG icons are plain white and sized correctly */
+        .header-right a svg,
+        .notification-icon svg {
+            stroke: white !important;
+            color: white !important;
+            width: 20px !important;
+            height: 20px !important;
+            transition: none !important;
+            stroke-width: 2.5;
+            /* From original CSS */
+        }
+
+        .notification-container {
+            /* Override to remove any padding/margin from the container itself */
+            padding: 0 !important;
+            margin: 0 !important;
+            background: none !important;
+            display: inline-block;
+            position: relative;
+        }
+
+        /* --- Notification Dropdown Styles --- */
+        .notification-badge {
+            position: absolute;
+            top: -3px;
+            right: 5px;
+            /* Adjusted from -5px due to removed borders */
+            background-color: #ff0000;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 5px;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1;
+            min-width: 18px;
+            text-align: center;
+            pointer-events: none;
+            box-shadow: 0 0 5px rgba(3, 4, 94, 0.5);
+            display: block;
+            /* Force visible for this standalone demo */
+        }
+
+        .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: #0077b6;
+            padding: 5px 0;
+            border-radius: 5px;
+            min-width: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 99999;
+            box-shadow: 0 5px 15px rgba(3, 4, 94, 0.3);
+        }
+
+        .notification-dropdown.show {
+            display: block;
+        }
+
+        .notification-item {
+            color: #caf0f8;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            display: block;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+            white-space: normal;
+        }
+
+        .notification-item:hover {
+            background-color: #03045e;
+            color: white;
+        }
+
+        /* Unread State */
+        .notification-item.unread {
+            background-color: #caf0f8;
+            color: #03045e;
+            box-shadow: inset 0 0 5px rgba(3, 4, 94, 0.5);
+        }
+
+        .notification-item.unread:hover {
+            background-color: #90e0ef;
+        }
+
+        .notification-item-empty {
+            padding: 10px 15px;
+            text-align: center;
+            color: #caf0f8;
+            font-style: italic;
+        }
+
+        /* === CALENDAR CARD === */
+        .calendar-wrapper {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            padding: 30px 10px;
+        }
+
+        .calendar-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 1000px;
+            padding: 20px 30px;
+            transition: 0.3s ease;
+        }
+
+        .calendar-card:hover {
+            transform: translateY(-3px);
+        }
+
+        /* === CALENDAR HEADER === */
+        .calendar-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .month-selector {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        select {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid #aaa;
+            font-size: 1rem;
+            background: #fdfdfd;
+            cursor: pointer;
+        }
+
+        #calendar-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #3050b5;
+            text-align: center;
+        }
+
+        /* === TABLE === */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background: #3050b5;
+            color: white;
+            padding: 10px 0;
+        }
+
+        td {
+            border: 1px solid #ccc;
+            text-align: center;
+            height: 80px;
+            width: 14.28%;
+            transition: 0.3s;
+        }
+
+        td.empty {
+            background-color: #f3f3f3;
+        }
+
+        td button {
+            background: none;
+            border: none;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.2s;
+            color: #333;
+        }
+
+        td button:hover {
+            background: #598bff;
+            color: white;
+            border-radius: 8px;
+        }
+
+        .has-appointment {
+            background: #90e0ef;
+            border: 2px solid #0077b6;
+            border-radius: 8px;
+        }
+
+        /* 💡 Past date styling - Already correctly implemented in your original file! */
+        .past-date {
+            background: #ececec;
+            color: #999;
+            pointer-events: none;
+            cursor: not-allowed;
+        }
+
+        .past-date button {
+            color: #999;
+            pointer-events: none;
+        }
+
+        /* === RESPONSIVE === */
+        @media (max-width: 768px) {
+            header {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .header-center {
+                display: none;
+                order: -1;
+                width: 100%;
+                margin-bottom: 10px;
+                text-align: left;
+                font-size: 1.2rem;
+            }
+
+            .header-left {
+                width: 50%;
+                justify-content: flex-start;
+            }
+
+            .header-right {
+                width: 50%;
+                justify-content: flex-end;
+                gap: 10px;
+            }
+
+            /* Icon size adjustment */
+            .header-right a,
+            .notification-icon {
+                /* Resetting the forced auto width/height for responsiveness */
+                width: 36px;
+                height: 36px;
+                margin: 0 5px !important;
+            }
+
+            .header-right a svg,
+            .notification-icon svg {
+                width: 18px !important;
+                height: 18px !important;
+            }
+
+            /* Fix dropdown positioning for mobile */
+            .notification-dropdown {
+                right: 5px !important;
+                left: auto !important;
+                min-width: 280px;
+            }
+
+            .calendar-card {
+                padding: 15px;
+            }
+
+            th,
+            td {
+                font-size: 0.8rem;
+                height: 60px;
+            }
+
+            .month-selector {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }

@@ -1,0 +1,406 @@
+
+:root {
+    --primary-blue: #0077b6;
+    --accent-cyan: #00b4d8;
+    --header-dark: #03045e;
+    --secondary-gray: #6c757d;
+    --white: #ffffff;
+    --bg-light: #f0f8ff;
+}
+
+/* --- Header Styles (Consolidated) --- */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(to right, var(--header-dark), var(--primary-blue));
+    padding: 10px 20px;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    color: white;
+    z-index: 1000;
+    height: 50px;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.menu-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.menu-container:focus,
+.menu-container:hover {
+    background-color: rgba(202, 240, 248, 0.2);
+    outline: none;
+}
+
+.hamburger {
+    display: flex;
+    flex-direction: column;
+    width: 25px;
+    height: 20px;
+    justify-content: space-between;
+    background: none;
+    border: none;
+}
+
+.hamburger span {
+    background: #ffffff;
+    height: 3px;
+    width: 100%;
+    border-radius: 2px;
+}
+
+.logo img {
+    width: 100px;
+    height: auto;
+    border-radius: 4px;
+}
+
+.dropdown {
+    display: none;
+    flex-direction: column;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background-color: var(--primary-blue);
+    padding: 10px 0;
+    border-radius: 5px;
+    min-width: 180px;
+    z-index: 1000;
+    box-shadow: 0 5px 15px rgba(3, 4, 94, 0.3);
+}
+
+.dropdown a {
+    color: white;
+    text-decoration: none;
+    padding: 8px 15px;
+    transition: background-color 0.2s;
+}
+
+.dropdown a:hover {
+    background-color: var(--header-dark);
+}
+
+.menu-container:hover .dropdown,
+.menu-container:focus-within .dropdown {
+    display: flex;
+}
+
+.header-center {
+    font-weight: 600;
+    font-size: 1.4rem;
+}
+
+.header-right {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.header-right a svg {
+    stroke: white;
+    width: 24px;
+    height: 24px;
+}
+
+.notification-container {
+    position: relative;
+}
+
+.notification-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background-color: red;
+    color: white;
+    border-radius: 50%;
+    padding: 2px 5px;
+    font-size: 10px;
+    display: none;
+}
+
+.notification-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background-color: var(--primary-blue);
+    padding: 5px 0;
+    border-radius: 5px;
+    min-width: 250px;
+    max-height: 400px;
+    overflow-y: auto;
+    z-index: 99999;
+    box-shadow: 0 5px 15px rgba(3, 4, 94, 0.3);
+}
+
+.notification-dropdown.show {
+    display: block;
+}
+
+.notification-item {
+    color: var(--white);
+    text-decoration: none;
+    padding: 10px 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    display: block;
+    font-size: 0.9rem;
+    transition: background-color 0.2s;
+    white-space: normal;
+}
+
+.notification-item:hover {
+    background-color: var(--header-dark);
+    color: white;
+}
+
+/* Unread State */
+.notification-item.unread { 
+    background-color: var(--accent-cyan); 
+    color: var(--header-dark); 
+}
+.notification-item.unread:hover { 
+    background-color: #00bfff;
+}
+
+.notification-item-empty {
+    padding: 10px 15px;
+    text-align: center;
+    color: #caf0f8;
+    font-style: italic;
+}
+
+@media (max-width: 768px) {
+    header {
+        flex-wrap: wrap;
+        height: auto;
+        gap: 10px;
+    }
+
+    .header-center {
+        order: 3;
+        width: 100%;
+        max-width: none;
+        text-align: center;
+    }
+
+    .header-left {
+        width: 50%;
+        justify-content: flex-start;
+    }
+
+    .header-right {
+        width: 50%;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    .notification-dropdown {
+        right: 0;
+        min-width: 280px;
+    }
+}
+
+/* Main and subcategory tabs */
+.category-tabs,
+.subcategory-tabs {
+  display: flex;
+  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 1rem;
+  gap: 1rem;
+  overflow-x: auto;
+}
+
+.subcategory-tabs {
+  margin-bottom: 1.5rem;
+}
+
+.tab-button {
+    padding: 0.4rem 0.8rem;
+    color: var(--header-dark);
+    font-weight: 500;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    cursor: pointer;
+}
+
+.tab-button:hover {
+    border-bottom-color: var(--primary-blue);
+}
+
+.tab-button.active {
+    border-bottom-color: var(--primary-blue);
+    color: var(--primary-blue);
+    font-weight: 700;
+}
+
+.sub-tab {
+  font-size: 0.85rem;
+  text-transform: capitalize;
+}
+
+.hidden {
+  display: none;
+}
+
+/* Product grid layout */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.product {
+  background-color: white;
+  border-radius: 0.75rem; /* 12px */
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  padding: 0.75rem;
+  text-align: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+  display: flex;
+  flex-direction: column;
+}
+
+.product:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+}
+
+.product img {
+  width: 90px;
+  height: 90px;
+  object-fit: contain; /* Ensures the image fits within the container */
+  margin-bottom: 10px;
+  align-self: center;
+}
+
+.product h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--header-dark);
+    margin-bottom: 0.5rem;
+}
+
+.product p {
+    font-size: 0.8rem;
+    color: var(--secondary-gray);
+    flex-grow: 1; /* Allows description to push price down */
+    margin-bottom: 1rem;
+}
+
+.price {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--primary-blue);
+}
+
+/* Styles for loading and error messages */
+.loading-message,
+.no-products-message,
+.error-message {
+  width: 100%;
+  text-align: center;
+  color: var(--secondary-gray);
+  font-style: italic;
+  padding: 2rem;
+  grid-column: 1 / -1; /* Span all columns */
+}
+
+/* --- Appointment Details Modal Styles (Corrected & Consolidated) --- */
+.frost-modal {
+    background: rgba(255, 255, 255, 0.217);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+@keyframes cutePopInFinal {
+    0% { opacity: 0; transform: scale(0.7); }
+    60% { opacity: 1; transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+.modal-anim-in { animation: cutePopInFinal 0.35s ease-out forwards; }
+
+@keyframes cutePopOutFinal {
+    0% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.7); }
+}
+.modal-anim-out { animation: cutePopOutFinal 0.25s ease-in forwards; }
+
+#appointmentDetailsModal {
+    position: fixed;
+    top: 0; right: 0; bottom: 0; left: 0;
+    background-color: rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000; /* Ensure modal is above the header (z-index: 1000) */
+}
+
+#appointmentDetailsModal.hidden { display: none; }
+
+#appointmentModalBox {
+    position: relative;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    width: 91.666667%;
+    max-width: 32rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    /* Apply frost-modal effect directly */
+    background: rgba(255, 255, 255, 0.217);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+#appointmentModalBox h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: #1e3a8a;
+    text-align: center;
+}
+
+#appointmentModalBox .details-container {
+    color: #1f2937;
+    font-size: 1.125rem;
+}
+
+#appointmentModalBox .details-container p strong {
+    color: var(--header-dark);
+    margin-right: 0.5rem;
+}
+
+#appointmentModalBox .close-btn-container {
+    text-align: center;
+    margin-top: 1.5rem;
+}
+
+#closeAppointmentDetails {
+    padding: 0.5rem 1.5rem;
+    background-color: #1d4ed8;
+    color: white;
+    border-radius: 0.75rem; 
+    cursor: pointer;
+    border: none;
+    transition: background-color 0.15s ease-in-out;
+}
+
+#closeAppointmentDetails:hover {
+    background-color: #1e3a8a;
+}

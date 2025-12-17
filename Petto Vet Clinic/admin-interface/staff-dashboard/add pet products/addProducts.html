@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add Pet Product</title>
+    <link rel="stylesheet" href="add_products.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        /* CSS ADDED FOR PHOTO UPLOAD */
+        body {
+            padding-top: 60px; /* Critical fix for fixed header */
+        }
+
+        .photo-upload {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed #00b4d8;
+            background-color: #f0f8ff;
+            padding: 10px;
+            cursor: pointer;
+            width: 150px;
+            height: 150px;
+            text-align: center;
+            color: #00b4d8;
+            font-size: 16px;
+            margin: 0 auto 15px auto;
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+        }
+
+        .photo-upload img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .photo-upload .icon-and-text {
+            position: relative;
+            z-index: 2;
+        }
+
+        .photo-upload i {
+            font-size: 30px;
+            margin-bottom: 5px;
+        }
+
+        .photo-status {
+            text-align: center;
+            margin-top: -10px;
+            margin-bottom: 15px;
+            font-size: 0.85em;
+            color: #555;
+            min-height: 1.2em; /* Reserve space */
+        }
+        /* END OF ADDED CSS */
+
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="header-left">
+            <div class="menu-container" tabindex="0">
+                <div class="hamburger" aria-label="Menu" role="button" tabindex="0">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="dropdown">
+                    <a href="#" id="userNameDisplay" class="font-bold">Loading...</a>
+                    <a href="#" id="moduleDisplayLink" class="font-bold">Modules</a>
+                    <a href="#" id="logoutLink">Log Out</a>
+                </div>
+            </div>
+
+            <div class="logo">
+                <a id="logoLink" href=""><img src="../../../PHOTOS/headerLogo.png" alt="Petto Logo" /></a>
+            </div>
+        </div>
+
+        <div class="header-center">Add Products</div>
+
+        <div class="header-right">
+            <a href="../staffUseriInfo.html" aria-label="Profile" title="Profile">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                </svg>
+            </a>
+
+            <!-- Notification Container Structure -->
+            <div class="notification-container" tabindex="0" id="notificationContainer">
+                <span class="notification-icon" aria-label="Notifications" title="Notifications">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.332A8.938 8.938 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.938 8.938 0 0 1-2.31 5.07c.8 3.553 4.148 5.75 7.972 5.75a24.148 24.148 0 0 0 5.454-1.332Zm-4.464 2.593a.75.75 0 0 0 1.5 0h-1.5Z" />
+                    </svg>
+                    <!-- Badge for unread count -->
+                    <span class="notification-badge" id="notificationBadge" style="display: none;"></span>
+
+                    <!-- Dropdown Content -->
+                    <div class="notification-dropdown" id="notificationDropdown">
+                    </div>
+                </span>
+            </div>
+            <!-- End Notification Container -->
+        </div>
+    </header>
+
+    <div class="action-bar-container">
+        <button type="button" class="save-btn" id="saveAllButton">Save</button>
+        <button id="addProductButton" class="add-product-btn">
+            <i class="fas fa-plus"></i> Add Product
+        </button>
+    </div>
+    <div class="main-content-wrapper">
+        <div class="form-and-button-container">
+            <div id="productFormsContainer">
+
+                <div class="product-container container" id="productContainer_1">
+                    <h2>Pet Products Available at the Clinic</h2>
+                    <p class="subtext">Browse here, buy at the clinic.</p>
+                    <hr />
+
+                    <div class="product-header-controls">
+                        <button type="button" class="remove-product-btn" id="removeButton_1" aria-label="Remove Product #1">
+                            <i class="fas fa-trash-alt"></i> Remove
+                        </button>
+                    </div>
+
+                    <form id="productForm_1">
+                        <div class="photo-upload" id="photoUploadBtn_1">
+                            <div class="icon-and-text">
+                                <i class="fas fa-plus"></i>
+                                <span>Add Photo</span>
+                            </div>
+                        </div>
+                        <input type="file" id="photoFileInput_1" style="display:none" accept="image/*">
+                        <p class="photo-status" id="photoUploadStatus_1"></p>
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="category_1">Category:</label>
+                                <select id="category_1" name="category_1" required>
+                                    <option value="MEDICINE">MEDICINE</option>
+                                    <option value="FOODS">FOODS</option>
+                                    <option value="TOYS">TOYS</option>
+                                </select>
+                            </div>
+                            <div class="form-group" id="subCategoryGroup_1">
+                                <label for="subCategory_1">Subcategory:</label>
+                                <select id="subCategory_1" name="subCategory_1" required>
+                                    <option value="Parasiticides">Parasiticides</option>
+                                    <option value="Antibiotics">Antibiotics</option>
+                                    <option value="Supplements">Supplements</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group" id="unitSelectionGroup_1" style="display: none;">
+                            <label>Unit Type:</label>
+                            <div class="unit-switch-container">
+                                <div class="unit-option">
+                                    <input type="radio" id="unitTablet_1" name="quantityUnit_1" value="Tablet" checked required />
+                                    <label for="unitTablet_1" class="unit-text">Tablet</label>
+                                </div>
+                                <div class="unit-option">
+                                    <input type="radio" id="unitCapsule_1" name="quantityUnit_1" value="Capsule" required />
+                                    <label for="unitCapsule_1" class="unit-text">Capsule</label>
+                                </div>
+                                <div class="unit-option">
+                                    <input type="radio" id="unitSyrup_1" name="quantityUnit_1" value="Syrup" required />
+                                    <label for="unitSyrup_1" class="unit-text">Syrup</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="productName_1">Product Name:</label>
+                                <input type="text" id="productName_1" name="productName_1" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="supplierName_1">Supplier Name:</label>
+                                <input type="text" id="supplierName_1" name="supplierName_1" required />
+                            </div>
+                        </div>
+                        <div class="form-row-3">
+                            <div class="form-group">
+                                <label for="quantity_1">Quantity (Stock):</label>
+                                <input type="number" id="quantity_1" name="quantity_1" required min="1" value="1" />
+                            </div>
+                            <div class="form-group">
+                                <label for="unitCost_1">Unit Cost:</label>
+                                <input type="number" id="unitCost_1" name="unitCost_1" required min="0.01" step="0.01" />
+                            </div>
+                            <div class="form-group">
+                                <label for="sellingPrice_1">Selling Price:</label>
+                                <input type="number" id="sellingPrice_1" name="sellingPrice_1" required min="0.01" step="0.01" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="description_1">Description:</label>
+                            <textarea id="description_1" name="description_1" rows="3" required></textarea>
+                        </div>
+
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="expCode_1">Expiration Code:</label>
+                                <input type="text" id="expCode_1" name="expCode_1" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="expiration_1">Expiration Date:</label>
+                                <input type="date" id="expiration_1" name="expiration_1" required />
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<!-- MODULE MODAL HTML -->
+    <div id="moduleModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Select a Module</h3>
+                <button id="moduleModalCloseBtn">&times;</button>
+            </div>
+            <div id="moduleGrid">
+                <!-- Staff Modules -->
+                <a href="../../../staffBookingsample.html" class="module-btn staff-module bg-blue-100">
+                    <p>Add Appointment</p>
+                </a>
+                <a href="../staff-dashboard/BOOKING/appointmentCalendar.html" class="module-btn staff-module bg-blue-100">
+                    <p>Appointments Calendar</p>
+                </a>
+                <a href="../staff-dashboard/register-pet/registerPet.html" class="module-btn staff-module bg-yellow-100">
+                    <p>Register Pet</p>
+                </a>
+                <a href="../patientRecord/staffList.html" class="module-btn staff-module bg-yellow-100">
+                    <p>Patients List</p>
+                </a>
+                <a href="../staff-dashboard/add pet products/addProducts.html" class="module-btn staff-module bg-green-100">
+                    <p>Add Products</p>
+                </a>
+                <a href="../staff-dashboard/inventory Module/inventoryCategories.html" class="module-btn staff-module bg-green-100">
+                    <p>Inventory</p>
+                </a>
+                <a href="../admin-dashboard/arrivedPatients/arrivedPatients.html" class="module-btn staff-module bg-purple-100">
+                    <p>Arrived/Finished Patients</p>
+                </a>
+                <a href="../feedback/feedbacks.html" class="module-btn staff-module bg-purple-100">
+                    <p>Feedback</p>
+                </a>
+
+                <!-- Admin Modules -->
+                 <a href="../patientRecord/staffList.html" class="module-btn admin-module bg-yellow-100">
+                    <p>Staff List</p>
+                </a>
+                <a href="./reportsSummary.html" class="module-btn staff-module bg-red-100">
+                    <p>Reports</p>
+                </a>
+                <a href="../../SIGNUP_LOGIN/adminSignup.html" class="module-btn admin-module bg-red-100">
+                    <p>Register Staff/Admin</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+
+    <script type="module">
+        import { collection, addDoc, serverTimestamp, query, where, getDocs, doc, updateDoc, onSnapshot, orderBy } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+        // UPDATED: Import all necessary functions
+        import { db, auth, fetchUserData } from "../../../SIGNUP_LOGIN/firebase_config.js";
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+
+        // --- GLOBAL VARIABLES & INITIAL SETUP ---
+        const productFormsContainer = document.getElementById('productFormsContainer');
+        const addProductButton = document.getElementById('addProductButton');
+        const saveButton = document.getElementById('saveAllButton');
+        const productContainerTemplate = document.getElementById('productContainer_1');
+        let productCount = 1;
+        // Global map to store photo URLs, keyed by the form ID (e.g., '1', '2')
+        const uploadedPhotoUrls = {};
+        // References for top-level collections
+        const productsCollectionRef = collection(db, "products");
+        // Notification variables
+        const notificationBadge = document.getElementById('notificationBadge');
+        const notificationDropdown = document.getElementById('notificationDropdown');
+        let notificationListener = null;
+
+
+        // --- CLOUDINARY UPLOAD FUNCTION (The file uploading function) ---
+
+        /**
+         * Uploads a file to Cloudinary and updates the status.
+         * @param {File} file - The image file to upload.
+         * @param {string} currentId - The ID suffix of the current form.
+         * @returns {string | null} The secure URL of the uploaded image or null on failure.
+         */
+        const uploadToCloudinary = async (file, currentId) => {
+            const photoUploadStatus = document.getElementById(`photoUploadStatus_${currentId}`);
+            const formData = new FormData();
+            formData.append('file', file);
+            // NOTE: Replace 'dgxk8thhk' with your Cloudinary cloud name if needed
+            formData.append('upload_preset', 'HazelAure'); 
+            try {
+                photoUploadStatus.textContent = 'Uploading...';
+                const res = await fetch('https://api.cloudinary.com/v1_1/dgxk8thhk/image/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                
+                if (data.secure_url) {
+                    uploadedPhotoUrls[currentId] = data.secure_url;
+                    // Store the URL in the global map
+                    photoUploadStatus.textContent = 'Upload success!';
+                    return data.secure_url;
+                } else {
+                    photoUploadStatus.textContent = 'Upload failed (Cloudinary error)!';
+                    console.error("Cloudinary response error:", data);
+                    return null;
+                }
+            } catch (err) {
+                console.error(`Error uploading file for Product #${currentId}:`, err);
+                photoUploadStatus.textContent = 'Upload failed (Network error)!';
+                return null;
+            }
+        };
+
+        // --- PHOTO INPUT HANDLER ---
+        const handlePhotoUpload = (currentId) => {
+            const fileInput = document.getElementById(`photoFileInput_${currentId}`);
+            const photoUploadBtn = document.getElementById(`photoUploadBtn_${currentId}`);
+
+            const file = fileInput.files[0];
+            if (!file) {
+                // If the user cancelled the selection, restore the default view and clear URL
+                photoUploadBtn.innerHTML = `<div class="icon-and-text"><i class="fas fa-plus"></i><span>Add Photo</span></div>`;
+                document.getElementById(`photoUploadStatus_${currentId}`).textContent = '';
+                uploadedPhotoUrls[currentId] = "";
+                return;
+            }
+            
+            // Preview the image immediately
+            const img = document.createElement('img');
+            img.src = URL.createObjectURL(file);
+            photoUploadBtn.innerHTML = '';
+            photoUploadBtn.appendChild(img);
+
+            // Set status to indicate readiness for upload during "Save"
+            document.getElementById(`photoUploadStatus_${currentId}`).textContent = 'Ready to save.';
+        };
+
+
+        // --- UTILITY FUNCTIONS ---
+
+        const formatTimestamp = (firestoreTimestamp) => {
+            if (!firestoreTimestamp || typeof firestoreTimestamp.toDate !== 'function') return 'Unknown Time';
+            return firestoreTimestamp.toDate().toLocaleString(undefined, {
+                year: 'numeric', month: 'short', day: 'numeric',
+                hour: '2-digit', minute: '2-digit', hour12: true
+            });
+        };
+
+        function renderNotifications(notifications) {
+            notificationDropdown.innerHTML = `<div class="notification-item-header" style="padding: 10px 15px; font-weight: bold; color: white; border-bottom: 1px solid rgba(255, 255, 255, 0.4);">Notifications</div>`;
+            const unreadCount = notifications.filter(n => !n.read).length;
+
+            if (notifications.length === 0) {
+                notificationDropdown.insertAdjacentHTML('beforeend', `<div class="notification-item-empty">No new notifications.</div>`);
+            } else {
+                notifications.forEach(notif => {
+                    const isRead = notif.read;
+                    const item = document.createElement('div');
+                    item.classList.add('notification-item');
+                    if (!isRead) item.classList.add('unread'); else item.classList.add('read');
+
+                    // Add special classes for different notification types
+                    if (notif.type === 'PRODUCT_EXPIRING') item.classList.add('expiring');
+                    if (notif.type === 'LOW_STOCK') item.classList.add('low-stock');
+                    if (notif.type === 'PRODUCT_EXPIRED') item.classList.add('expired');
+
+                    const timestampColor = isRead ? '#666' : '#0077b6';
+                    item.innerHTML = `
+                        <div style="font-weight: ${isRead ? 'normal' : 'bold'};">${notif.message}</div>
+                        <div style="font-size: 0.75rem; color: ${timestampColor}; margin-top: 3px;">${formatTimestamp(notif.timestamp)}</div>
+                    `;
+
+                    item.addEventListener('click', async () => {
+                        if (!isRead) {
+                            await updateDoc(doc(db, "Notifications", notif.id), { read: true });
+                        }
+                        if (notif.link) {
+                            window.location.href = notif.link;
+                        }
+                    });
+                    notificationDropdown.appendChild(item);
+                });
+            }
+
+            if (unreadCount > 0) {
+                notificationBadge.textContent = unreadCount;
+                notificationBadge.style.display = 'block';
+            } else {
+                notificationBadge.style.display = 'none';
+            }
+        }
+
+        const setupAutocomplete = (inputElement) => {
+            const listId = `suggestions_${inputElement.id}`;
+            let dataList = document.getElementById(listId);
+
+            if (!dataList) {
+                dataList = document.createElement('datalist');
+                dataList.id = listId;
+                document.body.appendChild(dataList);
+            }
+            inputElement.setAttribute('list', listId);
+            const fetchSuggestions = async (searchTerm) => {
+                if (searchTerm.length < 2) {
+                    dataList.innerHTML = '';
+                    return;
+                }
+                const endTerm = searchTerm + '\uf8ff';
+                const q = query(
+                    productsCollectionRef,
+                    where("name", ">=", searchTerm),
+                    where("name", "<", endTerm)
+                );
+                try {
+                    const querySnapshot = await getDocs(q);
+                    const uniqueNames = new Set();
+
+                    querySnapshot.forEach((doc) => {
+                        const productName = doc.data().name;
+                        if (productName) {
+                            uniqueNames.add(productName);
+                        }
+                    });
+                    dataList.innerHTML = '';
+                    uniqueNames.forEach(name => {
+                        const option = document.createElement('option');
+                        option.value = name;
+                        dataList.appendChild(option);
+                    });
+                } catch (error) {
+                    console.error("Error fetching suggestions:", error);
+                }
+            };
+            inputElement.addEventListener('input', (e) => {
+                fetchSuggestions(e.target.value.trim());
+            });
+        };
+
+        /**
+         * Finds an existing Product ID or creates a new one, 
+         * and updates the master product record's quantity and latest batch details.
+         * @param {Object} productData - Data collected from the form.
+         * @returns {string} The Document ID of the main product.
+         */
+        const findOrCreateProductAndSaveBatch = async (productData) => {
+            const productName = productData.name;
+            // 1. Try to find existing product by name
+            const q = query(productsCollectionRef, where("name", "==", productName));
+            const querySnapshot = await getDocs(q);
+
+            if (!querySnapshot.empty) {
+                // Product found: UPDATE the existing product's master record
+                const docRef = querySnapshot.docs[0].ref;
+                const existingProductData = querySnapshot.docs[0].data();
+                // We add the new batch quantity to the existing quantity
+                const newQuantity = existingProductData.quantity + productData.quantity; 
+
+                const updateData = {
+                    quantity: newQuantity, 
+                    unitCost: productData.unitCost, 
+                    sellingPrice: productData.sellingPrice, 
+                    expirationDate: productData.expirationDate, 
+                    productCode: productData.productCode, 
+                    // Only update photoUrl if the existing one is empty AND a new one is provided
+                    photoUrl: existingProductData.photoUrl || productData.photoUrl || "", 
+                    description: productData.description, 
+                    supplierName: productData.supplierName,
+                    quantityUnit: productData.quantityUnit,
+                };
+                
+                await updateDoc(docRef, updateData);
+                return docRef.id;
+            }
+
+            // 2. Product not found: Create a new main product document
+            const newProductData = {
+                name: productData.name,
+                category: productData.category,
+                subCategory: productData.subCategory,
+                supplierName: productData.supplierName,
+                description: productData.description,
+                quantityUnit: productData.quantityUnit,
+                unitCost: productData.unitCost,
+                sellingPrice: productData.sellingPrice,
+                // Master record quantity starts with the batch quantity
+                quantity: productData.quantity, 
+                productCode: productData.productCode,
+                expirationDate: productData.expirationDate,
+                photoUrl: productData.photoUrl || "",
+                status: 'active',
+                createdAt: serverTimestamp()
+            };
+            const newDocRef = await addDoc(productsCollectionRef, newProductData);
+            return newDocRef.id;
+        };
+
+
+        // --- DATA COLLECTION AND SUBMISSION LOGIC ---
+        const saveAllProducts = async (e) => {
+            e.preventDefault();
+            saveButton.disabled = true;
+            saveButton.textContent = 'Saving...';
+
+            const allProductContainers = productFormsContainer.querySelectorAll('.product-container');
+            const submissionPromises = [];
+            let successCount = 0;
+            let hadFormError = false;
+
+            for (const container of allProductContainers) {
+                const form = container.querySelector('form');
+                const currentId = form.id.split('_').pop();
+
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    alert(`Please fill out all required fields in Product #${currentId} before saving.`);
+                    hadFormError = true;
+                    break;
+                }
+
+                // --- NEW: Final validation for selling price vs unit cost ---
+                const unitCostValue = parseFloat(document.getElementById(`unitCost_${currentId}`).value);
+                const sellingPriceValue = parseFloat(document.getElementById(`sellingPrice_${currentId}`).value);
+
+                if (sellingPriceValue < unitCostValue) {
+                    alert(`Error in Product #${currentId}: Selling Price (₱${sellingPriceValue.toFixed(2)}) cannot be lower than Unit Cost (₱${unitCostValue.toFixed(2)}).`);
+                    hadFormError = true;
+                    break; // Stop the save process
+                }
+
+                const photoFileInput = document.getElementById(`photoFileInput_${currentId}`);
+                const file = photoFileInput.files[0];
+                let photoUrl = uploadedPhotoUrls[currentId] || "";
+
+                // UPLOAD IMAGE ONLY IF A NEW FILE IS SELECTED
+                if (file) {
+                    try {
+                        // This calls the file uploading function
+                        photoUrl = await uploadToCloudinary(file, currentId); 
+                        if (!photoUrl) {
+                             hadFormError = true;
+                             alert(`Failed to upload photo for Product #${currentId}. Please try again.`);
+                             break;
+                        }
+                    } catch (error) {
+                        console.error(`Error during Cloudinary upload for Product #${currentId}:`, error);
+                        hadFormError = true;
+                        alert(`A critical error occurred during photo upload for Product #${currentId}.`);
+                        break;
+                    }
+                }
+                
+                // 1. Collect ALL data needed for the master product
+                const productData = {
+                    category: document.getElementById(`category_${currentId}`).value,
+                    subCategory: document.getElementById(`subCategory_${currentId}`).value || null,
+                    name: document.getElementById(`productName_${currentId}`).value.trim(),
+                    supplierName: document.getElementById(`supplierName_${currentId}`).value,
+                    // Batch-specific details which will update the master product record
+                    quantity: parseInt(document.getElementById(`quantity_${currentId}`).value),
+                    unitCost: parseFloat(document.getElementById(`unitCost_${currentId}`).value),
+                    sellingPrice: parseFloat(document.getElementById(`sellingPrice_${currentId}`).value),
+                    description: document.getElementById(`description_${currentId}`).value,
+                    productCode: document.getElementById(`expCode_${currentId}`).value,
+                    expirationDate: document.getElementById(`expiration_${currentId}`).value,
+                    quantityUnit: form.querySelector(`input[name="quantityUnit_${currentId}"]:checked`)?.value || null,
+                    // NEW: Add the photoUrl to the data object
+                    photoUrl: photoUrl,
+                    status: 'active',
+                    createdAt: serverTimestamp()
+                };
+
+                // 2. Use the function to save/update the master product record.
+                const promise = findOrCreateProductAndSaveBatch(productData)
+                    .then(() => {
+                        successCount++;
+                    })
+                    .catch(error => {
+                        console.error(`Error saving product #${currentId}: `, error);
+                        throw new Error(`Failed to save Product #${currentId}`);
+                    });
+
+                submissionPromises.push(promise);
+            }
+
+            if (hadFormError) {
+                saveButton.disabled = false;
+                saveButton.textContent = 'Save';
+                return;
+            }
+
+            try {
+                await Promise.all(submissionPromises);
+                alert(`Successfully processed and saved ${successCount} product(s)!`);
+                location.reload();
+            } catch (error) {
+                alert(`An error occurred during saving. Check the console for details.`);
+                console.error("Master Save Error:", error);
+            } finally {
+                saveButton.disabled = false;
+                saveButton.textContent = 'Save';
+            }
+        };
+
+        // --- NEW FUNCTION: REMOVE PRODUCT ---
+        const removeProductContainer = (containerId) => {
+            const containerToRemove = document.getElementById(containerId);
+            const currentId = containerId.split('_').pop();
+
+            if (containerToRemove) {
+                if (containerId !== 'productContainer_1' && confirm('Are you sure you want to remove this product form? The unsaved data will be lost.')) {
+                    containerToRemove.remove();
+                    delete uploadedPhotoUrls[currentId]; // Clear the stored URL
+                } else if (containerId === 'productContainer_1' && productFormsContainer.children.length > 1) {
+                    if (confirm('Are you sure you want to remove the first product form? The unsaved data will be lost.')) {
+                        containerToRemove.remove();
+                        delete uploadedPhotoUrls[currentId]; // Clear the stored URL
+                    }
+                } else if (containerId === 'productContainer_1') {
+                    alert("You must keep at least one product form on the page.");
+                }
+            }
+        };
+
+        // --- CLONING LOGIC ---
+        const cloneProductContainer = () => {
+            productCount++;
+            const newId = productCount;
+            const newContainerId = `productContainer_${newId}`;
+            const newFormId = `productForm_${newId}`;
+
+            const newProductContainer = productContainerTemplate.cloneNode(true);
+
+            newProductContainer.id = newContainerId;
+            newProductContainer.querySelector('form').id = newFormId;
+            newProductContainer.style.display = 'block';
+
+            newProductContainer.querySelector('h2').textContent = `New Product Entry`;
+            newProductContainer.querySelector('p').textContent = `Please fill out the details for this product batch.`;
+
+            const removeButton = newProductContainer.querySelector('.remove-product-btn');
+            if (removeButton) {
+                removeButton.id = `removeButton_${newId}`;
+                removeButton.setAttribute('aria-label', `Remove Product #${newId}`);
+                removeButton.style.display = 'flex';
+            }
+            
+            // Reset photo-specific elements
+            const photoUploadBtn = newProductContainer.querySelector('.photo-upload');
+            photoUploadBtn.id = `photoUploadBtn_${newId}`;
+            photoUploadBtn.innerHTML = `<div class="icon-and-text"><i class="fas fa-plus"></i><span>Add Photo</span></div>`;
+            
+            const photoFileInput = newProductContainer.querySelector('input[type="file"]');
+            photoFileInput.id = `photoFileInput_${newId}`;
+            photoFileInput.value = '';
+            const photoUploadStatus = newProductContainer.querySelector('.photo-status');
+            photoUploadStatus.id = `photoUploadStatus_${newId}`;
+            photoUploadStatus.textContent = '';
+            
+            // Update all remaining IDs, 'for' attributes, and 'name' attributes
+            newProductContainer.querySelectorAll('[id]').forEach(el => {
+                const originalId = el.id.replace(/_\d+$/, '');
+                const newElId = `${originalId}_${newId}`;
+
+                if (el.id.includes('_')) { 
+                    el.id = newElId;
+                }
+
+                if (el.tagName === 'LABEL' && el.getAttribute('for')) {
+                    const originalFor = el.getAttribute('for').replace(/_\d+$/, '');
+                    el.setAttribute('for', `${originalFor}_${newId}`);
+                }
+
+                if (el.name) {
+                    const originalName = el.name.replace(/_\d+$/, '');
+                    el.name = `${originalName}_${newId}`;
+                }
+
+                if (el.type === 'radio') {
+                    el.checked = (originalId === 'unitTablet');
+                } else if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                    el.value = '';
+                    if (el.type === 'number' && el.name && el.name.includes('quantity')) {
+                        el.value = '1';
+                    }
+                } else if (el.tagName === 'SELECT') {
+                    el.selectedIndex = 0;
+                }
+
+                if (originalId.startsWith('subCategoryGroup') || originalId.startsWith('unitSelectionGroup')) {
+                    el.style.display = 'block';
+                }
+            });
+
+            productFormsContainer.appendChild(newProductContainer);
+            uploadedPhotoUrls[newId] = ""; // Initialize the URL entry for the new form
+
+            bindEventListeners(newContainerId, newFormId);
+            newProductContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+
+        // --- EVENT BINDING ---
+        const bindEventListeners = (containerId, formId) => {
+            const currentId = formId.split('_').pop();
+            const categorySelect = document.getElementById(`category_${currentId}`);
+            const productNameInput = document.getElementById(`productName_${currentId}`);
+            const removeButton = document.getElementById(`removeButton_${currentId}`);
+            // Photo Elements
+            const unitCostInput = document.getElementById(`unitCost_${currentId}`);
+            const sellingPriceInput = document.getElementById(`sellingPrice_${currentId}`);
+
+            // --- NEW: Add event listener to dynamically update selling price minimum ---
+            if (unitCostInput && sellingPriceInput) {
+                unitCostInput.addEventListener('input', () => {
+                    sellingPriceInput.min = unitCostInput.value || 0;
+                });
+            }
+            const photoUploadBtn = document.getElementById(`photoUploadBtn_${currentId}`);
+            const photoFileInput = document.getElementById(`photoFileInput_${currentId}`);
+
+            if (!categorySelect || !productNameInput) {
+                console.error(`Missing primary elements for form ID ${currentId}. Cannot bind listeners.`);
+                return;
+            }
+
+            setupAutocomplete(productNameInput);
+
+            const subCategoryGroup = document.getElementById(`subCategoryGroup_${currentId}`);
+            const subCategorySelect = document.getElementById(`subCategory_${currentId}`);
+            const unitSelectionGroup = document.getElementById(`unitSelectionGroup_${currentId}`);
+            const expirationInput = document.getElementById(`expiration_${currentId}`);
+            if (expirationInput) {
+                const today = new Date();
+                const todayDateString = today.toISOString().split('T')[0];
+                expirationInput.setAttribute('min', todayDateString);
+            }
+
+
+            const handleCategoryChange = () => {
+                const isMedicine = categorySelect.value === 'MEDICINE';
+                if (subCategoryGroup) {
+                    subCategoryGroup.style.display = isMedicine ? 'block' : 'none';
+                }
+
+                if (unitSelectionGroup) {
+                    unitSelectionGroup.style.display = isMedicine ? 'block' : 'none';
+                }
+
+                if (subCategorySelect) {
+                    if (isMedicine) {
+                        subCategorySelect.setAttribute('required', 'required');
+                    } else {
+                        subCategorySelect.removeAttribute('required');
+                    }
+                }
+            };
+            categorySelect.addEventListener('change', handleCategoryChange);
+            handleCategoryChange(); 
+
+            if (removeButton) {
+                removeButton.addEventListener('click', () => removeProductContainer(containerId));
+            }
+            
+            // Photo Listeners
+            if (photoUploadBtn && photoFileInput) {
+                photoUploadBtn.addEventListener('click', () => photoFileInput.click());
+                photoFileInput.addEventListener('change', () => handlePhotoUpload(currentId));
+            }
+        };
+        // --- INITIALIZATION ---
+        addProductButton.addEventListener('click', cloneProductContainer);
+        saveButton.addEventListener('click', saveAllProducts);
+        document.addEventListener('DOMContentLoaded', () => {
+            bindEventListeners('productContainer_1', 'productForm_1');
+            uploadedPhotoUrls['1'] = "";
+
+            // --- NEW: HEADER AND MODAL INITIALIZATION ---
+            const initializePage = async (user) => {
+                const userNameDisplay = document.getElementById('userNameDisplay');
+                const moduleDisplayLink = document.getElementById('moduleDisplayLink');
+                const moduleModal = document.getElementById('moduleModal');
+                const moduleModalCloseBtn = document.getElementById('moduleModalCloseBtn');
+                const logoLink = document.getElementById('logoLink');
+                const logoutLink = document.getElementById('logoutLink');
+
+                // Fetch and display user data
+                const userData = await fetchUserData(user.uid);
+                if (userData && userNameDisplay) {
+                    userNameDisplay.textContent = userData.fullname || 'Staff User';
+                }
+
+                // Role-based module visibility
+                const staffModules = document.querySelectorAll('.staff-module');
+                const adminModules = document.querySelectorAll('.admin-module');
+
+                // --- NOTIFICATION LISTENER ---
+                if (userData && (userData.role === 'admin' || userData.role === 'staff')) {
+                    if (notificationListener) notificationListener(); // Detach any existing listener
+
+                    const q = query(
+                        collection(db, "Notifications"),
+                        where("recipientRole", "in", ["admin", "staff"]), // Use 'in' for broader role targeting
+                        orderBy("timestamp", "desc") 
+                    );
+                    notificationListener = onSnapshot(q, (snapshot) => {
+                        const notifications = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                        renderNotifications(notifications);
+                    }, (error) => console.error("Notification listener failed:", error));
+                }
+
+                if (userData && (userData.role === 'admin' || userData.role === 'staff')) {
+                    if (moduleDisplayLink) moduleDisplayLink.style.display = 'block';
+                    if (userData.role === 'admin') {
+                        adminModules.forEach(btn => btn.style.display = 'block');
+                        staffModules.forEach(btn => btn.style.display = 'block');
+                        if (logoLink) logoLink.href = '../../admin-dashboard/adminDash.html';
+                    } else { // staff
+                        staffModules.forEach(btn => btn.style.display = 'block');
+                        adminModules.forEach(btn => btn.style.display = 'none');
+                        if (logoLink) logoLink.href = '../../staff-dashboard/staffDash.html';
+                    }
+                } else {
+                    if (moduleDisplayLink) moduleDisplayLink.style.display = 'none';
+                }
+
+                // Modal event listeners
+                function showModal(modal) { if (modal) modal.classList.remove('hidden'); setTimeout(() => modal.classList.add('show'), 10); }
+                function hideModal(modal) { if (modal) modal.classList.remove('show'); setTimeout(() => modal.classList.add('hidden'), 300); }
+                if (moduleDisplayLink) moduleDisplayLink.addEventListener('click', (e) => { e.preventDefault(); showModal(moduleModal); });
+                if (moduleModalCloseBtn) moduleModalCloseBtn.addEventListener('click', () => hideModal(moduleModal));
+                if (moduleModal) moduleModal.addEventListener('click', (e) => { if (e.target === moduleModal) hideModal(moduleModal); });
+
+                // --- NOTIFICATION DROPDOWN LOGIC ---
+                const notificationContainer = document.getElementById('notificationContainer');
+                if (notificationContainer) {
+                    notificationContainer.addEventListener('click', (event) => {
+                        event.stopPropagation();
+                        const isVisible = notificationDropdown.style.display === 'block';
+                        notificationDropdown.style.display = isVisible ? 'none' : 'block';
+                    });
+                }
+                // Close the dropdown if the user clicks outside of it
+                window.addEventListener('click', (event) => {
+                    if (notificationDropdown.style.display === 'block' && !notificationContainer.contains(event.target)) {
+                        notificationDropdown.style.display = 'none';
+                    }
+                });
+
+                // Logout listener
+                logoutLink.addEventListener('click', async (e) => {
+            e.preventDefault();
+            if (confirm('Are you sure you want to log out?')) {
+                if (notificationListener) notificationListener(); // Detach listener on logout
+                await signOut(auth);
+                // The onAuthStateChanged listener will automatically handle the redirect to the login page.
+            }
+        });
+    if (logoutLink) logoutLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        signOut(auth).then(() => window.location.href = '../../../SIGNUP_LOGIN/signup_login.html');
+    });
+            };
+
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    initializePage(user);
+                } else {
+                    window.location.href = '../../../SIGNUP_LOGIN/login.html';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

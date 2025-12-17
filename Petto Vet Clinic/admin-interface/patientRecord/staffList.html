@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff List</title>
+    <style>
+        /* --- Styles from sample.html --- */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+/* RESET AND BASE STYLES */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            /* Light blue/white gradient background to match the design */
+            background: linear-gradient(180deg, #f0f8ff 0%, #b0d0e0 100%);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            /* Thinner Header: Reduced padding-top */
+            padding-top: 50px;
+        }
+
+        /* --- Header Styles --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to right, #03045e, #0077b6);
+            /* Dark Blue Gradient */
+            padding: 5px 20px;
+            /* Thinner Header: Reduced vertical padding */
+            /* CHANGES: Set header to be fixed at the top */
+            position: fixed;
+            top: 0;
+            width: 100%;
+            color: white;
+            z-index: 1000;
+        }
+
+        /* Header Left (Logo & Menu) */
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Menu Container (Hamburger Button) */
+        .menu-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .menu-container:focus,
+        .menu-container:hover {
+            background-color: rgba(202, 240, 248, 0.2);
+            outline: none;
+        }
+
+        .hamburger {
+            display: flex;
+            flex-direction: column;
+            width: 25px;
+            height: 20px;
+            justify-content: space-between;
+        }
+
+        .hamburger span {
+            background: #ffffff;
+            height: 3px;
+            width: 100%;
+            border-radius: 2px;
+        }
+
+        .logo img {
+            width: 100px;
+            /* Thinner Header: Smaller logo */
+            height: auto;
+            border-radius: 4px;
+        }
+
+        /* Dropdown Menu */
+        .dropdown {
+            display: none;
+            flex-direction: column;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: #0077b6;
+            padding: 10px 0;
+            border-radius: 5px;
+            min-width: 180px;
+            z-index: 1000;
+            box-shadow: 0 5px 15px rgba(3, 4, 94, 0.3);
+        }
+
+        .dropdown a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            transition: background-color 0.2s;
+        }
+
+        .dropdown a:hover {
+            background-color: #03045e;
+        }
+
+        .menu-container:hover .dropdown,
+        .menu-container:focus-within .dropdown {
+            display: flex;
+        }
+
+        /* Header Center (Dashboard Title) */
+        .header-center {
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        /* Header Right (Icons) */
+        .header-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+
+        /* --- Icon Overrides (to make them plain white/borderless) --- */
+        .header-right a,
+        .notification-icon {
+            width: auto !important;
+            height: auto !important;
+            background: none !important;
+            border: none !important;
+            border-radius: 0 !important;
+            padding: 0 !important;
+            margin: 0 10px !important;
+            display: inline-block !important;
+            transition: none !important;
+        }
+
+        /* Remove all hover effects */
+        .header-right a:hover,
+        .header-right a:focus,
+        .notification-icon:hover,
+        .notification-icon:focus,
+        .notification-container:hover .notification-icon {
+            background: none !important;
+            color: white !important;
+            box-shadow: none !important;
+            transform: none !important;
+            opacity: 1 !important;
+            outline: none !important;
+        }
+
+        /* Ensure the SVG icons are plain white and sized correctly */
+        .header-right a svg,
+        .notification-icon svg {
+            stroke: white !important;
+            color: white !important;
+            width: 20px !important;
+            height: 20px !important;
+            transition: none !important;
+            stroke-width: 2.5;
+        }
+
+        .notification-container {
+            padding: 0 !important;
+            margin: 0 !important;
+            background: none !important;
+            display: inline-block;
+            position: relative;
+        }
+
+        /* --- Notification Dropdown Styles --- */
+        .notification-badge {
+            position: absolute;
+            top: -3px;
+            right: 5px;
+            background-color: #ff0000;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 5px;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1;
+            min-width: 18px;
+            text-align: center;
+            pointer-events: none;
+            box-shadow: 0 0 5px rgba(3, 4, 94, 0.5);
+            display: block;
+        }
+
+        .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: #0077b6;
+            padding: 5px 0;
+            border-radius: 5px;
+            min-width: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 99999;
+            box-shadow: 0 5px 15px rgba(3, 4, 94, 0.3);
+        }
+
+        .notification-dropdown.show {
+            display: block;
+        }
+
+        .notification-item {
+            color: #caf0f8;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            display: block;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+            white-space: normal;
+            cursor: pointer;
+        }
+
+        .notification-item:hover {
+            background-color: #03045e;
+            color: white;
+        }
+
+        .notification-item.unread {
+            background-color: #caf0f8;
+            color: #03045e;
+            box-shadow: inset 0 0 5px rgba(3, 4, 94, 0.5);
+        }
+
+        .notification-item.unread:hover {
+            background-color: #90e0ef;
+        }
+
+        .notification-item-empty {
+            padding: 10px 15px;
+            text-align: center;
+            color: #caf0f8;
+            font-style: italic;
+        }
+
+        .notification-item.read {
+            background-color: transparent;
+            color: #90e0ef;
+            font-weight: normal;
+        }
+
+        /* --- Special Notification Type Styles (from adminDash) --- */
+        .notification-item.expiring {
+            background-color: #ffdddd;
+            color: #d90429;
+            font-weight: bold;
+            border-left: 4px solid #d90429;
+        }
+
+        .notification-item.expiring.read {
+            background-color: transparent;
+            color: #e56b6f;
+            font-weight: normal;
+            border-left: 4px solid #e56b6f;
+        }
+
+        .notification-item.low-stock {
+            background-color: #fff3d4;
+            color: #856404;
+            font-weight: bold;
+            border-left: 4px solid #ffc107;
+        }
+
+        .notification-item.low-stock.read {
+            background-color: transparent;
+            color: #ffc107;
+            border-left: 4px solid #ffc107;
+            font-weight: normal;
+        }
+
+        .notification-item.expired {
+            background-color: #a4161a;
+            color: #ffffff;
+            font-weight: bold;
+            border-left: 4px solid #660708;
+        }
+
+        /* --- Responsive Styles (Header specific) --- */
+        @media(max-width: 768px) {
+            header {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .header-center {
+                display: none;
+                order: -1;
+                width: 100%;
+                margin-bottom: 10px;
+                text-align: left;
+                font-size: 1.2rem;
+            }
+
+            .header-left {
+                width: 50%;
+                justify-content: flex-start;
+            }
+
+            .header-right {
+                width: 50%;
+                justify-content: flex-end;
+                gap: 10px;
+            }
+
+            /* Icon size adjustment */
+            .header-right a,
+            .notification-icon {
+                /* Resetting the forced auto width/height for responsiveness */
+                width: 36px;
+                height: 36px;
+                margin: 0 5px !important;
+            }
+
+            .header-right a svg,
+            .notification-icon svg {
+                width: 18px !important;
+                height: 18px !important;
+            }
+
+            /* Fix dropdown positioning for mobile */
+            .notification-dropdown {
+                right: 5px !important;
+                left: auto !important;
+                min-width: 280px;
+            }
+        }
+
+        /* --- Main Container for List --- */
+        .container {
+            width: 100%;
+            max-width:1000px;
+            margin: 20px auto;
+            /* Patient list background changed to white as requested */
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 0px 40px;
+            /* Shadow using #03045e */
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15), 0 0 8px rgba(3, 4, 94, 0.05);
+            flex-grow: 1;
+        }
+
+        .title {
+            text-align: center;
+            font-weight: bold;
+            font-size: 28px;
+            margin-bottom: 20px;
+            /* Title color Darkest Blue #03045e */
+            color: #03045e;
+        }
+
+        /* --- Search Bar Styles --- */
+        .search-container {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        #searchInput {
+            width: 100%;
+            max-width: 600px;
+            /* Adjust maximum width to fit the design visually */
+            padding: 10px 15px;
+            border-radius: 25px;
+            /* Pill shape for search */
+            border: 1px solid #0077b6;
+            font-size: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: border-color 0.3s;
+        }
+
+        #searchInput:focus {
+            outline: none;
+            border-color: #00b4d8;
+            box-shadow: 0 0 8px rgba(0, 180, 216, 0.5);
+        }
+
+        /* --- End Search Bar Styles --- */
+
+        /* --- Client List Specific Styles (Kept as is) --- */
+        .client-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+       /* HANAPIN ang .client-item sa CSS at PALITAN ng ganito: */
+.client-item {
+    display: flex;
+    flex-wrap: wrap; /* Papayagan ang mga columns na bumaba */
+    gap: 10px;
+    padding: 15px;
+    border-bottom: 1px solid #ddd;
+}
+
+.client-item > div {
+    flex: 1 1 200px; /* Ibig sabihin: minimum 200px bago siya bumaba */
+    word-break: break-word; /* Para hindi lumampas ang mahabang email */
+}
+
+/* Para sa 'Remove Staff' button na laging nasa dulo */
+.remove-staff-btn {
+    width: 100%; /* Sa mobile, full width ang button */
+}
+
+@media (min-width: 768px) {
+    .remove-staff-btn {
+        width: auto; /* Sa desktop, babalik sa normal ang size */
+    }
+}
+
+        .client-item:hover {
+            background-color: #90e0ef;
+            box-shadow: none;
+            cursor: pointer;
+        }
+
+        .client-list .client-item:last-child {
+            border-bottom: none;
+        }
+
+
+        .client-header {
+            font-weight: bold;
+            padding: 8px 15px;
+            border-bottom: 2px solid #0077b6;
+            margin-bottom: 0;
+            grid-template-columns: 2fr 3fr 2fr 1fr;
+            display: grid;
+            color: #03045e;
+        }
+
+        .client-header div:last-child {
+            text-align: center;
+        }
+
+
+        /* --- Base Button Style: Remove Staff (Red Lutang) --- */
+        /* Changed from .view-btn to .remove-staff-btn and updated styles to red */
+        .client-item .remove-staff-btn {
+            padding: 8px 20px;
+            background-color: #a4161a;
+            /* Dark Red */
+            color: white;
+            border: 2px solid #a4161a;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            width: auto;
+            min-width: 120px;
+            margin: 0 auto;
+            display: block;
+            transition: all 0.2s ease-in-out;
+
+            /* Lutang (Floating) Effect */
+            box-shadow: 0 4px 10px rgba(164, 22, 26, 0.4);
+            /* Shadow using Dark Red */
+            transform: translateY(-2px);
+        }
+
+        /* --- Hover Button Style: Remove Staff (White Inverted Lubog) --- */
+        /* Changed from .view-btn:hover to .remove-staff-btn:hover and updated styles to red */
+        .client-item .remove-staff-btn:hover {
+            /* Color Flip */
+            background-color: white;
+            color: #a4161a;
+            border-color: #a4161a;
+            /* Lubog (Sunken) Effect */
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+            transform: translateY(0);
+        }
+
+        /* Removed old .view-btn styles */
+
+#notificationDropdown {
+    position: absolute;
+    right: 0;
+    width: 90vw; /* 90% ng screen width sa maliit na phone */
+    max-width: 350px; /* Pero hanggang 350px lang sa malaki */
+    max-height: 400px;
+    overflow-y: auto;
+    z-index: 1000;
+}
+        /* --- Message Box / Alert Replacement Styles (Kept as is) --- */
+        #messageBox {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #03045e;
+            color: #caf0f8;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            text-align: center;
+            max-width: 80%;
+            min-width: 300px;
+            font-family: Arial, sans-serif;
+            border: 2px solid #00b4d8;
+        }
+
+        #messageText {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        #closeMessage {
+            background-color: #00b4d8;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+            font-weight: bold;
+        }
+
+        #closeMessage:hover {
+            background-color: #0077b6;
+        }
+
+        /* Module Modal Styles */
+        #moduleModal.modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 50;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+
+        #moduleModal.modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        #moduleModal .modal-content {
+            background-color: #fff;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            width: 90%;
+            max-width: 42rem;
+            padding: 1.5rem;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+
+        #moduleModal.modal-overlay.show .modal-content {
+            transform: scale(1);
+        }
+
+        #moduleModal .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        #moduleModal .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        /* --- NEW: Styles for Module Modal from adminDash --- */
+        #moduleModal.modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 1050;
+            /* Higher than header */
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+
+        #moduleModal.modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        #moduleModal .modal-content {
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 42rem;
+            max-height: 90vh;
+            padding: 1.5rem;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #moduleModal.modal-overlay.show .modal-content {
+            transform: scale(1);
+        }
+
+        #moduleModal .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        #moduleModal .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        #moduleModal #moduleModalCloseBtn {
+            color: #6b7280;
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        #moduleModal #moduleModalCloseBtn:hover {
+            color: #1f2937;
+        }
+
+        #moduleGrid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        @media (min-width: 640px) {
+            #moduleGrid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 1024px) {
+            #moduleGrid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        .module-btn {
+            display: block;
+            text-align: center;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.2s, transform 0.1s;
+            text-decoration: none;
+        }
+
+        .module-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .module-btn p {
+            margin: 0;
+        }
+
+        .module-btn.bg-blue-100 {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .module-btn.bg-blue-100:hover {
+            background-color: #bfdbfe;
+        }
+
+        .module-btn.bg-yellow-100 {
+            background-color: #fef9c3;
+            color: #854d0e;
+        }
+
+        .module-btn.bg-yellow-100:hover {
+            background-color: #fef08a;
+        }
+
+        .module-btn.bg-green-100 {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .module-btn.bg-green-100:hover {
+            background-color: #a7f3d0;
+        }
+
+        .module-btn.bg-purple-100 {
+            background-color: #f3e8ff;
+            color: #6b21a8;
+        }
+
+        .module-btn.bg-purple-100:hover {
+            background-color: #e9d5ff;
+        }
+
+        .module-btn.bg-red-100 {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .module-btn.bg-red-100:hover {
+            background-color: #fecaca;
+        }
+
+
+        #moduleModal #moduleModalCloseBtn {
+            color: #6b7280;
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        #moduleModal #moduleModalCloseBtn:hover {
+            color: #1f2937;
+        }
+
+        #moduleGrid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        @media (min-width: 640px) {
+            #moduleGrid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 1024px) {
+            #moduleGrid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        .module-btn {
+            display: block;
+            text-align: center;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.2s, transform 0.1s;
+            text-decoration: none;
+        }
+
+        .module-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .module-btn.bg-blue-100 {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .module-btn.bg-blue-100:hover {
+            background-color: #bfdbfe;
+        }
+
+        .module-btn.bg-green-100 {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .module-btn.bg-green-100:hover {
+            background-color: #a7f3d0;
+        }
+
+        .module-btn.bg-purple-100 {
+            background-color: #f3e8ff;
+            color: #6b21a8;
+        }
+
+        .module-btn.bg-purple-100:hover {
+            background-color: #e9d5ff;
+        }
+
+        .module-btn.bg-red-100 {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .module-btn.bg-red-100:hover {
+            background-color: #fecaca;
+        }
+
+        .patients-list-btn {
+            display: block;
+            text-align: center;
+            padding: 1rem;
+            background-color: #fef9c3;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            color: #854d0e;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .patients-list-btn:hover {
+            background-color: #fef08a;
+        }
+
+        /* Kapag ang screen ay mas maliit sa 768px (Tablets/Phones) */
+@media screen and (max-width: 768px) {
+    /* I-hide ang ilang columns kung kailangan o paliitin ang text */
+    body {
+        font-size: 14px;
+    }
+
+    .header-content {
+        flex-direction: column; /* I-stack ang logo at profile */
+        text-align: center;
+    }
+
+    /* Gawing grid ang pagination para madaling pindutin sa touch screen */
+    .pagination-container {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+        /* --- End Client List Styles --- */
+    </style>
+</head>
+
+<body>
+        <header>
+        <div class="header-left">
+            <div class="menu-container" tabindex="0">
+                <div class="hamburger" aria-label="Menu" role="button" tabindex="0">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="dropdown">
+                    <a href="#" id="userNameDisplay" class="font-bold">Loading...</a>
+                    <a href="#" id="moduleDisplayLink" class="font-bold">Modules</a>
+                    <a href="#" id="logoutLink">Log Out</a>
+                </div>
+            </div>
+
+            <div class="logo">
+                <a id="logoLink" href=""><img src="../../../PHOTOS/headerLogo.png" alt="Petto Logo" /></a>
+            </div>
+        </div>
+
+        <div class="header-center">Staff List</div>
+
+        <div class="header-right">
+            <a href="../staff-dashboard/staffUseriInfo.html" aria-label="Profile" title="Profile">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                </svg>
+            </a>
+
+            <!-- Notification Container Structure -->
+            <div class="notification-container" tabindex="0" id="notificationContainer">
+                <span class="notification-icon" aria-label="Notifications" title="Notifications">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.332A8.938 8.938 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.938 8.938 0 0 1-2.31 5.07c.8 3.553 4.148 5.75 7.972 5.75a24.148 24.148 0 0 0 5.454-1.332Zm-4.464 2.593a.75.75 0 0 0 1.5 0h-1.5Z" />
+                    </svg>
+                    <!-- Badge for unread count -->
+                    <span class="notification-badge" id="notificationBadge" style="display: none;"></span>
+
+                    <!-- Dropdown Content -->
+                    <div class="notification-dropdown" id="notificationDropdown">
+                    </div>
+                </span>
+            </div>
+            <!-- End Notification Container -->
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="title">List of all Staff</div>
+        <div class="search-container">
+
+            <input type="search" id="searchInput" placeholder="Search by staff name, email, or phone..." />
+        </div>
+
+        <div class="client-header">
+            <div>Name</div>
+            <div>Email</div>
+            <div>Phone</div>
+            <div>Action</div>
+        </div>
+
+        <div id="loadingStatus" style="text-align: center; padding: 20px;
+ color: #03045e;">Loading...</div>
+        <div class="client-list" id="clientList">
+        </div>
+        <div class="pagination-container" style="display: flex;
+ justify-content: space-between; align-items: center; padding: 15px 0; border-top: 1px solid #e0e0e0;">
+            <div class="items-per-page">
+                <label for="itemsPerPage" style="color: #03045e;
+ font-size: 0.9rem;">Items per page:</label>
+                <select id="itemsPerPage" style="padding: 5px;
+ border-radius: 4px; border: 1px solid #0077b6; margin-left: 8px;">
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+
+                    <option value="100">100</option>
+                </select>
+            </div>
+            <div class="page-controls">
+                <span id="pageInfo" style="color: #03045e;
+ margin-right: 15px; font-size: 0.9rem;"></span>
+                <button id="prevPageBtn" style="padding: 5px 12px;
+ background-color: #0077b6; color: white; border: none; border-radius: 4px; cursor: pointer; margin-right: 5px;
+ transition: background-color 0.2s;">&lt;</button>
+                <button id="nextPageBtn" style="padding: 5px 12px;
+ background-color: #0077b6; color: white; border: none; border-radius: 4px; cursor: pointer;
+ transition: background-color 0.2s;">&gt;</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="messageBox" style="display: none;">
+        <div id="messageText"></div>
+        <button id="closeMessage">OK</button>
+    </div>
+
+    <div id="moduleModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Select a Module</h3>
+                <button id="moduleModalCloseBtn">&times;</button>
+            </div>
+            <div id="moduleGrid">
+                <!-- Staff Modules -->
+                <a href="../admin-dashboard/arrivedPatients/arrivedPatients.html"
+                    class="module-btn staff-module bg-purple-100">
+                    <p>Arrived/Finished Patients</p>
+                </a>
+                <a href="../staff-dashboard/register-pet/registerPet.html"
+                    class="module-btn staff-module bg-yellow-100">
+                    <p>Register Pet</p>
+                </a>
+                <a href="../staff-dashboard/inventory Module/inventoryCategories.html"
+                    class="module-btn staff-module bg-green-100">
+                    <p>Inventory</p>
+                </a>
+                <a href="../../staffBookingsample.html" class="module-btn staff-module bg-blue-100">
+                    <p>Add Appointment</p>
+                </a>
+                <a href="../staff-dashboard/BOOKING/appointmentCalendar.html"
+                    class="module-btn staff-module bg-blue-100">
+                    <p>Appointments Calendar</p>
+                </a>
+                <a href="../staff-dashboard/add pet products/addProducts.html"
+                    class="module-btn staff-module bg-green-100">
+                    <p>Add Products</p>
+                </a>
+                <a href="../patientRecord/patientList.html"
+                    class="module-btn staff-module bg-yellow-100">
+                    <p>Patients List</p>
+                </a>
+                <a href="../patientRecord/staffList.html"
+                    class="module-btn admin-module bg-red-100">
+                    <p>Staff List</p>
+                </a>
+                <a href="../reports/reportsSummary.html"
+                    class="module-btn staff-module bg-red-100">
+                    <p>Reports</p>
+                </a>
+                <a href="../feedback/feedbacks.html"
+                    class="module-btn staff-module bg-purple-100">
+                    <p>Feedback</p>
+                </a>
+                <!-- Admin Modules -->
+                <a href="../../SIGNUP_LOGIN/adminSignup.html" class="module-btn admin-module bg-red-100">
+                    <p>Register Staff/Admin</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // IMPORTANT: Added 'deleteDoc' to the imports
+        import { collection, query, where, getDocs, doc, getDoc, onSnapshot, orderBy, addDoc, serverTimestamp, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+        // NOTE: The firebase_config.js path and its exports (auth, db) are assumed to be correct.
+        import { auth, db, fetchUserData } from "../../SIGNUP_LOGIN/firebase_config.js";
+
+        const clientListEl = document.getElementById('clientList');
+        const loadingStatusEl = document.getElementById('loadingStatus');
+        const messageBox = document.getElementById('messageBox');
+        const closeMessageBtn = document.getElementById('closeMessage');
+        const searchInputEl = document.getElementById('searchInput');
+
+        // --- NEW PAGINATION ELEMENTS ---
+        const itemsPerPageEl = document.getElementById('itemsPerPage');
+        const prevPageBtn = document.getElementById('prevPageBtn');
+        const nextPageBtn = document.getElementById('nextPageBtn');
+        const pageInfoEl = document.getElementById('pageInfo');
+        const paginationContainerEl = document.querySelector('.pagination-container');
+
+    // Notification variables
+    const notificationBadge = document.getElementById('notificationBadge');
+    const notificationDropdown = document.getElementById('notificationDropdown');
+        // Global listeners and variables (modified for staff)
+        let notificationListener = null;
+        let allStaff = []; // Modified from allPatients
+        let currentStaff = []; // Modified from currentPatients
+        let currentPage = 1;
+        let itemsPerPage = parseInt(itemsPerPageEl.value) || 5; // Default to 5
+
+    // --- NOTIFICATION UTILITY FUNCTIONS ---
+        const formatTimestamp = (firestoreTimestamp) => {
+            if (!firestoreTimestamp || typeof firestoreTimestamp.toDate !== 'function') return 'Unknown Time';
+            return firestoreTimestamp.toDate().toLocaleString(undefined, {
+                year: 'numeric', month: 'short', day: 'numeric',
+                hour: '2-digit', minute: '2-digit', hour12: true
+            });
+        };
+
+        /**
+         * Sets up a real-time listener for notifications.
+         */
+        function setupNotificationListener() {
+            if (notificationListener) notificationListener(); // Detach previous listener
+
+            const q = query(
+                collection(db, "Notifications"),
+                where("recipientRole", "in", ["admin", "staff"]),
+                orderBy("timestamp", "desc")
+            );
+
+            notificationListener = onSnapshot(q, (snapshot) => {
+                const notifications = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderNotifications(notifications);
+            }, (error) => console.error("Notification listener failed:", error));
+        }
+
+        function renderNotifications(notifications) {
+    notificationDropdown.innerHTML = `<div class="notification-item-header" style="padding: 10px 15px; font-weight: bold; color: white; border-bottom: 1px solid rgba(255, 255, 255, 0.4);">Notifications</div>`;
+    const unreadCount = notifications.filter(n => !n.read).length;
+
+    if (notifications.length === 0) {
+        notificationDropdown.insertAdjacentHTML('beforeend', `<div class="notification-item-empty">No new notifications.</div>`);
+    } else {
+        notifications.forEach(notif => {
+            const isRead = notif.read;
+            const item = document.createElement('div');
+            item.classList.add('notification-item');
+            if (!isRead) item.classList.add('unread'); else item.classList.add('read');
+
+            // Add special classes for different notification types
+            if (notif.type === 'PRODUCT_EXPIRING') item.classList.add('expiring');
+            if (notif.type === 'LOW_STOCK') item.classList.add('low-stock');
+            if (notif.type === 'PRODUCT_EXPIRED') item.classList.add('expired');
+
+            const timestampColor = isRead ? '#666' : '#0077b6';
+            item.innerHTML = `
+                        <div style="font-weight: ${isRead ? 'normal' : 'bold'};">${notif.message}</div>
+                        <div style="font-size: 0.75rem; color: ${timestampColor}; margin-top: 3px;">${formatTimestamp(notif.timestamp)}</div>
+                    `;
+
+            item.addEventListener('click', async () => {
+                if (!isRead) {
+                    await updateDoc(doc(db, "Notifications", notif.id), { read: true });
+                }
+                if (notif.link) {
+                    window.location.href = notif.link;
+                }
+            });
+            notificationDropdown.appendChild(item);
+        });
+    }
+
+    if (unreadCount > 0) {
+        notificationBadge.textContent = unreadCount;
+        notificationBadge.style.display = 'block';
+    } else {
+        notificationBadge.style.display = 'none';
+    }
+}
+const initializePage = async (user) => {
+    const userNameDisplay = document.getElementById('userNameDisplay');
+    const moduleDisplayLink = document.getElementById('moduleDisplayLink');
+    const moduleModal = document.getElementById('moduleModal');
+    const moduleModalCloseBtn = document.getElementById('moduleModalCloseBtn');
+    const logoLink = document.getElementById('logoLink');
+    const logoutLink = document.getElementById('logoutLink');
+
+    // Fetch and display user data
+    const userData = await fetchUserData(user.uid);
+    if (userData && userNameDisplay) {
+        userNameDisplay.textContent = userData.fullname || 'Staff User';
+    }
+
+    // Role-based module visibility
+    const staffModules = document.querySelectorAll('.staff-module');
+    const adminModules = document.querySelectorAll('.admin-module');
+    if (userData && (userData.role === 'admin' || userData.role === 'staff')) {
+
+        // --- NOTIFICATION LISTENER ---
+        if (notificationListener) notificationListener(); // Detach any existing listener
+
+        // Set up a real-time listener for notifications targeted at staff/admin
+        const q = query(
+            collection(db, "Notifications"),
+            where("recipientRole", "in", ["admin", "staff"]),
+            orderBy("timestamp", "desc")
+        );
+
+        notificationListener = onSnapshot(q, (snapshot) => {
+            const notifications = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            }));
+            renderNotifications(notifications); // This function is already defined in the file
+        }, (error) => console.error("Notification listener failed:", error));
+
+
+        if (moduleDisplayLink) moduleDisplayLink.style.display = 'block';
+        if (userData.role === 'admin') {
+            adminModules.forEach(btn => btn.style.display = 'block');
+            staffModules.forEach(btn => btn.style.display = 'block');
+            if (logoLink) logoLink.href = '../admin-dashboard/adminDash.html';
+        } else { // staff
+            staffModules.forEach(btn => btn.style.display = 'block');
+            adminModules.forEach(btn => btn.style.display = 'none');
+            if (logoLink) logoLink.href = '../staff-dashboard/staffDash.html';
+        }
+    } else {
+        if (moduleDisplayLink) moduleDisplayLink.style.display = 'none';
+    }
+
+    // Modal event listeners
+    function showModal(modal) { if (modal) { modal.classList.remove('hidden'); setTimeout(() => modal.classList.add('show'), 10); } }
+    function hideModal(modal) { if (modal) { modal.classList.remove('show'); setTimeout(() => modal.classList.add('hidden'), 300); } }
+    if (moduleDisplayLink) moduleDisplayLink.addEventListener('click', (e) => { e.preventDefault(); showModal(moduleModal); });
+    if (moduleModalCloseBtn) moduleModalCloseBtn.addEventListener('click', () => hideModal(moduleModal));
+    if (moduleModal) moduleModal.addEventListener('click', (e) => { if (e.target === moduleModal) hideModal(moduleModal); });
+
+    // --- NOTIFICATION DROPDOWN LOGIC ---
+    const notificationContainer = document.getElementById('notificationContainer');
+    if (notificationContainer) {
+        notificationContainer.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const isVisible = notificationDropdown.style.display === 'block';
+            notificationDropdown.style.display = isVisible ? 'none' : 'block';
+        });
+    }
+    // Close the dropdown if the user clicks outside of it
+    window.addEventListener('click', (event) => {
+        if (notificationDropdown.style.display === 'block' && !notificationContainer.contains(event.target)) {
+            notificationDropdown.style.display = 'none';
+        }
+    });
+
+    // Logout listener
+    logoutLink.addEventListener('click', async (e) => {
+            e.preventDefault();
+            if (confirm('Are you sure you want to log out?')) {
+                if (notificationListener) notificationListener(); // Detach listener on logout
+                await signOut(auth);
+                // The onAuthStateChanged listener will automatically handle the redirect to the login page.
+            }
+        });
+    if (logoutLink) logoutLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        signOut(auth).then(() => window.location.href = '../../SIGNUP_LOGIN/signup_login.html');
+    });
+};
+
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        initializePage(user);
+    } else {
+        window.location.href = '../../../SIGNUP_LOGIN/login.html';
+    }
+});
+        // Function to show custom message box instead of alert()
+        function showMessage(text) {
+            if (messageBox && document.getElementById('messageText')) {
+                document.getElementById('messageText').textContent = text;
+                messageBox.style.display = 'block';
+                // Set up a one-time handler for closing the box
+                const closeHandler = () => {
+                    messageBox.style.display = 'none';
+                    closeMessageBtn.removeEventListener('click', closeHandler);
+                };
+                closeMessageBtn.addEventListener('click', closeHandler);
+            } else {
+                // Fallback to console if custom elements are missing
+                console.error("Application Message:", text);
+            }
+        }
+
+        /**
+         * @param {Object} staff - Staff object from database.
+         */
+        function createStaffItem(staff) { // Modified from createPatientItem
+            const clientItem = document.createElement('div');
+            clientItem.classList.add('client-item');
+
+            // NOTE: The row click listener to 'staffRecord.html' was removed 
+            // to prevent accidental navigation when clicking near the new delete button.
+
+            const fullName = staff.fullname || 'N/A';
+            const phoneNum = staff.phoneNum || 'N/A';
+
+            // Changed button text to "Remove Staff" and class to "remove-staff-btn"
+            clientItem.innerHTML = `<div>${fullName}</div> <div>${staff.email ||
+                'N/A'}</div> <div>${phoneNum}</div> <div><button class="remove-staff-btn" data-id="${staff.id}">Remove Staff</button></div>`;
+            return clientItem;
+        }
+
+        /**
+         * Deletes a staff member's user document from the database.
+         * @param {string} staffId - The ID of the staff document to delete.
+         */
+        async function deleteStaff(staffId) {
+            try {
+                const staffDocRef = doc(db, "users", staffId);
+                await deleteDoc(staffDocRef);
+                showMessage(`Staff member (ID: ${staffId}) has been successfully removed.`);
+                // Reload the list to reflect the deletion
+                loadStaffList();
+            } catch (e) {
+                console.error("Error deleting staff member: ", e);
+                showMessage(`Error removing staff: ${e.message}`);
+            }
+        }
+
+        /**
+         * Handles the click on the "Remove Staff" button with multiple confirmations.
+         */
+        function handleRemoveStaffClick(event) {
+            // Stop the row's click handler from firing (good practice, though row handler is removed)
+            event.stopPropagation();
+            const targetElement = event.target.closest('.remove-staff-btn');
+            if (!targetElement) return;
+
+            const staffId = targetElement.getAttribute('data-id');
+
+            if (!staffId) {
+                showMessage("Error: Staff ID not found for removal.");
+                return;
+            }
+
+            const clientItemEl = targetElement.closest('.client-item');
+            const staffName = clientItemEl ? clientItemEl.children[0].textContent : 'This Staff Member';
+
+            // --- Confirmation Step 1 (Simple Confirmation) ---
+            if (confirm(`Are you absolutely sure you want to remove ${staffName}? This action is permanent and cannot be undone. \n\nClick 'OK' to proceed to the final confirmation step.`)) {
+
+                // --- Confirmation Step 2 (Name Confirmation) ---
+                const confirmationInput = prompt(`FINAL CONFIRMATION: Please type the staff member's full name "${staffName}" below to confirm deletion. \n\nType the name EXACTLY as shown.`);
+
+                if (confirmationInput === staffName) {
+                    deleteStaff(staffId);
+                } else if (confirmationInput !== null) {
+                    // If input is not null (user didn't press cancel) but text is wrong
+                    showMessage("Staff deletion cancelled. Name confirmation failed: The name you entered did not match.");
+                } else {
+                    // If input is null (user pressed cancel on prompt)
+                    showMessage("Staff deletion cancelled by user.");
+                }
+            } else {
+                // User pressed cancel on the first confirmation
+                showMessage("Staff deletion cancelled by user.");
+            }
+        }
+
+
+        /**
+         * Renders a list of staff to the DOM based on the current page and filtering.
+         * @param {Array} staffMembers - The array of staff objects to paginate and render. // Modified from patients
+         */
+        function renderStaffList(staffMembers) { // Modified from renderPatientList
+            currentStaff = staffMembers; // Update the list being paginated (Modified variable)
+            clientListEl.innerHTML = ''; // Clear previous content
+
+            // --- PAGINATION CALCULATION ---
+            const totalItems = currentStaff.length;
+            const totalPages = Math.ceil(totalItems / itemsPerPage);
+
+            // Ensure current page is valid after filtering
+            if (currentPage > totalPages && totalPages > 0) {
+                currentPage = totalPages;
+            } else if (totalPages === 0) {
+                currentPage = 1;
+            }
+
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const pageSlice = currentStaff.slice(startIndex, endIndex); // Modified variable
+
+            // --- RENDER SLICE ---
+            if (totalItems === 0) {
+                clientListEl.innerHTML = '<p style="padding: 10px; color: #03045e; text-align: center;">No matching staff members found.</p>'; // Modified message
+                paginationContainerEl.style.display = 'none';
+                return;
+            }
+
+            pageSlice.forEach(staff => { // Modified parameter
+                clientListEl.appendChild(createStaffItem(staff)); // Modified function call
+            });
+
+            // Re-add event listeners to all 'Remove Staff' buttons in the newly rendered list
+            document.querySelectorAll('.remove-staff-btn').forEach(button => {
+                button.addEventListener('click', handleRemoveStaffClick); // Attached new handler
+            });
+
+            // --- UPDATE PAGINATION CONTROLS ---
+            const startItem = totalItems > 0 ? startIndex + 1 : 0;
+            const endItem = Math.min(endIndex, totalItems);
+            pageInfoEl.textContent = `Showing ${startItem} to ${endItem} of ${totalItems}`;
+
+            // Enable/Disable buttons
+            prevPageBtn.disabled = currentPage === 1;
+            nextPageBtn.disabled = currentPage === totalPages || totalPages === 0;
+            prevPageBtn.style.backgroundColor = prevPageBtn.disabled ? '#90e0ef' : '#0077b6';
+            nextPageBtn.style.backgroundColor = nextPageBtn.disabled ? '#90e0ef' : '#0077b6';
+            paginationContainerEl.style.display = 'flex'; // Show controls
+        }
+
+        // --- MODIFIED SEARCH HANDLER ---
+        function handleSearch() {
+            const searchTerm = searchInputEl.value.toLowerCase();
+            // Search by full name, email, or phone number (case-insensitive)
+            const filteredStaff = allStaff.filter(staff => // Modified variables
+                (staff.fullname || '').toLowerCase().includes(searchTerm) ||
+                (staff.email || '').toLowerCase().includes(searchTerm) ||
+                (staff.phoneNum || '').toLowerCase().includes(searchTerm)
+            );
+            currentPage = 1; // Reset to the first page on a new search
+            renderStaffList(filteredStaff); // Modified function call
+        }
+
+        /* The old 'handleViewClick' function is no longer needed and was removed.
+        function handleViewClick(event) { ... }
+        */
+
+
+        /**
+         * Fetches and displays the list of all staff (users with role: 'staff'). // Modified function comment
+         */
+        async function loadStaffList() { // Modified function name
+            if (loadingStatusEl) {
+                loadingStatusEl.textContent = 'Fetching staff list from database...'; // Modified message
+                loadingStatusEl.style.display = 'block';
+            }
+
+            try {
+                const usersColRef = collection(db, "users");
+                // *** CRITICAL CHANGE: Query for role == 'staff' ***
+                const q = query(usersColRef, where("role", "==", "staff"), where('emailVerified', '==', true));
+
+                const staffSnapshot = await getDocs(q); // Modified variable
+
+                if (loadingStatusEl) {
+                    loadingStatusEl.style.display = 'none';
+                }
+
+                if (staffSnapshot.empty) {
+                    if (clientListEl) {
+                        clientListEl.innerHTML = '<p style="padding: 10px; color: #03045e; text-align: center;">No registered staff members found.</p>'; // Modified message
+                    }
+                    allStaff = []; // Modified variable
+                    paginationContainerEl.style.display = 'none';
+                    return;
+                }
+
+                // Store all staff in the global array and render the first page
+                allStaff = staffSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })); // Modified variable
+                currentStaff = allStaff; // Modified variable
+                renderStaffList(currentStaff); // Modified function call
+            } catch (e) {
+                console.error("Error fetching staff list: ", e); // Modified message
+                if (clientListEl) {
+                    clientListEl.innerHTML = `<p style="color: #03045e; padding: 10px; text-align: center;">Error loading staff list. ${e.message}</p>`; // Modified message
+                }
+                if (loadingStatusEl) {
+                    loadingStatusEl.style.display = 'none';
+                }
+                paginationContainerEl.style.display = 'none';
+            }
+        }
+
+        // --- PAGINATION NAVIGATOR ---
+        function navigatePage(direction) {
+            const totalPages = Math.ceil(currentStaff.length / itemsPerPage); // Modified variable
+
+            if (direction === 'prev' && currentPage > 1) {
+                currentPage--;
+            } else if (direction === 'next' && currentPage < totalPages) {
+                currentPage++;
+            }
+            renderStaffList(currentStaff); // Modified function call
+        }
+
+        // --- EVENT LISTENERS (Pagination) ---
+        itemsPerPageEl.addEventListener('change', () => {
+            itemsPerPage = parseInt(itemsPerPageEl.value) || 5;
+            currentPage = 1; // Reset to page 1
+            renderStaffList(currentStaff);
+        });
+        prevPageBtn.addEventListener('click', () => navigatePage('prev'));
+        nextPageBtn.addEventListener('click', () => navigatePage('next'));
+
+        // --- Authentication State Listener (Unchanged) ---
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                // User is signed in, check their role
+                checkUserRole(user);
+            } else {
+                // User is signed out
+                if (loadingStatusEl) {
+                    loadingStatusEl.textContent = 'You are not logged in. Redirecting to login...';
+                }
+                // Assuming this is the correct path to your login page
+                window.location.href = '../../../SIGNUP_LOGIN/signup_login.html';
+            }
+        });
+
+        // Check user role (Unchanged logic, but added call to loadStaffList)
+        async function checkUserRole(user) {
+            try {
+                const userDocRef = doc(db, "users", user.uid);
+                const userDocSnap = await getDoc(userDocRef);
+
+                if (userDocSnap.exists()) {
+                    const userData = userDocSnap.data();
+                    userNameDisplay.textContent = userData.fullname || userData.email || 'User';
+
+                    if (userData.role === 'admin' || userData.role === 'staff') {
+                        // Initialize listeners and checks only for admin/staff
+                        setupNotificationListener();
+                       
+
+                        const staffModules = document.querySelectorAll('.staff-module');
+                        const adminModules = document.querySelectorAll('.admin-module');
+
+                        if (userData.role === 'admin') {
+                            // Admin: Show all modules
+                            staffModules.forEach(btn => btn.style.display = 'block');
+                            adminModules.forEach(btn => btn.style.display = 'block');
+                            logoLink.href = '../../../admin-interface/admin-dashboard/adminDash.html';
+                        } else if (userData.role === 'staff') {
+                            // Staff: Hide admin modules
+                            staffModules.forEach(btn => btn.style.display = 'block');
+                            adminModules.forEach(btn => btn.style.display = 'none');
+                            logoLink.href = '../staff-dashboard/staffDash.html';
+                        }
+
+                        // Authorized: Load the staff list (MODIFIED CALL)
+                        loadStaffList();
+                    } else {
+                        moduleDisplayLink.style.display = 'none';
+                        // Unauthorized: Redirect to patient dashboard or home
+                        if (loadingStatusEl) {
+                            loadingStatusEl.textContent = 'Access Denied. You must be staff or admin. Redirecting...';
+                        }
+                        showMessage('Access Denied. Redirecting.');
+                        // Example: window.location.href = '../client-interface/client-dashboard/clientDash.html';
+                    }
+                } else {
+                    if (loadingStatusEl) {
+                        loadingStatusEl.textContent = 'Error: User profile not found. Access denied.';
+                    }
+                    console.error("User document missing:", user.uid);
+                }
+            } catch (e) {
+                if (loadingStatusEl) {
+                    loadingStatusEl.textContent = 'Error checking user role. Please try again.';
+                }
+                console.error("Error in checkUserRole:", e);
+            }
+        }
+
+        // Attach search event listener (Unchanged, but calls modified handleSearch)
+        searchInputEl.addEventListener('input', handleSearch);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receptionist Dashboard</title>
+    <style>
+        /* RESET AND BASE STYLES - CUSTOM HEADER INJECTION */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            /* Light blue/white gradient background to match the design */
+            background: linear-gradient(180deg, #f0f8ff 0%, #b0d0e0 100%);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            /* CRITICAL FIX: Match the fixed header height (Default/Desktop) */
+            padding-top: 60px;
+        }
+
+        /* Modal and Button Styles from settings.html */
+        .modal-overlay {
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-content {
+            transition: transform 0.3s ease;
+        }
+
+        .module-btn {
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .module-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn {
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .loading .spinner {
+            display: inline-block;
+        }
+
+        .loading .button-text {
+            display: none;
+        }
+
+        /* Custom styles for the new settings UI */
+        .settings-item {
+            transition: background-color 0.2s ease-in-out;
+        }
+
+        .settings-item:hover {
+            background-color: #f9fafb;
+            /* very light gray */
+        }
+
+        .settings-btn {
+            transition: background-color 0.2s, box-shadow 0.2s;
+        }
+
+
+        /* --- Header Styles --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to right, #03045e, #0077b6);
+            /* Dark Blue Gradient */
+            padding: 5px 20px;
+            /* Thinner Header: Reduced vertical padding */
+            /* CHANGES: Set header to be fixed at the top */
+            position: fixed;
+            top: 0;
+            width: 100%;
+            color: white;
+            z-index: 1000;
+        }
+
+        /* Header Left (Logo & Menu) */
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Menu Container (Hamburger Button) */
+        .menu-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .menu-container:focus,
+        .menu-container:hover {
+            background-color: rgba(202, 240, 248, 0.2);
+            outline: none;
+        }
+
+        .hamburger {
+            display: flex;
+            flex-direction: column;
+            width: 25px;
+            height: 20px;
+            justify-content: space-between;
+        }
+
+        .hamburger span {
+            background: #ffffff;
+            height: 3px;
+            width: 100%;
+            border-radius: 2px;
+        }
+
+        .logo img {
+            /* Placeholder size */
+            width: 100px;
+            height: auto;
+            border-radius: 4px;
+        }
+
+        /* Dropdown Menu */
+        .dropdown {
+            display: none;
+            flex-direction: column;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: #0077b6;
+            /* Medium Blue */
+            padding: 10px 0;
+            border-radius: 5px;
+            min-width: 180px;
+            z-index: 1000;
+            box-shadow: 0 5px 15px rgba(3, 4, 94, 0.3);
+        }
+
+        .dropdown a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            transition: background-color 0.2s;
+        }
+
+        .dropdown a:hover {
+            background-color: #03045e;
+            /* Darkest Blue on Hover */
+        }
+
+        .menu-container:hover .dropdown,
+        .menu-container:focus-within .dropdown {
+            display: flex;
+        }
+
+        /* Header Center (Dashboard Title) */
+        .header-center {
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        /* Header Right (Icons) */
+        .header-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+
+        /* --- Icon Overrides (to make them plain white/borderless) --- */
+        .header-right a,
+        .notification-icon {
+            width: auto !important;
+            height: auto !important;
+            background: none !important;
+            border: none !important;
+            border-radius: 0 !important;
+            padding: 0 !important;
+            margin: 0 10px !important;
+            display: inline-block !important;
+            transition: none !important;
+        }
+
+        /* Remove all hover effects */
+        .header-right a:hover,
+        .header-right a:focus,
+        .notification-icon:hover,
+        .notification-icon:focus,
+        .notification-container:hover .notification-icon {
+            background: none !important;
+            color: white !important;
+            box-shadow: none !important;
+            transform: none !important;
+            opacity: 1 !important;
+            outline: none !important;
+        }
+
+        /* Ensure the SVG icons are plain white and sized correctly */
+        .header-right a svg,
+        .notification-icon svg {
+            stroke: white !important;
+            color: white !important;
+            width: 20px !important;
+            height: 20px !important;
+            transition: none !important;
+            stroke-width: 2.5;
+        }
+
+        .notification-container {
+            /* Override to remove any padding/margin from the container itself */
+            padding: 0 !important;
+            margin: 0 !important;
+            background: none !important;
+            display: inline-block;
+            position: relative;
+        }
+
+        /* --- Notification Dropdown Styles --- */
+        .notification-badge {
+            position: absolute;
+            top: -3px;
+            right: 5px;
+            /* Adjusted from -5px due to removed borders */
+            background-color: #ff0000;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 5px;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1;
+            min-width: 18px;
+            text-align: center;
+            pointer-events: none;
+            box-shadow: 0 0 5px rgba(3, 4, 94, 0.5);
+            display: block;
+            /* Force visible for this standalone demo */
+        }
+
+        .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: #0077b6;
+            padding: 5px 0;
+            border-radius: 5px;
+            min-width: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 99999;
+            box-shadow: 0 5px 15px rgba(3, 4, 94, 0.3);
+        }
+
+        .notification-dropdown.show {
+            display: block;
+        }
+
+        .notification-item {
+            color: #caf0f8;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            display: block;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+            white-space: normal;
+        }
+
+        .notification-item:hover {
+            background-color: #03045e;
+            color: white;
+        }
+
+        /* Unread State */
+        .notification-item.unread {
+            background-color: #caf0f8;
+            color: #03045e;
+            box-shadow: inset 0 0 5px rgba(3, 4, 94, 0.5);
+        }
+
+        .notification-item.unread:hover {
+            background-color: #90e0ef;
+        }
+
+        .notification-item-empty {
+            padding: 10px 15px;
+            text-align: center;
+            color: #caf0f8;
+            font-style: italic;
+        }
+
+        /* --- Data List Styles (Preserved) --- */
+        .data-list li {
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 0.75rem;
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s;
+        }
+
+        .data-list li:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .data-list li strong {
+            display: block;
+            font-size: 1.125rem;
+            margin-bottom: 0.25rem;
+            color: #00b4d8;
+            /* Accent Cyan Blue */
+        }
+
+        /* Tab pane visibility (Preserved) */
+        .tab-pane:not(.active) {
+            display: none;
+        }
+
+
+       /* --- Responsive Styles (Header specific) --- */
+        @media(max-width: 768px) {
+            header {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .header-center {
+                display: none;
+                order: -1;
+                width: 100%;
+                margin-bottom: 10px;
+                text-align: left;
+                font-size: 1.2rem;
+            }
+
+            .header-left {
+                width: 50%;
+                justify-content: flex-start;
+            }
+
+            .header-right {
+                width: 50%;
+                justify-content: flex-end;
+                gap: 10px;
+            }
+
+            /* Icon size adjustment */
+            .header-right a,
+            .notification-icon {
+                /* Resetting the forced auto width/height for responsiveness */
+                width: 36px;
+                height: 36px;
+                margin: 0 5px !important;
+            }
+
+            .header-right a svg,
+            .notification-icon svg {
+                width: 18px !important;
+                height: 18px !important;
+            }
+
+            /* Fix dropdown positioning for mobile */
+            .notification-dropdown {
+                right: 5px !important;
+                left: auto !important;
+                min-width: 280px;
+            }
+        }
+
+        /* --- NEW: Styles for Module Modal from registerPet.html --- */
+        #moduleModal.modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 1050; /* Higher than header */
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+
+        #moduleModal.modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        #moduleModal .modal-content {
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 42rem;
+            max-height: 90vh;
+            padding: 1.5rem;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #moduleModal.modal-overlay.show .modal-content {
+            transform: scale(1);
+        }
+
+        #moduleModal .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        #moduleModal .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        #moduleModal #moduleModalCloseBtn {
+            color: #6b7280;
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        #moduleModal #moduleModalCloseBtn:hover {
+            color: #1f2937;
+        }
+
+        #moduleGrid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        @media (min-width: 640px) {
+            #moduleGrid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 1024px) {
+            #moduleGrid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        .module-btn {
+            display: block;
+            text-align: center;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.2s, transform 0.1s;
+            text-decoration: none;
+        }
+        .module-btn:hover { transform: translateY(-2px); }
+        .module-btn p { margin: 0; }
+        .module-btn.bg-blue-100 { background-color: #dbeafe; color: #1e40af; }
+        .module-btn.bg-blue-100:hover { background-color: #bfdbfe; }
+        .module-btn.bg-yellow-100 { background-color: #fef9c3; color: #854d0e; }
+        .module-btn.bg-yellow-100:hover { background-color: #fef08a; }
+        .module-btn.bg-green-100 { background-color: #d1fae5; color: #065f46; }
+        .module-btn.bg-green-100:hover { background-color: #a7f3d0; }
+        .module-btn.bg-purple-100 { background-color: #f3e8ff; color: #6b21a8; }
+        .module-btn.bg-purple-100:hover { background-color: #e9d5ff; }
+        .module-btn.bg-red-100 { background-color: #fee2e2; color: #991b1b; }
+        .module-btn.bg-red-100:hover { background-color: #fecaca; }
+
+        /* --- Main Content and Table Styling --- */
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* --- NEW SEARCH BAR STYLES (UPDATED) --- */
+        .title-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .title-container .title {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #03045e;
+        }
+
+        .search-container {
+            margin-bottom: 20px;
+            /* UPDATED from 25px */
+            display: flex;
+            justify-content: center;
+            /* UPDATED */
+        }
+
+        #searchInput {
+            width: 100%;
+            max-width: 600px;
+            /* UPDATED max width */
+            padding: 10px 15px;
+            /* UPDATED padding */
+            border-radius: 25px;
+            /* UPDATED pill shape */
+            border: 1px solid #0077b6;
+            /* UPDATED border style */
+            font-size: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            /* UPDATED subtle shadow */
+            box-sizing: border-box;
+            /* Ensure padding doesn't affect total width */
+            color: #03045e;
+            transition: border-color 0.3s;
+        }
+
+        #searchInput:focus {
+            outline: none;
+            /* UPDATED */
+            border-color: #00b4d8;
+            /* UPDATED focus border color */
+            box-shadow: 0 0 8px rgba(0, 180, 216, 0.5);
+            /* UPDATED glow effect */
+        }
+
+        /* --- END NEW SEARCH BAR STYLES --- */
+
+
+        /* Status Tabs */
+        .status-tabs {
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 20px;
+            gap: 15px;
+            border-bottom: 2px solid #e0f6ff;
+        }
+
+        .status-tabs .tab {
+            text-decoration: none;
+            color: #0077b6;
+            font-size: 1.1em;
+            font-weight: bold;
+            padding: 8px 15px;
+            position: relative;
+            transition: all 0.2s;
+            border-radius: 8px 8px 0 0;
+            margin-bottom: -2px;
+        }
+
+        .status-tabs .tab:hover {
+            background-color: #caf0f8;
+        }
+
+        .status-tabs .tab.active {
+            background-color: #90e0ef;
+            color: #03045e;
+            box-shadow: 0 0 5px rgba(0, 180, 216, 0.2);
+        }
+
+        .status-tabs .tab.active::after {
+            content: none;
+        }
+
+        .divider {
+            display: none;
+        }
+
+        /* Table Styling */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        table thead th {
+            /* Strong Blue for Table Header Background */
+            background-color: #0077b6;
+            padding: 12px 15px;
+            text-align: left;
+            /* White text for high contrast */
+            color: #fff;
+            font-weight: 700;
+        }
+
+        table tbody td {
+            padding: 15px 15px;
+            border-bottom: 1px solid #e0f6ff;
+            vertical-align: middle;
+            font-size: 0.95em;
+        }
+
+        table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        table tbody tr:hover {
+            background-color: #caf0f8;
+            /* Very Light Cyan hover */
+        }
+
+        /* Buttons */
+        .btn-primary,
+        .btn-success {
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            box-shadow: 0 4px 10px rgba(3, 4, 94, 0.4);
+        }
+
+        /* Style for the new Export button */
+        #exportCsvBtn {
+            background-color: #008060;
+            /* Professional green */
+            color: white;
+            border: 2px solid #008060;
+            padding: 10px 18px;
+        }
+
+        #exportCsvBtn:hover {
+            background-color: #fff;
+            color: #008060;
+        }
+
+        /* --- View Record Button Styles --- */
+        .view-record-btn {
+            background-color: #03045e;
+            color: white;
+            margin-right: 5px;
+            border: 2px solid #03045e;
+        }
+
+        .view-record-btn:hover {
+            background-color: #fff;
+            color: #03045e;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.4), inset 0 1px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        /* --- Finished Button Styles --- */
+        .finished-btn {
+            background-color: #00b4d8;
+            color: #03045e;
+            border: 2px solid #00b4d8;
+        }
+
+        .finished-btn:hover {
+            background-color: #fff;
+            color: #00b4d8;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.4), inset 0 1px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Message Box Styling */
+        #messageBox {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.5s, transform 0.5s;
+            transform: translateY(-20px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        #messageBox.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #messageBox.info {
+            background-color: #0077b6;
+        }
+
+        #messageBox.success {
+            background-color: #4CAF50;
+        }
+
+        #messageBox.error {
+            background-color: #f44336;
+        }
+
+            #searchInput {
+                max-width: 100%;
+                /* Ensure it fills the container on mobile */
+            }
+
+            table thead th,
+            table tbody td {
+                padding: 10px;
+                font-size: 0.9em;
+            }
+
+            table td:nth-child(4),
+            table th:nth-child(4),
+            table td:nth-child(5),
+            table th:nth-child(5) {
+                text-align: center;
+            }
+
+            .btn-primary,
+            .btn-success {
+                padding: 6px 10px;
+                font-size: 0.8em;
+            }
+                /* --- Notification Styles --- */
+        .notification-badge {
+            position: absolute;
+            top: -3px;
+            right: 5px;
+            background-color: #ff0000;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 5px;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1;
+            min-width: 18px;
+            text-align: center;
+            pointer-events: none;
+            box-shadow: 0 0 5px rgba(3, 4, 94, 0.5);
+            display: block;
+        }
+
+        .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: #0077b6;
+            padding: 5px 0;
+            border-radius: 5px;
+            min-width: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 99999;
+            box-shadow: 0 5px 15px rgba(3, 4, 94, 0.3);
+        }
+
+        .notification-item {
+            color: #caf0f8;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            display: block;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+            white-space: normal;
+            cursor: pointer;
+        }
+
+        .notification-item:hover {
+            background-color: #03045e;
+            color: white;
+        }
+
+        .notification-item.unread {
+            background-color: #caf0f8;
+            color: #03045e;
+            box-shadow: inset 0 0 5px rgba(3, 4, 94, 0.5);
+        }
+
+        .notification-item.unread:hover {
+            background-color: #90e0ef;
+        }
+
+        .notification-item-empty {
+            padding: 10px 15px;
+            text-align: center;
+            color: #caf0f8;
+            font-style: italic;
+        }
+
+        .notification-item.read {
+            background-color: transparent;
+            color: #90e0ef;
+            font-weight: normal;
+        }
+
+        /* --- Special Notification Type Styles (from adminDash) --- */
+        .notification-item.expiring {
+            background-color: #ffdddd;
+            color: #d90429;
+            font-weight: bold;
+            border-left: 4px solid #d90429;
+        }
+
+        .notification-item.expiring.read {
+            background-color: transparent;
+            color: #e56b6f;
+            font-weight: normal;
+            border-left: 4px solid #e56b6f;
+        }
+
+        .notification-item.low-stock {
+            background-color: #fff3d4;
+            color: #856404;
+            font-weight: bold;
+            border-left: 4px solid #ffc107;
+        }
+
+        .notification-item.low-stock.read {
+            background-color: transparent;
+            color: #ffc107;
+            border-left: 4px solid #ffc107;
+            font-weight: normal;
+        }
+
+        .notification-item.expired {
+            background-color: #a4161a;
+            color: #ffffff;
+            font-weight: bold;
+            border-left: 4px solid #660708;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER (Fixed Top) -->
+    <header>
+        <div class="header-left">
+            <div class="menu-container" tabindex="0">
+                <div class="hamburger" aria-label="Menu" role="button" tabindex="0">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="dropdown">
+                    <a href="#" id="userNameDisplay" class="font-bold">Loading...</a>
+                    <a href="#" id="moduleDisplayLink" class="font-bold">Modules</a>
+                    <a href="#" id="logoutLink">Log Out</a>
+                </div>
+
+            </div>
+
+            <div class="logo">
+                <!-- Placeholder image -->
+                <a id="logoLink"><img src="../../../PHOTOS/headerLogo.png" alt="Petto Logo" /></a>
+            </div>
+        </div>
+
+        <div class="header-center">Arrived/Treated Patients</div>
+
+        <div class="header-right">
+            <a href="../../staff-dashboard/staffUseriInfo.html" aria-label="Profile" title="Profile">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                </svg>
+            </a>
+
+            <!-- Notification Container Structure -->
+            <div class="notification-container" tabindex="0" id="notificationContainer">
+                <span class="notification-icon" aria-label="Notifications" title="Notifications">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.332A8.938 8.938 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.938 8.938 0 0 1-2.31 5.07c.8 3.553 4.148 5.75 7.972 5.75a24.148 24.148 0 0 0 5.454-1.332Zm-4.464 2.593a.75.75 0 0 0 1.5 0h-1.5Z" />
+                    </svg>
+                    <!-- Badge for unread count -->
+                    <span class="notification-badge" id="notificationBadge" style="display: none;"></span>
+
+                    <!-- Dropdown Content -->
+                    <div class="notification-dropdown" id="notificationDropdown">
+                    </div>
+                </span>
+            </div>
+            <!-- End Notification Container -->
+
+        </div>
+    </header>
+
+    <!-- NEW: Module Modal from registerPet.html -->
+    <div id="moduleModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Select a Module</h3>
+                <button id="moduleModalCloseBtn">&times;</button>
+            </div>
+            <div id="moduleGrid">
+                <!-- Staff Modules -->
+                <a href="./arrivedPatients.html" class="module-btn staff-module bg-purple-100">
+                    <p>Arrived/Finished Patients</p>
+                </a>
+                <a href="../../staff-dashboard/register-pet/registerPet.html" class="module-btn staff-module bg-yellow-100">
+                    <p>Register Pet</p>
+                </a>
+                <a href="../../staff-dashboard/inventory Module/inventoryCategories.html" class="module-btn staff-module bg-green-100">
+                    <p>Inventory</p>
+                </a>
+                <a href="../../../staffBookingsample.html" class="module-btn staff-module bg-blue-100">
+                    <p>Add Appointment</p>
+                </a>
+                <a href="../../staff-dashboard/BOOKING/appointmentCalendar.html" class="module-btn staff-module bg-blue-100">
+                    <p>Appointments Calendar</p>
+                </a>
+                <a href="../../staff-dashboard/add pet products/addProducts.html" class="module-btn staff-module bg-green-100">
+                    <p>Add Products</p>
+                </a>
+                <a href="../../patientRecord/patientList.html" class="module-btn staff-module bg-yellow-100">
+                    <p>Patients List</p>
+                </a>
+                <a href="../../reports/reportsSummary.html" class="module-btn staff-module bg-red-100">
+                    <p>Reports</p>
+                </a>
+                <!-- Admin Modules -->
+                <a href="../../feedback/feedbacks.html" class="module-btn admin-module bg-purple-100">
+                    <p>Feedback</p>
+                </a>
+                <a href="../../../SIGNUP_LOGIN/adminSignup.html" class="module-btn admin-module bg-red-100">
+                    <p>Register Staff/Admin</p>
+                </a>
+                <a href="../../patientRecord/staffList.html" class="module-btn staff-module bg-red-100">
+                    <p>Staff List</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="container">
+
+        <div class="title-container">
+            <button id="exportCsvBtn" class="btn-primary">Export to CSV</button>
+        </div>
+        <div class="search-container">
+            <input type="search" id="searchInput" placeholder="Search by Owner or Pet name..." />
+        </div>
+        <nav class="status-tabs">
+            <a href="#" class="tab active" data-view="arrived">Arrived</a>
+            <a href="#" class="tab" data-view="finished">Finished</a>
+        </nav>
+        <hr class="divider">
+
+        <div class="table-container" id="arrivedTable">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Owner</th>
+                        <th>Pet</th>
+                        <th>Species</th>
+                        <th>Service Need</th>
+                        <th>Reason</th>
+                        <th>Time Arrived</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="arrivedTbody">
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-container" id="finishedTable" style="display: none;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Owner</th>
+                        <th>Pet</th>
+                        <th>Species</th>
+                        <th>Service Need</th>
+                        <th>Reason</th>
+                        <th>Time Arrived</th>
+                        <th>Time Finished</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="finishedTbody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script type="module">
+        // --- Firebase Imports (Ensure your paths are correct) ---
+        import { db, auth, fetchUserData } from "../../../SIGNUP_LOGIN/firebase_config.js";
+        import { collection, query, where, getDocs, doc, updateDoc, onSnapshot, orderBy } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+
+        // --- DOM Elements ---
+        const userNameDisplay = document.getElementById('userNameDisplay');
+        const logoutLink = document.getElementById('logoutLink');
+        const logoLink = document.getElementById('logoLink');
+
+        // NEW: Module Modal Elements
+        const moduleDisplayLink = document.getElementById('moduleDisplayLink');
+        const moduleModal = document.getElementById('moduleModal');
+        const moduleModalCloseBtn = document.getElementById('moduleModalCloseBtn');
+
+
+        const notificationBadge = document.getElementById('notificationBadge');
+        const notificationDropdown = document.getElementById('notificationDropdown');
+        let notificationListener = null;
+
+        /**
+         * Converts an array of objects to a CSV string and triggers a download.
+         * @param {string} filename - The desired filename for the CSV file.
+         * @param {Array<object>} rows - The array of data objects to export.
+         */
+        function exportToCsv(filename, rows) {
+            if (!rows || !rows.length) {
+                alert("No data to export.");
+                return;
+            }
+
+            const separator = ',';
+            const keys = Object.keys(rows[0]);
+            const csvContent =
+                keys.join(separator) +
+                '\n' +
+                rows.map(row => {
+                    return keys.map(k => {
+                        let cell = row[k] === null || row[k] === undefined ? '' : row[k];
+                        cell = cell instanceof Date ?
+                            cell.toLocaleString() :
+                            cell.toString().replace(/"/g, '""');
+                        if (cell.search(/("|,|\n)/g) >= 0) {
+                            cell = `"${cell}"`;
+                        }
+                        return cell;
+                    }).join(separator);
+                }).join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        const tabs = document.querySelectorAll('.status-tabs .tab');
+        const arrivedTable = document.getElementById('arrivedTable');
+        const finishedTable = document.getElementById('finishedTable');
+        const arrivedTbody = document.getElementById('arrivedTbody');
+        const finishedTbody = document.getElementById('finishedTbody');
+
+        /**
+         * Formats a Firebase Timestamp into a readable string (e.g., "Nov 17, 2025, 08:36 AM").
+         */
+        const formatTimestamp = (firestoreTimestamp) => {
+                if (!firestoreTimestamp || typeof firestoreTimestamp.toDate !== 'function') return 'Unknown Time';
+                return firestoreTimestamp.toDate().toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+            };
+
+        /**
+         * Renders notifications in the header dropdown.
+         */
+                // Updated renderNotifications from adminDash
+                function renderNotifications(notifications) {
+                    notificationDropdown.innerHTML = `<div style="padding: 10px 15px; font-weight: bold; color: white; border-bottom: 1px solid rgba(255, 255, 255, 0.4);">Notifications</div>`;
+                    const unreadCount = notifications.filter(n => !n.read).length;
+
+                    if (notifications.length === 0) {
+                        notificationDropdown.insertAdjacentHTML('beforeend', `<div class="notification-item-empty">No new notifications.</div>`);
+                    } else {
+                        notifications.forEach(notif => {
+                            const isRead = notif.read;
+                            const item = document.createElement('div');
+                            item.classList.add('notification-item');
+                            item.classList.toggle('unread', !isRead);
+                            item.classList.toggle('read', isRead);
+
+                            if (notif.type === 'PRODUCT_EXPIRING') item.classList.add('expiring');
+                            if (notif.type === 'LOW_STOCK') item.classList.add('low-stock');
+                            if (notif.type === 'PRODUCT_EXPIRED') item.classList.add('expired');
+
+                            const timestampColor = isRead ? '#666' : '#0077b6';
+                            item.innerHTML = `<div style="font-weight: ${isRead ? 'normal' : 'bold'};">${notif.message}</div><div style="font-size: 0.75rem; color: ${timestampColor}; margin-top: 3px;">${formatTimestamp(notif.timestamp)}</div>`;
+
+                            item.addEventListener('click', async () => {
+                                if (!isRead) {
+                                    await updateDoc(doc(db, "Notifications", notif.id), { read: true });
+                                } // Navigate if a link is provided
+                                if (notif.link) window.location.href = `../../../${notif.link}`;
+                            });
+                            notificationDropdown.appendChild(item);
+                        });
+                    }
+                    notificationBadge.textContent = unreadCount;
+                    notificationBadge.style.display = unreadCount > 0 ? 'block' : 'none';
+                }
+                const notificationContainer = document.getElementById('notificationContainer');
+                if (notificationContainer) {
+                    notificationContainer.addEventListener('click', (event) => {
+                        event.stopPropagation();
+                        notificationDropdown.classList.toggle('show');
+                    });
+                }
+                window.addEventListener('click', (event) => {
+                    if (notificationDropdown.classList.contains('show') && !notificationContainer.contains(event.target)) {
+                        notificationDropdown.classList.remove('show');
+                    }
+                });
+        // Target the search input element
+        const searchInput = document.getElementById('searchInput');
+
+        let currentStatus = 'Arrived';
+
+        // Helper function to format ISO date string to readable time
+        function formatTime(isoString) {
+            if (!isoString) return 'N/A';
+            const date = new Date(isoString);
+            return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // --- View Record Click Handler ---
+        function handleViewRecordClick(e) {
+            const button = e.target.closest('.view-record-btn');
+            if (!button) return;
+
+            const row = button.closest('tr');
+            const docId = row.getAttribute('data-doc-id');
+
+            if (docId) {
+                window.location.href = `../../patientRecord/patientRecord.html?apptId=${docId}`;
+            } else {
+                alert("Error: Appointment ID not found.");
+            }
+        }
+
+        // --- 1. Data Loading Function (FIXED) ---
+        async function loadPatients(status) {
+            currentStatus = status;
+            const tbody = status === 'Arrived' ? arrivedTbody : finishedTbody;
+
+            // colspan must be 7 (Arrived) or 8 (Finished) - remains the same
+            const colspan = status === 'Arrived' ? 7 : 8;
+
+            // Clear search input on tab switch
+            searchInput.value = '';
+
+            tbody.innerHTML = `<tr><td colspan="${colspan}" style="text-align:center;">Loading...</td></tr>`;
+
+            try {
+                const q = query(collection(db, "appointments"), where("appointment.status", "==", status));
+                const querySnapshot = await getDocs(q);
+
+                tbody.innerHTML = '';
+
+                if (querySnapshot.empty) {
+                    tbody.innerHTML = `<tr><td colspan="${colspan}" style="text-align:center; color: #888;">No ${status.toLowerCase()} patients found.</td></tr>`;
+                    return;
+                }
+
+                querySnapshot.forEach((doc) => {
+                    const appointmentData = doc.data();
+                    const appointment = appointmentData.appointment;
+                    const owner = appointmentData.owner; // This is the new owner object (Structure 2)
+                    const pet = appointmentData.pet;
+
+                    const row = document.createElement('tr');
+                    row.setAttribute('data-doc-id', doc.id);
+
+                    // --- UNIVERSAL OWNER NAME EXTRACTION ---
+                    let ownerName;
+
+                    // 1. Try Structure 1: Top-level clientName (from your first example)
+                    if (appointmentData.clientName) {
+                        ownerName = appointmentData.clientName;
+                    }
+                    // 2. Try Structure 2: Nested owner object with firstName/lastName (from your new image)
+                    else if (owner && owner.firstName && owner.lastName) {
+                        ownerName = `${owner.firstName} ${owner.lastName}`;
+                    }
+                    // 3. Fallback
+                    else {
+                        ownerName = 'N/A';
+                    }
+                    // ---------------------------------------
+
+                    // Using optional chaining for safer access to nested pet data
+                    // NOTE: Pet object structure seems consistent with pet?.name and pet?.species
+                    const petName = pet?.name || 'N/A';
+                    const petSpecies = pet?.species || 'N/A';
+
+                    // 🎯 FIX: Check for 'reason' (Patient booking) OR 'medicalHistory' (Staff booking)
+                    const reasonText = appointment.reason || appointment.medicalHistory || 'N/A';
+
+                    const servicesList = Array.isArray(appointment.services) ? appointment.services.join(', ') : 'N/A';
+
+                    // Assuming arrival_time/finished_time exists in the appointment object for both structures
+                    const arrivalTime = formatTime(appointment.arrival_time);
+
+                    if (status === 'Arrived') {
+                        // Now using reasonText in the template literal
+                        row.innerHTML = `
+                    <td>${ownerName}</td>
+                    <td>${petName}</td>
+                    <td>${petSpecies}</td> 
+                    <td>${servicesList}</td>
+                    <td>${reasonText}</td>  
+                    <td>${arrivalTime}</td>
+                    <td>
+                        <button class="view-record-btn btn-primary">View Record</button>
+                        <button class="finished-btn btn-success">Finished</button>
+                    </td>
+                `;
+                    } else {
+                        const finishedTime = formatTime(appointment.finished_time);
+                        // Now using reasonText in the template literal
+                        row.innerHTML = `
+                    <td>${ownerName}</td>
+                    <td>${petName}</td>
+                    <td>${petSpecies}</td>
+                    <td>${servicesList}</td>
+                    <td>${reasonText}</td> 
+                    <td>${arrivalTime}</td>
+                    <td>${finishedTime}</td>
+                    <td>
+                        <button class="view-record-btn btn-primary">View Record</button>
+                    </td>`;
+                    }
+
+                    tbody.appendChild(row);
+                });
+            } catch (e) {
+                console.error(`Error loading ${status} patients: `, e);
+                tbody.innerHTML = `<tr><td colspan="${colspan}" style="text-align:center; color: red;">Failed to load patients.</td></tr>`;
+            }
+        }
+
+        // --- 2. Tab Switching Logic ---
+        function switchTab(view) {
+            tabs.forEach(t => t.classList.remove('active'));
+
+            const activeTab = document.querySelector(`.tab[data-view="${view}"]`);
+            if (activeTab) {
+                activeTab.classList.add('active');
+            }
+
+            if (view === 'arrived') {
+                arrivedTable.style.display = 'block';
+                finishedTable.style.display = 'none';
+                loadPatients('Arrived');
+            } else {
+                arrivedTable.style.display = 'none';
+                finishedTable.style.display = 'block';
+                loadPatients('Finished');
+            }
+        }
+
+        // --- 3. Finished Button Logic (Updates Firebase and DOM) ---
+        async function handleFinishedClick(e) {
+            const button = e.target.closest('.finished-btn');
+            if (!button) return;
+
+            const row = e.target.closest('tr');
+            const docId = row.getAttribute('data-doc-id');
+            const patientName = row.children[0].textContent;
+
+            if (!docId) return;
+
+            if (confirm(`Mark ${patientName} as finished? This will move them to the Finished tab.`)) {
+                try {
+                    const appointmentRef = doc(db, "appointments", docId);
+                    await updateDoc(appointmentRef, {
+                        "appointment.status": "Finished",
+                        "appointment.finished_time": new Date().toISOString()
+                    });
+
+                    row.remove();
+
+                    alert(`${patientName} is marked as finished.`);
+
+                } catch (error) {
+                    console.error("Error marking patient as finished: ", error);
+                    alert("Failed to mark patient as finished. Please try again.");
+                }
+            }
+        }
+
+        // --- 4. Search Filter Function ---
+        function filterTable() {
+            const tbody = currentStatus === 'Arrived' ? arrivedTbody : finishedTbody;
+            const filterValue = searchInput.value.toLowerCase().trim();
+            const rows = tbody.querySelectorAll('tr');
+
+            const hasDataRows = Array.from(rows).some(row => row.children.length > 1);
+
+            if (!hasDataRows) return;
+
+            rows.forEach(row => {
+                if (row.children.length < 2) return;
+
+                const ownerText = row.children[0].textContent.toLowerCase();
+                const petText = row.children[1].textContent.toLowerCase();
+
+                if (ownerText.includes(filterValue) || petText.includes(filterValue)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        /**
+         * Gathers the currently visible data from the active table for CSV export.
+         * @returns {Array<object>} An array of objects representing the table data.
+         */
+        function getTableDataForExport() {
+            const activeTable = currentStatus === 'Arrived' ? arrivedTable : finishedTable;
+            const rows = activeTable.querySelectorAll('tbody tr');
+            const data = [];
+
+            // Check if there are any actual data rows to export
+            if (rows.length === 0 || (rows.length === 1 && rows[0].children.length === 1)) {
+                return data; // Return empty array if no data
+            }
+
+            const headers = Array.from(activeTable.querySelectorAll('thead th'))
+                .map(th => th.textContent)
+                .slice(0, -1); // Exclude the "Action" header
+
+            rows.forEach(row => {
+                // Skip filtered (hidden) rows
+                if (row.style.display === 'none') return;
+
+                const cells = Array.from(row.querySelectorAll('td')).slice(0, -1); // Exclude action cell
+                const rowData = {};
+                headers.forEach((header, index) => {
+                    rowData[header] = cells[index] ? cells[index].textContent : '';
+                });
+                data.push(rowData);
+            });
+
+            return data;
+        }
+
+        // --- 5. Event Listeners and Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const initializePage = async (user) => {
+                const userData = await fetchUserData(user.uid);
+
+                if (userData) {
+                    userNameDisplay.textContent = userData.fullname || user.email;
+
+                    // Set dashboard link based on role
+                    if (userData.role === 'admin') {
+                        logoLink.href = '../../admin-dashboard/adminDash.html';
+                    } else if (userData.role === 'staff') {
+                        logoLink.href = '../staff-dashboard/staffDash.html';
+                    }
+
+                    // Role-based module visibility
+                    document.querySelectorAll('.module-btn').forEach(btn => {
+                        const isAdminModule = btn.classList.contains('admin-module');
+
+                        if (userData.role === 'admin') {
+                            btn.style.display = 'block'; // Admin sees all modules
+                        } else { // This handles the 'staff' role
+                            // For staff, hide the button if it's an admin module, otherwise show it
+                            btn.style.display = isAdminModule ? 'none' : 'block';
+                        }
+                    });
+
+                    // Ensure moduleDisplayLink is visible for authorized users
+                    moduleDisplayLink.style.display = 'block';
+
+                    // Set up notification listener
+                if (notificationListener) notificationListener();
+                const q = query(
+                    collection(db, "Notifications"),
+                    where("recipientRole", "in", ["admin", "staff"]),
+                    orderBy("timestamp", "desc")
+                );
+                notificationListener = onSnapshot(q, (snapshot) => {
+                    const notifications = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    renderNotifications(notifications);
+                });
+                }
+            };
+
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    initializePage(user);
+                } else {
+                    window.location.href = '../../../SIGNUP_LOGIN/signup_login.html';
+                }
+            });
+
+            logoutLink.addEventListener('click', async (e) => {
+                e.preventDefault();
+                if (confirm('Are you sure you want to log out?')) {
+                    if (notificationListener) notificationListener(); // Detach listener on logout
+                    await signOut(auth);
+                    // onAuthStateChanged will handle the redirect
+                }
+            });
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const view = e.target.getAttribute('data-view');
+                    switchTab(view);
+                });
+            });
+
+            // Event Delegation for action buttons on the Arrived table
+            arrivedTbody.addEventListener('click', (e) => {
+                if (e.target.classList.contains('finished-btn')) {
+                    handleFinishedClick(e);
+                }
+                if (e.target.classList.contains('view-record-btn')) {
+                    handleViewRecordClick(e);
+                }
+            });
+
+            // Event Delegation for View Record button on the Finished table
+            finishedTbody.addEventListener('click', (e) => {
+                if (e.target.classList.contains('view-record-btn')) {
+                    handleViewRecordClick(e);
+                }
+            });
+
+            // Search Event Listeners (Triggers filter as user types)
+            searchInput.addEventListener('keyup', filterTable);
+
+            // NEW: Module Modal Listeners
+            function showModal(modal) { modal.classList.add('show'); }
+            function hideModal(modal) { modal.classList.remove('show'); }
+            moduleDisplayLink.addEventListener('click', (e) => { e.preventDefault(); showModal(moduleModal); });
+            moduleModalCloseBtn.addEventListener('click', () => hideModal(moduleModal));
+            moduleModal.addEventListener('click', (e) => { if (e.target === moduleModal) hideModal(moduleModal); });
+
+            // Export Button Event Listener
+            document.getElementById('exportCsvBtn').addEventListener('click', () => {
+                const dataToExport = getTableDataForExport();
+                const filename = `${currentStatus.toLowerCase()}-patients-${new Date().toISOString().split('T')[0]}.csv`;
+                exportToCsv(filename, dataToExport);
+            });
+
+            // Initial load (Starts on 'Arrived' tab)
+            switchTab('arrived');
+        });
+    </script>
+</body>
+
+</html>

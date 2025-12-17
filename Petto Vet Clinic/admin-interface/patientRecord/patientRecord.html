@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Health Records Manager</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <script type="module" src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js"></script>
+    <script type="module" src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js"></script>
+
+    <link rel="stylesheet" href="patient_record.css">
+    <script type="module" src="../../SIGNUP_LOGIN/firebase_config.js"></script>
+    <script type="module" src="patientRecord.js"></script>
+</head>
+
+<body class="bg-light min-h-screen">
+<header>
+        <div class="header-left">
+            <div class="menu-container" tabindex="0">
+                <div class="hamburger" aria-label="Menu" role="button" tabindex="0">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="dropdown">
+                    <a href="#" id="userNameDisplay" class="font-bold">Loading...</a>
+                    <a href="#" id="moduleDisplayLink" class="font-bold">Modules</a>
+                    <a href="#" id="logoutLink">Log Out</a>
+                </div>
+            </div>
+
+            <div class="logo">
+                <a id="logoLink" href=""><img src="../../../PHOTOS/headerLogo.png" alt="Petto Logo" /></a>
+            </div>
+        </div>
+
+        <div class="header-center">Patient Record</div>
+
+        <div class="header-right">
+            <a href="../staff-dashboard/staffUseriInfo.html" aria-label="Profile" title="Profile">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                </svg>
+            </a>
+
+            <!-- Notification Container Structure -->
+            <div class="notification-container" tabindex="0" id="notificationContainer">
+                <span class="notification-icon" aria-label="Notifications" title="Notifications">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.332A8.938 8.938 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.938 8.938 0 0 1-2.31 5.07c.8 3.553 4.148 5.75 7.972 5.75a24.148 24.148 0 0 0 5.454-1.332Zm-4.464 2.593a.75.75 0 0 0 1.5 0h-1.5Z" />
+                    </svg>
+                    <!-- Badge for unread count -->
+                    <span class="notification-badge" id="notificationBadge" style="display: none;"></span>
+
+                    <!-- Dropdown Content -->
+                    <div class="notification-dropdown" id="notificationDropdown">
+                    </div>
+                </span>
+            </div>
+            <!-- End Notification Container -->
+        </div>
+    </header>
+    <div id="moduleModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Select a Module</h3>
+                <button id="moduleModalCloseBtn">&times;</button>
+            </div>
+            <div id="moduleGrid">
+                <!-- Staff Modules -->
+                <a href="../../admin-interface/staff-dashboard/BOOKING/addAppointment.html" class="module-btn staff-module bg-blue-100">
+                    <p>Add Appointment</p>
+                </a>
+                <a href="../staff-dashboard/BOOKING/appointmentCalendar.html" class="module-btn staff-module bg-blue-100">
+                    <p>Appointments Calendar</p>
+                </a>
+                <a href="../staff-dashboard/register-pet/registerPet.html" class="module-btn staff-module bg-yellow-100">
+                    <p>Register Pet</p>
+                </a>
+                <a href="../patientRecord/patientList.html" class="module-btn staff-module bg-yellow-100">
+                    <p>Patients List</p>
+                </a>
+                <a href="../staff-dashboard/add pet products/addProducts.html" class="module-btn staff-module bg-green-100">
+                    <p>Add Products</p>
+                </a>
+                <a href="../staff-dashboard/inventory Module/inventory.html" class="module-btn staff-module bg-green-100">
+                    <p>Inventory</p>
+                </a>
+                <a href="../admin-dashboard/arrivedPatients/arrivedPatients.html" class="module-btn staff-module bg-purple-100">
+                    <p>Arrived/Finished Patients</p>
+                </a>
+                <a href="../feedback/feedbacks.html" class="module-btn staff-module bg-purple-100">
+                    <p>Feedback</p>
+                </a>
+
+                <!-- Admin Modules -->
+                 <a href="../patientRecord/staffList.html" class="module-btn admin-module bg-yellow-100">
+                    <p>Staff List</p>
+                </a>
+                <a href="../reports/reportsSummary.html" class="module-btn staff-module bg-red-100">
+                    <p>Reports</p>
+                </a>
+                <a href="../../SIGNUP_LOGIN/adminSignup.html" class="module-btn admin-module bg-red-100">
+                    <p>Register Staff/Admin</p>
+                </a>
+            </div>
+        </div>
+    </div>
+    <main class="container main-content">
+        <aside id="sidebar" class="sidebar">
+            <div id="owner-sidebar-card" class="owner-sidebar-card">
+                <h2 class="sidebar-heading">Owner Details</h2>
+
+                <p class="owner-detail-item" style="font-weight: bold; margin-bottom: 5px;">
+                    <span id="current-owner-name"></span>
+                </p>
+                <div class="owner-details-list">
+                    <p class="owner-detail-item">
+                        <svg class="owner-icon" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z">
+                            </path>
+                        </svg>
+                        <span id="owner-full-name"></span>
+                    </p>
+                    <p class="owner-detail-item">
+                        <svg class="owner-icon" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z">
+                            </path>
+                        </svg>
+                        <span id="owner-email"></span>
+                    </p>
+                    <p class="owner-detail-item">
+                        <svg class="owner-icon" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z">
+                            </path>
+                        </svg>
+                        <span id="owner-phone"></span>
+                    </p>
+                </div>
+            </div>
+            <h2 class="sidebar-heading">My Pets</h2>
+            <ul id="pet-list" class="pet-list">
+                <li id="no-pets-message" class="no-pets-message">No pets registered yet.</li>
+            </ul>
+        </aside>
+        <section id="record-manager" class="record-manager-section">
+            <div id="pet-record-container">
+                <div class="pet-record-header">
+                    <h2 class="pet-name-heading">
+                        <span id="pet-image-placeholder" class="pet-image-placeholder">P</span><span
+                            id="current-pet-name">Select a Pet</span>
+                    </h2>
+                </div>
+                <div id="tab-nav" class="tab-nav">
+                    <button id="tab-profile-btn" class="tab-button active" data-tab="profile">Profile</button>
+                    <button id="tab-medical-btn" class="tab-button" data-tab="medical">Complaints/Diagnosis</button>
+                    <button id="tab-vaccine-btn" class="tab-button" data-tab="vaccine">Vaccination Card</button>
+                    <button id="tab-lab-btn" class="tab-button" data-tab="lab">Lab Results</button>
+                    <button id="tab-history-btn" class="tab-button" data-tab="history">History</button>
+                    </div>
+                <div id="tab-contents">
+                    <div id="profile" class="tab-content active read-only">
+                        <form id="profile-form">
+                            <div class="profile-tab-header">
+                                <button type="button" class="btn btn-blue edit-button">
+                                    <i class="fas fa-edit mr-2"></i>Edit Profile
+                                </button>
+                            </div>
+                            <div class="profile-grid">
+                                <div class="profile-section">
+                                    <h3 class="section-heading">Pet Information</h3>
+                                    <div class="form-group"><label class="form-label" for="pet-name">Pet
+                                            Name:</label><input class="form-input" id="pet-name" type="text" value=""
+                                            readonly></div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="species">Species:</label>
+                                        <select class="form-select" id="species" disabled>
+                                            <option value="Dog">Dog</option>
+                                            <option value="Cat">Cat</option>
+                                            <option value="Bird">Bird</option>
+                                            <option value="Rabbit">Rabbit</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group"><label class="form-label" for="breed">Breed:</label><input
+                                            class="form-input" id="breed" type="text" value="" readonly></div>
+                                    <div class="form-group"><label class="form-label" for="birthdate">Date of
+                                            Birth:</label><input class="form-input" id="birthdate" type="date" value=""
+                                            readonly onchange="calculateAge()"></div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="gender">Gender:</label>
+                                        <select class="form-select" id="gender" disabled>
+                                            <option value="Male">Male</option>
+                                            <option value="Female">Female</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="profile-section">
+                                    <h3 class="section-heading">Health Metrics</h3>
+                                    <div class="form-group"><label class="form-label" for="age">Age
+                                            (Years):</label><input class="form-input" id="age" type="number" step="0.1"
+                                            value="" disabled></div>
+                                    <div class="form-group"><label class="form-label" for="weight">Weight
+                                            (kg):</label><input class="form-input" id="weight" type="number" step="0.1"
+                                            value="" readonly></div>
+                                </div>
+                            </div>
+                            <div class="button-group">
+                                <button type="button" class="btn btn-red cancel-button">Cancel</button>
+                                <button type="submit" class="btn btn-green save-button">Save Changes</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div id="medical" class="tab-content read-only">
+                        <form id="medical-form">
+                            <div class="profile-tab-header">
+                                <button type="button" class="btn btn-blue edit-button"><i
+                                        class="fas fa-edit mr-2"></i>Add New Record</button>
+                            </div>
+                            <h3 class="section-heading">New Record Input</h3>
+                            <div id="new-complaint-record" class="new-record-form" style="display:none;">
+                                <div class="form-group">
+                                    <label class="form-label" for="new-complaint-date">Date:</label>
+                                    <input type="date" class="form-input" id="new-complaint-date" value="" disabled>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="new-complaint-input">Complaint/Diagnosis:</label>
+                                    <textarea class="form-input" id="new-complaint-input" rows="3" disabled></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="new-treatment-input">Treatment/Remarks:</label>
+                                    <textarea class="form-input" id="new-treatment-input" rows="3" disabled></textarea>
+                                </div>
+                                <button type="button" class="btn btn-blue" onclick="addNewComplaintRecord()">
+                                    <i class="fas fa-plus mr-2"></i>Add to List (Temporarily)
+                                </button>
+                            </div>
+
+                            <h3 class="section-heading">Historical Records (Sorted by Date)</h3>
+                            <div id="complaints-list-container" class="historical-records-container">
+                                <p class="no-records-message">No complaints or diagnoses recorded yet.</p>
+                            </div>
+                            <div class="button-group" style="display: none;">
+                                <button type="button" class="btn btn-red cancel-button">Cancel</button>
+                                <button type="button" id="medical-save-btn" class="btn btn-green save-button">Save Changes</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div id="vaccine" class="tab-content read-only">
+                        <form id="vaccination-card">
+                            <div class="profile-tab-header">
+                                <button type="button" class="btn btn-blue edit-button"><i
+                                        class="fas fa-edit mr-2"></i>Edit Vaccines</button>
+                            </div>
+                            <h3 class="section-heading">Vaccination Record</h3>
+                            <table class="data-table">
+                                <thead>
+                                    <tr class="table-header-row">
+                                        <th>Vaccine</th>
+                                        <th>Date Given</th>
+                                        <th>Product/Brand</th>
+                                        <th>Dose</th>
+                                        <th>Next Due</th>
+                                        <th>Veterinarian</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="vaccine-dose-list">
+                                    <tr id="noRecordsRow">
+                                        <td colspan="500" class="no-records">No records. Click Edit to start.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <button type="button" id="add-dose-btn" class="btn btn-blue add-dose-btn"
+                                onclick="addVaccinationRow()"><span class="plus-icon">+</span> Add Dose</button>
+                            <div class="button-group">
+                                <button type="button" class="btn btn-red cancel-button">Cancel</button>
+                                <button type="button" id="vaccine-save-btn" class="btn btn-green save-button">Save Changes</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div id="lab" class="tab-content read-only">
+                        <form id="lab-form">
+                            <div class="profile-tab-header">
+                                <button type="button" class="btn btn-blue edit-button"><i class="fas fa-edit mr-2"></i>Add/Edit Lab Records</button>
+                            </div>
+                            <h3 class="section-heading">New Record Input</h3>
+                            <div id="new-lab-record" class="new-record-form" style="display:none;">
+                                <div class="form-group">
+                                    <label class="form-label" for="new-lab-date">Date:</label>
+                                    <input type="date" class="form-input" id="new-lab-date" value="" disabled>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="new-lab-test-name">Test Name:</label>
+                                    <input type="text" class="form-input" id="new-lab-test-name" placeholder="e.g., Complete Blood Count" disabled>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="new-lab-results">Results / Summary:</label>
+                                    <textarea class="form-input" id="new-lab-results" rows="3" disabled></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="new-lab-photo">Attach Photo (Optional):</label>
+                                    <input type="file" class="form-input" id="new-lab-photo" accept="image/*" disabled>
+                                </div>
+                                <button type="button" class="btn btn-blue" onclick="addNewLabRecord()">
+                                    <i class="fas fa-plus mr-2"></i>Add to List (Temporarily)
+                                </button>
+                            </div>
+
+                            <h3 class="section-heading">Historical Records (Sorted by Date)</h3>
+                            <div id="lab-records-list-container" class="historical-records-container">
+                                <p class="no-records-message">No lab results recorded yet.</p>
+                            </div>
+                            <div class="button-group" style="display: none;">
+                                <button type="button" class="btn btn-red cancel-button">Cancel</button>
+                                <button type="button" id="lab-save-btn" class="btn btn-green save-button">Save Lab Records</button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <div id="history" class="tab-content read-only">
+                        <h3 class="section-heading">Record Change History Log</h3>
+                        <p style="padding: 15px; border: 1px dashed #ccc; border-radius: 8px; text-align: center; color: #555;">
+                            This section will display a chronological log of all updates (Medical, Vaccine, Lab) made to this pet's record, including the date and the user who made the change.
+                        </p>
+                        <div id="history-log-container" class="historical-records-container" style="max-height: 500px; padding: 0;">
+                            </div>
+                    </div>
+                    </div>
+            </div>
+        </section>
+    </main>
+    <script type="module">
+        // Import Firebase services from the config file and SDK
+import { db, auth, fetchUserData  } from '../../SIGNUP_LOGIN/firebase_config.js';
+import { onAuthStateChanged, signOut  } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+import { onSnapshot, collection, query, where, Timestamp, orderBy, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+        // Notification variables
+const notificationBadge = document.getElementById('notificationBadge');
+const notificationDropdown = document.getElementById('notificationDropdown');
+let notificationListener = null;
+
+// --- NOTIFICATION UTILITY FUNCTIONS ---
+const formatTimestamp = (firestoreTimestamp) => {
+    if (!firestoreTimestamp || typeof firestoreTimestamp.toDate !== 'function') return 'Unknown Time';
+    return firestoreTimestamp.toDate().toLocaleString(undefined, {
+        year: 'numeric', month: 'short', day: 'numeric',
+        hour: '2-digit', minute: '2-digit', hour12: true
+    });
+};
+function renderNotifications(notifications) {
+    notificationDropdown.innerHTML = `<div class="notification-item-header" style="padding: 10px 15px; font-weight: bold; color: white; border-bottom: 1px solid rgba(255, 255, 255, 0.4);">Notifications</div>`;
+    const unreadCount = notifications.filter(n => !n.read).length;
+
+    if (notifications.length === 0) {
+        notificationDropdown.insertAdjacentHTML('beforeend', `<div class="notification-item-empty">No new notifications.</div>`);
+    } else {
+        notifications.forEach(notif => {
+            const isRead = notif.read;
+            const item = document.createElement('div');
+            item.classList.add('notification-item');
+            if (!isRead) item.classList.add('unread'); else item.classList.add('read');
+
+            // Add special classes for different notification types
+            if (notif.type === 'PRODUCT_EXPIRING') item.classList.add('expiring');
+            if (notif.type === 'LOW_STOCK') item.classList.add('low-stock');
+            if (notif.type === 'PRODUCT_EXPIRED') item.classList.add('expired');
+
+            const timestampColor = isRead ? '#666' : '#0077b6';
+            item.innerHTML = `
+                        <div style="font-weight: ${isRead ? 'normal' : 'bold'};">${notif.message}</div>
+                        <div style="font-size: 0.75rem; color: ${timestampColor}; margin-top: 3px;">${formatTimestamp(notif.timestamp)}</div>
+                    `;
+
+            item.addEventListener('click', async () => {
+                if (!isRead) {
+                    await updateDoc(doc(db, "Notifications", notif.id), { read: true });
+                }
+                if (notif.link) {
+                    window.location.href = notif.link;
+                }
+            });
+            notificationDropdown.appendChild(item);
+        });
+    }
+
+    if (unreadCount > 0) {
+        notificationBadge.textContent = unreadCount;
+        notificationBadge.style.display = 'block';
+    } else {
+        notificationBadge.style.display = 'none';
+    }
+}
+
+const initializePage = async (user) => {
+    const userNameDisplay = document.getElementById('userNameDisplay');
+    const moduleDisplayLink = document.getElementById('moduleDisplayLink');
+    const moduleModal = document.getElementById('moduleModal');
+    const moduleModalCloseBtn = document.getElementById('moduleModalCloseBtn');
+    const logoLink = document.getElementById('logoLink');
+    const logoutLink = document.getElementById('logoutLink');
+
+    // Fetch and display user data
+    const userData = await fetchUserData(user.uid);
+    if (userData && userNameDisplay) {
+        userNameDisplay.textContent = userData.fullname || 'Staff User';
+    }
+
+    // Role-based module visibility
+    const staffModules = document.querySelectorAll('.staff-module');
+    const adminModules = document.querySelectorAll('.admin-module');
+    if (userData && (userData.role === 'admin' || userData.role === 'staff')) {
+
+        // --- NOTIFICATION LISTENER ---
+        if (notificationListener) notificationListener(); // Detach any existing listener
+
+        // Set up a real-time listener for notifications targeted at staff/admin
+        const q = query(
+            collection(db, "Notifications"),
+            where("recipientRole", "in", ["admin", "staff"]),
+            orderBy("timestamp", "desc")
+        );
+
+        notificationListener = onSnapshot(q, (snapshot) => {
+            const notifications = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            }));
+            renderNotifications(notifications); // This function is already defined in the file
+        }, (error) => console.error("Notification listener failed:", error));
+
+
+        if (moduleDisplayLink) moduleDisplayLink.style.display = 'block';
+        if (userData.role === 'admin') {
+            adminModules.forEach(btn => btn.style.display = 'block');
+            staffModules.forEach(btn => btn.style.display = 'block');
+            if (logoLink) logoLink.href = '../admin-dashboard/adminDash.html';
+        } else { // staff
+            staffModules.forEach(btn => btn.style.display = 'block');
+            adminModules.forEach(btn => btn.style.display = 'none');
+            if (logoLink) logoLink.href = '../staff-dashboard/staffDash.html';
+        }
+    } else {
+        if (moduleDisplayLink) moduleDisplayLink.style.display = 'none';
+    }
+
+    // Modal event listeners
+    function showModal(modal) { if (modal) { modal.classList.remove('hidden'); setTimeout(() => modal.classList.add('show'), 10); } }
+    function hideModal(modal) { if (modal) { modal.classList.remove('show'); setTimeout(() => modal.classList.add('hidden'), 300); } }
+    if (moduleDisplayLink) moduleDisplayLink.addEventListener('click', (e) => { e.preventDefault(); showModal(moduleModal); });
+    if (moduleModalCloseBtn) moduleModalCloseBtn.addEventListener('click', () => hideModal(moduleModal));
+    if (moduleModal) moduleModal.addEventListener('click', (e) => { if (e.target === moduleModal) hideModal(moduleModal); });
+
+    // --- NOTIFICATION DROPDOWN LOGIC ---
+    const notificationContainer = document.getElementById('notificationContainer');
+    if (notificationContainer) {
+        notificationContainer.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const isVisible = notificationDropdown.style.display === 'block';
+            notificationDropdown.style.display = isVisible ? 'none' : 'block';
+        });
+    }
+    // Close the dropdown if the user clicks outside of it
+    window.addEventListener('click', (event) => {
+        if (notificationDropdown.style.display === 'block' && !notificationContainer.contains(event.target)) {
+            notificationDropdown.style.display = 'none';
+        }
+    });
+
+// Logout listener
+    logoutLink.addEventListener('click', async (e) => {
+            e.preventDefault();
+            if (confirm('Are you sure you want to log out?')) {
+                if (notificationListener) notificationListener(); // Detach listener on logout
+                await signOut(auth);
+                // The onAuthStateChanged listener will automatically handle the redirect to the login page.
+            }
+        });
+    if (logoutLink) logoutLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        signOut(auth).then(() => window.location.href = '../../SIGNUP_LOGIN/signup_login.html');
+    });
+};
+
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        initializePage(user);
+    } else {
+        window.location.href = '../../../SIGNUP_LOGIN/login.html';
+    }
+});
+        /**
+         * Function to add a new, editable row to the vaccination table.
+         * The new row's inputs are automatically enabled for editing.
+         */
+        function addVaccinationRow() {
+            // Check if edit mode is active before adding a row
+            const vaccineTab = document.getElementById('vaccine');
+            if (!vaccineTab || vaccineTab.classList.contains('read-only')) {
+                return; // Do nothing if not in edit mode
+            }
+
+            // 1. Get the table body element using the correct ID from the HTML
+            const tableBody = document.getElementById('vaccine-dose-list');
+
+            // 2. Remove the "No records" placeholder if it exists
+            const noRecordsRow = document.getElementById('noRecordsRow');
+            if (noRecordsRow) {
+                if (noRecordsRow.parentElement === tableBody) {
+                    tableBody.removeChild(noRecordsRow);
+                }
+            }
+
+            // 3. Create a new table row element
+            const newRow = document.createElement('tr');
+
+            // Create a unique ID for the new row for easy deletion
+            const rowId = 'vaccineRow_' + Date.now();
+            newRow.id = rowId;
+
+            // 4. Define the content of the new row. Inputs are ENABLED (no readonly/disabled)
+            newRow.innerHTML = `
+                <td><input type="text" class="form-input" placeholder="e.g., Canine Distemper"></td>
+                <td><input type="date" class="form-input"></td>
+                <td><input type="text" class="form-input" placeholder="e.g., Nobivac"></td>
+                <td><input type="text" class="form-input" placeholder="e.g., 1st Dose"></td>
+                <td><input type="date" class="form-input"></td>
+                <td><input type="text" class="form-input" placeholder="e.g., Dr. Smith"></td>
+                <td>
+                    <button type="button" class="btn btn-red remove-dose-btn" onclick="deleteVaccinationRow('${rowId}')">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </td>
+            `;
+
+            // 5. Append the new row to the table body
+            tableBody.appendChild(newRow);
+        }
+
+        /**
+         * Function to delete a row from the table.
+         * @param {string} rowId - The ID of the row to be deleted.
+         */
+        function deleteVaccinationRow(rowId) {
+            const rowToDelete = document.getElementById(rowId);
+            if (rowToDelete) {
+                rowToDelete.remove();
+            }
+
+            // Check if the table is empty after deletion using the correct ID
+            const tableBody = document.getElementById('vaccine-dose-list');
+
+            // If length is 0, add the "No records" placeholder back
+            if (tableBody.children.length === 0) {
+                const placeholderRow = document.createElement('tr');
+                placeholderRow.id = 'noRecordsRow';
+                placeholderRow.innerHTML = `
+                    <td colspan="500" class="no-records">No records. Click Add Dose to start.</td>
+                `;
+                tableBody.appendChild(placeholderRow);
+            }
+        }
+
+        /**
+         * Calculates the age in years (with one decimal place) based on the birthdate
+         * and automatically updates the Age input field.
+         */
+
+        function calculateAge() {
+            const birthdateInput = document.getElementById('birthdate');
+            const ageInput = document.getElementById('age');
+            const birthdateValue = birthdateInput.value;
+
+            if (!birthdateValue) {
+                ageInput.value = '';
+                return;
+            }
+
+            const birthDate = new Date(birthdateValue);
+            const today = new Date();
+
+            // Calculate difference in milliseconds
+            const diffTime = today.getTime() - birthDate.getTime();
+            // Convert milliseconds to days
+            const diffDays = diffTime / (1000 * 60 * 60 * 24);
+            // Convert days to years, keeping one decimal place for approximation
+            const ageInYears = diffDays / 365.25; // Use 365.25 to account for leap years
+
+            // Format to one decimal place
+            ageInput.value = ageInYears.toFixed(1);
+
+            // Ensure the age field is disabled/read-only
+            ageInput.setAttribute('disabled', true);
+        }
+
+        // Attach the function to the change event of the input for initial load and change
+        document.addEventListener('DOMContentLoaded', () => {
+            const birthdateInput = document.getElementById('birthdate');
+            if (birthdateInput) {
+                // Initial calculation in case the field loads with a value
+                calculateAge();
+                // Attach the event listener to automatically update on user change
+                birthdateInput.addEventListener('change', calculateAge);
+            }
+            // Set default date for new record to today
+            document.getElementById('new-complaint-date').value = new Date().toISOString().slice(0, 10);
+        });
+    </script>
+    <script type="module" src="../staff-dashboard/inventory Module/image_uploader.js"></script>
+</body>
+
+</html>

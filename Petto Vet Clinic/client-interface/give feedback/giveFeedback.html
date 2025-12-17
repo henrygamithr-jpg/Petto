@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Petto Veterinary Clinic</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* --- Notification Styles (from bookAnAppointment.html) --- */
+        .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 320px;
+            max-height: 420px;
+            overflow-y: auto;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 16px;
+            padding: 12px 0;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            z-index: 99999;
+        }
+
+        .notification-dropdown::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .notification-dropdown::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 10px;
+        }
+
+        .notification-item-header {
+            padding: 12px 18px;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(0, 70, 140, 0.824);
+            backdrop-filter: blur(20px);
+            border-radius: 12px 12px 0 0;
+            margin: -12px 0 6px 0;
+        }
+
+        .notification-item {
+            display: block;
+            padding: 14px 18px;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 12px;
+            margin: 6px 10px;
+            transition: background 0.25s ease, transform 0.15s ease;
+            cursor: pointer;
+        }
+
+        /* Message text from clientDash */
+        .notification-item div:first-child {
+            color: #03396c;
+            font-size: 0.95rem;
+            line-height: 1.3;
+        }
+
+        .notification-item div:last-child {
+            margin-top: 5px;
+            font-size: 0.75rem;
+            color: #003459;
+            /* deep readable blue */
+            opacity: 0.7;
+            /* softened but visible */
+        }
+
+        /* Unread timestamp from clientDash */
+        .notification-item.unread div:last-child {
+            color: #01223a;
+            opacity: 0.9;
+        }
+
+
+        .notification-item:hover {
+            background: rgba(255, 255, 255, 0.55);
+            transform: scale(1.02);
+        }
+
+        .notification-item.unread {
+            background-color: #b0e9f4;
+            color: #03045e;
+            box-shadow: inset 0 0 5px rgba(3, 4, 94, 0.5);
+        }
+
+        .notification-item.unread:hover {
+            background-color: #90e0ef;
+        }
+
+        /* --- Special Notification Type Styles (from adminDash) --- */
+        .notification-item.expiring {
+            background-color: #ffdddd;
+            color: #d90429;
+            font-weight: bold;
+            border-left: 4px solid #d90429;
+        }
+
+        .notification-item.vaccine-due.unread {
+            background-color: #90e0ef;
+            color: #03045e;
+        }
+
+        .notification-item-empty {
+            padding: 18px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: white;
+            opacity: 0.8;
+        }
+
+        /* --- MODAL STYLES (from bookAnAppointment.html) --- */
+        .frost-modal {
+            background: rgba(255, 255, 255, 0.217);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+
+        @keyframes cutePopInFinal {
+            0% {
+                opacity: 0;
+                transform: scale(0.7);
+            }
+
+            60% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .modal-anim-in {
+            animation: cutePopInFinal 0.35s ease-out forwards;
+        }
+
+        @keyframes cutePopOutFinal {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: scale(0.7);
+            }
+        }
+
+        .modal-anim-out {
+            animation: cutePopOutFinal 0.25s ease-in forwards;
+        }
+
+        /* Appointment Details Modal */
+        #appointmentDetailsModal {
+            position: fixed;
+            top: 0; right: 0; bottom: 0; left: 0;
+            background-color: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+
+        #appointmentDetailsModal.hidden {
+            display: none;
+        }
+
+        #appointmentModalBox {
+            position: relative;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            width: 91.666667%;
+            max-width: 32rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        #appointmentModalBox h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #1e3a8a;
+            text-align: center;
+        }
+
+        #appointmentModalBox .details-container {
+            color: #1f2937;
+            font-size: 1.125rem;
+        }
+
+        #appointmentModalBox .close-btn-container {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        #closeAppointmentDetails {
+            padding: 0.5rem 1.5rem;
+            background-color: #1d4ed8;
+            color: white;
+            border-radius: 0.75rem;
+            cursor: pointer;
+        }
+        /* Module Modal */
+        #moduleModal {
+            position: fixed;
+            top: 0; right: 0; bottom: 0; left: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 50;
+        }
+
+        #moduleModal.hidden {
+            display: none;
+        }
+
+        #moduleModal .modal-content {
+            background-color: #fff;
+            border-radius: 0.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            width: 100%;
+            max-width: 42rem;
+            padding: 1.5rem;
+            transform: scale(0.95);
+        }
+
+        #moduleModal .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        #moduleModal .modal-title {
+            font-size: 1.5rem;
+            line-height: 2rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        #moduleModal #moduleModalCloseBtn {
+            color: #6b7280;
+            font-size: 1.5rem;
+            line-height: 2rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        #moduleModal #moduleModalCloseBtn:hover {
+            color: #1f2937;
+        }
+
+        #moduleModal .module-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        @media (min-width: 640px) {
+            #moduleModal .module-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+        @media (min-width: 1024px) {
+            #moduleModal .module-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        .module-btn {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.2s, transform 0.1s;
+            text-decoration: none;
+        }
+
+        .module-btn:hover { transform: translateY(-2px); }
+
+        .module-btn p {
+            font-size: 1.2rem;
+        }
+
+        /* Module button colors */
+        .module-btn.bg-blue {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .module-btn.bg-blue:hover {
+            background-color: #bfdbfe;
+        }
+
+        .module-btn.bg-green {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .module-btn.bg-green:hover {
+            background-color: #a7f3d0;
+        }
+
+        .module-btn.bg-purple {
+            background-color: #e9d5ff;
+            color: #5b21b6;
+        }
+
+        .module-btn.bg-purple:hover {
+            background-color: #d8b4fe;
+        }
+
+        .module-btn.bg-yellow {
+            background-color: #fef08a;
+            color: #854d0e;
+        }
+
+        .module-btn.bg-yellow:hover {
+            background-color: #fde047;
+        }
+
+        .module-btn.bg-indigo {
+            background-color: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .module-btn.bg-indigo:hover {
+            background-color: #c7d2fe;
+        }
+
+        .module-btn.bg-red {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .module-btn.bg-red:hover {
+            background-color: #fecaca;
+        }
+
+        /* --- HEADER STYLES (from bookAnAppointment.html) --- */
+        body {
+            /* Light blue/white gradient background to match the design */
+            background: linear-gradient(180deg, #f0f8ff 0%, #b0d0e0 100%);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            /* CRITICAL FIX: Match the fixed header height */
+            padding-top: 60px;
+        }
+
+        .font-bold {
+            font-weight: 700;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: 5px;
+            background-color: red;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- Header Styles --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to right, #03045e, #0077b6);
+            /* Dark Blue Gradient */
+            padding: 5px 20px;
+            /* Thinner Header: Reduced vertical padding */
+            /* CHANGES: Set header to be fixed at the top */
+            position: fixed;
+            top: 0;
+            width: 100%;
+            color: white;
+            z-index: 1000;
+        }
+
+        /* Header Left (Logo & Menu) */
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .menu-container {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .hamburger {
+            display: flex;
+            flex-direction: column;
+            width: 25px;
+            height: 20px;
+            justify-content: space-between;
+        }
+
+        .hamburger span {
+            background: #ffffff;
+            height: 3px;
+            width: 100%;
+            border-radius: 2px;
+        }
+
+        .logo img {
+            width: 100px;
+        }
+
+        .dropdown {
+            display: none;
+            flex-direction: column;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: #0077b6;
+            padding: 10px 0;
+            border-radius: 5px;
+            min-width: 180px;
+            z-index: 1000;
+            box-shadow: 0 5px 15px rgba(3, 4, 94, 0.3);
+        }
+
+        .dropdown a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+        }
+
+        .dropdown a:hover {
+            background-color: #03045e;
+        }
+
+        .menu-container:hover .dropdown,
+        .menu-container:focus-within .dropdown {
+            display: flex;
+        }
+        .header-center {
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        /* Header Right (Icons) */
+        .header-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+
+        .header-right a,
+        .notification-icon {
+            width: auto !important;
+            height: auto !important;
+            background: none !important;
+            border-radius: 0 !important;
+            border: none !important;
+            padding: 0 !important;
+            margin: 0 10px !important;
+            display: inline-block !important;
+            transition: none !important;
+        }
+
+        .header-right a:hover,
+        .notification-icon:hover {
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .header-right a:focus,
+        .notification-icon:focus,
+        .notification-container:hover .notification-icon {
+            background: none !important;
+            color: white !important;
+            box-shadow: none !important;
+            transform: none !important;
+            opacity: 1 !important;
+            outline: none !important;
+        }
+
+        .notification-container:hover .notification-dropdown,
+        .notification-container:focus-within .notification-dropdown {
+            display: block !important;
+        }
+
+        .header-right a svg,
+        .notification-icon svg {
+            stroke: white !important;
+            color: white !important;
+            width: 20px !important;
+            height: 20px !important;
+            stroke-width: 2.5;
+            transition: none !important;
+        }
+
+        .notification-container {
+            padding: 0 !important;
+            margin: 0 !important;
+            background: none !important;
+            display: inline-block;
+            position: relative;
+        }
+
+        /* Responsive Header Styles */
+        @media(max-width: 768px) {
+            body {
+                padding-top: 90px;
+            }
+
+            header {
+                flex-wrap: wrap;
+                height: auto;
+                padding: 10px 20px;
+            }
+
+            .header-center {
+                display: none;
+                order: -1;
+                width: 100%;
+                margin-bottom: 10px;
+                text-align: left;
+                font-size: 1.2rem;
+            }
+
+            .header-left {
+                width: 50%;
+                justify-content: flex-start;
+            }
+
+            .header-right {
+                width: 50%;
+                justify-content: flex-end;
+                gap: 10px;
+            }
+
+            .header-right a svg,
+            .notification-icon svg {
+                width: 18px !important;
+                height: 18px !important;
+            }
+
+            .notification-dropdown {
+                right: 5px !important;
+                left: auto !important;
+                width: 280px;
+            }
+        }
+
+        /* Original give_feedback.css styles */
+        .chat-container {
+            width: 780px;
+            margin: 30px auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 20px;
+            /* Updated: Primary Dark Blue shadow */
+            box-shadow: 0 4px 20px #03045e;
+            flex-grow: 1;
+        }
+
+        .feedback-section {
+            text-align: center;
+        }
+
+        .feedback-header {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #00b4d8;
+            margin-bottom: 10px;
+        }
+
+        .feedback-paragraph {
+            color: #333;
+            margin-bottom: 25px;
+        }
+
+        .star-rating {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            font-size: 2.5rem;
+            cursor: pointer;
+        }
+
+        .star {
+            color: #ccc;
+            transition: color 0.2s;
+        }
+
+        .star.selected,
+        .star:hover,
+        .star:hover~.star {
+            color: #ffc107;
+        }
+
+        .star:hover~.star {
+            color: #ccc;
+        }
+
+        .feedback-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            margin-top: 20px;
+            box-sizing: border-box;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            background-color: #00b4d8;
+            color: white;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 20px;
+            transition: background-color 0.3s ease;
+            width: 100%;
+        }
+
+        .submit-btn:hover {
+            background-color: #0077b6;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-left">
+            <div class="menu-container" tabindex="0">
+                <div class="hamburger" aria-label="Menu" role="button" tabindex="0">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="dropdown">
+                    <a href="#" id="userNameDisplay" class="font-bold">Loading...</a>
+                    <a href="#" id="moduleDisplayLink" class="font-bold">Modules</a>
+                    <a href="#" id="logoutLink">Log Out</a>
+                </div>
+            </div>
+ 
+            <div class="logo">
+                <!-- Placeholder image -->
+                <a><img src="../../PHOTOS/headerLogo.png" alt="Petto Logo" /></a>
+            </div>
+        </div>
+        <div class="header-center">Feedback</div>
+        <div class="header-right">
+            <a href="../userInfo.html" aria-label="Profile" title="Profile">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                </svg>
+            </a>
+
+            <!-- CRITICAL: Notification Container Structure -->
+            <div class="notification-container" tabindex="0" id="notificationContainer">
+                <span class="notification-icon" aria-label="Notifications" title="Notifications">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.332A8.938 8.938 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.938 8.938 0 0 1-2.31 5.07c.8 3.553 4.148 5.75 7.972 5.75a24.148 24.148 0 0 0 5.454-1.332Zm-4.464 2.593a.75.75 0 0 0 1.5 0h-1.5Z" />
+                    </svg>
+                    <!-- Badge for unread count -->
+                    <span class="notification-badge" id="notificationBadge" style="display: none;"></span>
+
+                    <!-- Dropdown Content -->
+                    <div class="notification-dropdown" id="notificationDropdown"></div>
+                </span>
+            </div>
+            <!-- End Notification Container -->
+
+        </div>
+    </header>
+
+    <!-- Module Selection Modal (from bookAnAppointment.html) -->
+<div id="moduleModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Select a Module</h3>
+                <button id="moduleModalCloseBtn">&times;</button>
+            </div>
+            <div class="module-grid">
+                <!-- Client Modules -->
+                <a href="appointment booking/bookAnAppointment.html" class="module-btn client-module bg-blue">
+                    <i class="fas fa-calendar-check fa-2x"></i>
+                    <p>Book an Appointment</p>
+                </a>
+                <a href="pet product/petProducts.html" class="module-btn client-module bg-green">
+                    <i class="fas fa-shopping-cart fa-2x"></i>
+                    <p>Pet Products</p>
+                </a>
+                <a href="../admin-interface/admin-dashboard/patientRecord/patientRecord.html"
+                    class="module-btn client-module bg-purple">
+                    <i class="fas fa-file-medical fa-2x"></i>
+                    <p>My Records</p>
+                </a>
+                <a href="client-registerPet/patientRegPet.html" class="module-btn client-module bg-yellow">
+                    <i class="fas fa-paw fa-2x"></i>
+                    <p>Register Pet</p>
+                </a>
+                <a href="give feedback/giveFeedback.html" class="module-btn client-module bg-indigo">
+                    <i class="fas fa-comment-dots fa-2x"></i>
+                    <p>Give Feedback</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointment Details Modal (from bookAnAppointment.html) -->
+    <div id="appointmentDetailsModal" class="hidden">
+        <div id="appointmentModalBox" class="frost-modal">
+            <h2>Appointment Details</h2>
+            <div class="details-container">
+                <p><strong>Pet Name:</strong> <span id="modalPetName"></span></p>
+                <p><strong>Breed:</strong> <span id="modalPetBreed"></span></p>
+                <p><strong>Date:</strong> <span id="modalApptDate"></span></p>
+                <p><strong>Time:</strong> <span id="modalApptTime"></span></p>
+                <p><strong>Services:</strong> <span id="modalApptServices"></span></p>
+                <p><strong>Reason:</strong> <span id="modalApptReason"></span></p>
+            </div>
+            <div class="close-btn-container">
+                <button id="closeAppointmentDetails">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-container">
+        <section class="feedback-section">
+            <div class="feedback-header">Give Feedback Here</div>
+            <p class="feedback-paragraph">Your insights help us improve.</p>
+
+            <form id="feedbackForm">
+                <div class="star-rating" aria-label="Star rating" role="radiogroup">
+                    <span class="star" data-value="1" role="radio" tabindex="0" aria-checked="false"
+                        aria-label="1 star">☆</span>
+                    <span class="star" data-value="2" role="radio" tabindex="0" aria-checked="false"
+                        aria-label="2 stars">☆</span>
+                    <span class="star" data-value="3" role="radio" tabindex="0" aria-checked="false"
+                        aria-label="3 stars">☆</span>
+                    <span class="star" data-value="4" role="radio" tabindex="0" aria-checked="false"
+                        aria-label="4 stars">☆</span>
+                    <span class="star" data-value="5" role="radio" tabindex="0" aria-checked="false"
+                        aria-label="5 stars">☆</span>
+                </div>
+
+                <div style="margin-top:20px;">
+                    <textarea id="feedbackInput" class="feedback-input" placeholder="Type your feedback here..."
+                        rows="5"></textarea>
+                </div>
+                <div style="text-align:center;">
+                    <button type="submit" class="submit-btn" id="submitFeedbackBtn">Submit Feedback</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <script type="module" src="./give_feedback.js"></script>
+    <script type="module">
+        // This script handles the header, modal, and notifications.
+        // It is copied from bookAnAppointment.html for consistency.
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+        import { collection, query, where, onSnapshot, orderBy, doc, updateDoc, getDoc, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+        import { auth, db, fetchUserData } from "../../SIGNUP_LOGIN/firebase_config.js";
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const initializePage = async (user) => {
+                const userNameDisplay = document.getElementById('userNameDisplay');
+                const moduleDisplayLink = document.getElementById('moduleDisplayLink');
+                const moduleModal = document.getElementById('moduleModal');
+                const moduleModalCloseBtn = document.getElementById('moduleModalCloseBtn');
+                const logoLink = document.querySelector('.logo a');
+                const logoutLink = document.getElementById('logoutLink');
+                const notificationBadge = document.getElementById('notificationBadge');
+                const notificationDropdown = document.getElementById('notificationDropdown');
+                let notificationListener = null;
+        
+                const userData = await fetchUserData(user.uid);
+                if (userData && userNameDisplay) {
+                    userNameDisplay.textContent = userData.fullname || 'User'; // Set the user's name
+                }
+
+                if (logoLink) logoLink.href = '../client-dashboard/clientDash.html';
+
+                function showModal(modal) { if (modal) modal.classList.remove('hidden'); }
+                function hideModal(modal) { if (modal) modal.classList.add('hidden'); }
+                if (moduleDisplayLink) moduleDisplayLink.addEventListener('click', (e) => { e.preventDefault(); showModal(moduleModal); });
+                if (moduleModalCloseBtn) moduleModalCloseBtn.addEventListener('click', () => hideModal(moduleModal)); 
+                if (moduleModal) moduleModal.addEventListener('click', (e) => { if (e.target === moduleModal) hideModal(moduleModal); });
+        
+                const formatTimestamp = (firestoreTimestamp) => {
+                    if (!firestoreTimestamp || typeof firestoreTimestamp.toDate !== 'function') return 'Unknown Time';
+                    return firestoreTimestamp.toDate().toLocaleString(undefined, {
+                        year: 'numeric', month: 'short', day: 'numeric',
+                        hour: '2-digit', minute: '2-digit', hour12: true
+                    });
+                };
+        
+                const appointmentDetailsModal = document.getElementById("appointmentDetailsModal");
+                const modalPetName = document.getElementById("modalPetName");
+                const modalPetBreed = document.getElementById("modalPetBreed");
+                const modalApptDate = document.getElementById("modalApptDate");
+                const modalApptTime = document.getElementById("modalApptTime");
+                const modalApptServices = document.getElementById("modalApptServices");
+                const modalApptReason = document.getElementById("modalApptReason");
+                const modalBox = document.getElementById("appointmentModalBox");
+
+                function showAppointmentModal(appt) {
+                    modalPetName.textContent = appt.pet?.name || "N/A";
+                    modalPetBreed.textContent = appt.pet?.breed || "N/A";
+                    modalApptDate.textContent = appt.appointment?.date || "N/A";
+                    modalApptTime.textContent = appt.appointment?.startTime || "N/A";
+                    const services = appt.services || appt.appointment?.services;
+                    modalApptServices.textContent = Array.isArray(services) ? services.join(", ") : "N/A";
+                    modalApptReason.textContent = appt.appointment?.reason || "N/A";
+
+                    appointmentDetailsModal.classList.remove("hidden"); 
+                    modalBox.classList.remove("modal-anim-out");
+                    modalBox.classList.add("modal-anim-in");
+                }
+
+                document.getElementById("closeAppointmentDetails").addEventListener("click", () => {
+                    modalBox.classList.remove("modal-anim-in");
+                    modalBox.classList.add("modal-anim-out");
+                    setTimeout(() => { appointmentDetailsModal.classList.add("hidden"); }, 250);
+                });
+
+                async function checkVaccineDueDates(user) {
+                    const today = new Date();
+                    const sevenDaysFromNow = new Date();
+                    sevenDaysFromNow.setDate(today.getDate() + 7);
+
+                    const recentNotifs = new Map();
+                    const aWeekAgo = new Date();
+                    aWeekAgo.setDate(today.getDate() - 7);
+
+                    const notifQuery = query(collection(db, "Notifications"), where("type", "==", "VACCINE_DUE"), where("recipientId", "==", user.uid), where("timestamp", ">", aWeekAgo));
+                    const recentNotifSnapshot = await getDocs(notifQuery);
+                    recentNotifSnapshot.forEach(doc => recentNotifs.set(`${doc.data().petId}_${doc.data().vaccineName}`, true));
+
+                    const petsQuery = query(collection(db, "pets"), where("ownerId", "==", user.uid));
+                    const petsSnapshot = await getDocs(petsQuery);
+                    for (const petDoc of petsSnapshot.docs) {
+                        const petData = petDoc.data();
+                        const vaccines = Array.isArray(petData.records?.vaccination) ? petData.records.vaccination : [];
+                        for (const vaccine of vaccines) {
+                            if (vaccine.nextDue) {
+                                const dueDate = new Date(vaccine.nextDue);
+                                if (dueDate >= today && dueDate <= sevenDaysFromNow && !recentNotifs.has(`${petDoc.id}_${vaccine.vaccine}`)) {
+                                    await addDoc(collection(db, "Notifications"), {
+                                        message: `${petData.petName}'s ${vaccine.vaccine} vaccine is due on ${vaccine.nextDue}.`,
+                                        recipientId: user.uid, read: false, timestamp: serverTimestamp(),
+                                        link: `../appointment booking/bookAnAppointment.html`, type: "VACCINE_DUE",
+                                        petId: petDoc.id, vaccineName: vaccine.vaccine
+                                    });
+                                }
+                            }
+                        }
+                    }
+                }
+
+                async function checkUpcomingAppointments(user) {
+                    const now = new Date();
+                    const fiveDaysFromNow = new Date();
+                    fiveDaysFromNow.setDate(now.getDate() + 5);
+
+                    const recentNotifQuery = query(collection(db, "Notifications"), where("type", "==", "APPOINTMENT_REMINDER"), where("recipientId", "==", user.uid), where("timestamp", ">", new Date(Date.now() - 24 * 60 * 60 * 1000)));
+                    const recentNotifSnapshot = await getDocs(recentNotifQuery);
+                    const sent = new Set(recentNotifSnapshot.docs.map(d => d.data().appointmentId));
+
+                    const appointmentsQuery = query(collection(db, "appointments"), where("ownerId", "==", user.uid), orderBy("appointment.date", "asc"));
+
+                    const appointmentSnapshot = await getDocs(appointmentsQuery);
+                    for (const docSnap of appointmentSnapshot.docs) {
+                        const appt = docSnap.data();
+                        const dateParts = appt.appointment.date.split('-');
+                        const timeParts = appt.appointment.startTime.match(/(\d+):(\d+)/);
+                        const apptDateTime = new Date(dateParts[0], dateParts[1] - 1, dateParts[2], timeParts[1], timeParts[2]);
+                        if (apptDateTime > now && apptDateTime <= fiveDaysFromNow && !sent.has(docSnap.id)) {
+                            const apptString = apptDateTime.toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+                            await addDoc(collection(db, "Notifications"), {
+                                message: `Reminder: ${appt.pet?.name || "your pet"}'s appointment is scheduled on ${apptString}.`,
+                                recipientId: user.uid, read: false, timestamp: serverTimestamp(),
+                                type: "APPOINTMENT_REMINDER", link: "../appointment booking/bookAnAppointment.html", appointmentId: docSnap.id
+                            });
+                        }
+                    }
+                }
+
+                 function renderNotifications(notifications) {
+                    notificationDropdown.innerHTML = `<div class="notification-item-header">Notifications</div>`;
+                    const unreadCount = notifications.filter(n => !n.read).length;
+
+                    if (notifications.length === 0) {
+                        notificationDropdown.insertAdjacentHTML('beforeend', `<div class="notification-item-empty">No notifications.</div>`);
+                    } else {
+                        notifications.forEach(notif => {
+                            const isRead = notif.read;
+                            const item = document.createElement('a');
+                            item.href = notif.link || '#';
+                            item.classList.add('notification-item');
+                            if (!isRead) item.classList.add('unread');
+
+                            if (notif.type === 'VACCINE_DUE') {
+                                item.classList.add('vaccine-due');
+                            }
+
+                            const icon = notif.type === "VACCINE_DUE" ? "💉"
+                                : notif.type === "APPOINTMENT_REMINDER" ? "📅"
+                                : "🔔";
+                            item.innerHTML = `
+                                <div style="display:flex; align-items:flex-start; gap:10px;">
+                                    <span style="font-size:1.2rem;">${icon}</span>
+                                    <div>
+                                        <div style="font-weight:${isRead ? 'normal' : 'bold'};">${notif.message}</div>
+                                        <div style="font-size:0.75rem; opacity:0.8;">${formatTimestamp(notif.timestamp)}</div>
+                                    </div>
+                                </div>
+                            `;
+                            
+                            item.addEventListener('click', async (e) => {
+                                e.preventDefault();
+                                if (!isRead) {
+                                    await updateDoc(doc(db, "Notifications", notif.id), { read: true });
+                                }
+                                if (notif.type === "APPOINTMENT_REMINDER" && notif.appointmentId) {
+                                    const apptSnap = await getDoc(doc(db, "appointments", notif.appointmentId));
+                                    if (apptSnap.exists()) {
+                                        showAppointmentModal(apptSnap.data());
+                                    }
+                                } else if (notif.link) {
+                                    window.location.href = notif.link;
+                                } 
+                            });
+                            notificationDropdown.appendChild(item);
+                        });
+                    }
+                    notificationBadge.textContent = unreadCount;
+                    notificationBadge.style.display = unreadCount > 0 ? 'block' : 'none';
+                }
+
+                checkVaccineDueDates(user);
+                checkUpcomingAppointments(user);
+
+                if (notificationListener) notificationListener();
+                const q = query(collection(db, "Notifications"), where("recipientId", "==", user.uid), orderBy("timestamp", "desc"));
+                notificationListener = onSnapshot(q, (snapshot) => renderNotifications(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))));
+
+                if (logoutLink) logoutLink.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (confirm('Are you sure you want to log out?')) {
+                        if (notificationListener) notificationListener();
+                        signOut(auth).catch((error) => {
+                            console.error('Sign out error:', error);
+                        });
+                    }
+                });
+            };
+
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    initializePage(user);
+                } else {
+                    window.location.href = '../../SIGNUP_LOGIN/login_signup.html';
+                }
+            });
+        });
+    </script>
+
+</body>
+
+</html>

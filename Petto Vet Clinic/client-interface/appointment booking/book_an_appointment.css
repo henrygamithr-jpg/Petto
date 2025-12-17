@@ -1,0 +1,304 @@
+/* Body styles */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #b0d0e0; /* Light blue background matching the screenshot */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Header styles (with hamburger) */
+header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to right, #03045e, #0077b6);
+            /* Dark Blue Gradient */
+            padding: 5px 20px;
+            /* Thinner Header: Reduced vertical padding */
+            /* CHANGES: Set header to be fixed at the top */
+            position: fixed;
+            top: 0;
+            width: 100%;
+            color: white;
+            z-index: 1000;
+        }
+
+        /* Header Left (Logo & Menu) */
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+.hamburger {
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    width: 25px;
+}
+.hamburger span {
+    background: #fff; /* Changed to white for contrast */
+    height: 3px;
+    width: 100%;
+    margin: 4px 0;
+    border-radius: 2px;
+}
+.logo img {
+    width: 150px;
+    height: auto;
+}
+.booking-container {
+    max-width: 900px;
+    margin: 50px auto;
+    background-color: white;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px #2446b5;
+    flex-grow: 1; /* Allows container to fill space */
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #00b7ff;
+    font-size: 2rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+
+label {
+    margin-bottom: 6px;
+    font-weight: bold;
+    color: #333;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="date"],
+input[type="time"],
+textarea,
+select {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-family: inherit;
+    width: 100%;
+    box-sizing: border-box; /* Important for padding/border not breaking width */
+}
+
+textarea {
+    resize: vertical;
+}
+
+button.submit-button { /* Target the main submit button specifically */
+    background-color: #567ef7;
+    color: white;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    margin-top: 10px;
+    transition: background-color 0.3s ease;
+    width: 100%; /* Make button full width */
+    box-sizing: border-box;
+}
+
+button.submit-button:hover {
+    background-color: #009fd6;
+}
+button.submit-button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+
+/* Responsive Row Layout */
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 20px; /* Add margin to separate rows */
+}
+
+.column {
+    flex: 1 1 45%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Dropdown menu styles */
+.dropdown {
+    display: none;
+    flex-direction: column;
+    position: absolute;
+    top: 35px; /* position below hamburger */
+    left: 0;
+    background-color: #0181b4;
+    padding: 10px;
+    border-radius: 5px;
+    min-width: 150px;
+    z-index: 10;
+}
+.dropdown a {
+    color: white;
+    text-decoration: none;
+    padding: 8px 0;
+}
+.menu-container:hover .dropdown,
+.menu-container:focus-within .dropdown {
+    display: flex;
+}
+
+/* Right side nav */
+.header-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+
+        /* --- Icon Overrides (to make them plain white/borderless) --- */
+        .header-right a {
+            width: auto !important;
+            height: auto !important;
+            background: none !important;
+            border: none !important;
+            border-radius: 0 !important;
+            padding: 0 !important;
+            margin: 0 10px !important;
+            display: inline-block !important;
+            transition: none !important;
+        }
+
+/* Main container (content only, no sidebar) */
+.main-container {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    padding: 0; /* Removed padding here, moved to booking-container */
+}
+.content {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+}
+h2 {
+    margin-bottom: 10px;
+}
+
+/* Custom Panel and Input Styling */
+.owner-info-panel, .pet-selection-panel {
+    background-color: #f0f8ff; /* Light, calming blue */
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    margin-bottom: 20px;
+}
+.owner-info-panel h3 {
+    font-size: 1.25rem;
+    color: #2446b5;
+    margin-top: 0;
+    margin-bottom: 15px;
+}
+.readonly-input {
+    background-color: #e6e6fa; /* Lighter background for read-only */
+    cursor: not-allowed;
+}
+
+/* Checkbox group styling */
+.service-options-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 15px;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+.service-label {
+    display: flex;
+    align-items: center;
+}
+.service-checkbox {
+    margin-right: 8px;
+    /* Custom color for checkbox */
+    accent-color: #567ef7; 
+}
+
+/* NEW: Style for the Register Pet Link as a button */
+.register-pet-container {
+    margin-bottom: 20px;
+    /* Remove default flex-direction: column behavior from .form-group for this specific container */
+    display: block; 
+}
+.register-pet-button {
+    /* Style the <a> tag to look like a secondary button */
+    display: block; /* Make it full width */
+    width: 100%;
+    text-align: center;
+    padding: 10px 15px;
+    background-color: #e0f0ff; /* Very light blue */
+    color: #567ef7; /* Primary brand color */
+    border: 1px solid #567ef7;
+    border-radius: 8px;
+    text-decoration: none; /* Remove underline */
+    font-weight: bold;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    box-sizing: border-box;
+}
+.register-pet-button:hover {
+    background-color: #567ef7;
+    color: white;
+}
+
+
+@media(max-width: 768px) {
+            header {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .header-center {
+                display: none;
+                order: -1;
+                width: 100%;
+                margin-bottom: 10px;
+                text-align: left;
+                font-size: 1.2rem;
+            }
+
+            .header-left {
+                width: 50%;
+                justify-content: flex-start;
+            }
+
+            .header-right {
+                width: 50%;
+                justify-content: flex-end;
+                gap: 10px;
+            }
+    .dropdown {
+        top: 45px;
+        left: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    .column {
+        flex: 1 1 100%;
+    }
+
+    .booking-container {
+        padding: 25px;
+        margin: 20px;
+    }
+}

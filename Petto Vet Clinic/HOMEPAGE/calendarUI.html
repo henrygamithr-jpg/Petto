@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Petto Veterinary Clinic — Appointment Calendar</title>
+  <style>
+    /* === GENERAL LAYOUT === */
+    body {
+      margin: 0;
+      font-family: "Poppins", Arial, sans-serif;
+      background: #e7f0ff;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      color: #333;
+    }
+
+    /* === HEADER === */
+    header {
+      background: linear-gradient(to right, #598bff, #3050b5);
+      color: white;
+      padding: 10px 20px;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .logo img {
+      width: 130px;
+    }
+    .header-center {
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+    .header-right a {
+      color: white;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+    .header-right a:hover {
+      text-decoration: underline;
+    }
+
+    /* === DROPDOWN MENU === */
+    .menu-container {
+      position: relative;
+    }
+    .hamburger {
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      width: 25px;
+    }
+    .hamburger span {
+      background: white;
+      height: 3px;
+      width: 100%;
+      margin: 3px 0;
+      border-radius: 3px;
+    }
+    .dropdown {
+      display: none;
+      position: absolute;
+      top: 35px;
+      left: 0;
+      background: white;
+      color: #000;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      padding: 10px;
+      min-width: 150px;
+    }
+    .dropdown a {
+      display: block;
+      text-decoration: none;
+      color: #333;
+      padding: 6px 10px;
+      border-radius: 4px;
+    }
+    .dropdown a:hover {
+      background: #e7f0ff;
+    }
+    .menu-container:hover .dropdown {
+      display: block;
+    }
+
+    /* === CALENDAR CARD === */
+    .calendar-wrapper {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      padding: 30px 10px;
+    }
+    .calendar-card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      width: 90%;
+      max-width: 1000px;
+      padding: 20px 30px;
+      transition: 0.3s ease;
+    }
+    .calendar-card:hover {
+      transform: translateY(-3px);
+    }
+
+    /* === CALENDAR HEADER === */
+    .calendar-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .month-selector {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #aaa;
+      font-size: 1rem;
+      background: #fdfdfd;
+      cursor: pointer;
+    }
+    #calendar-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #3050b5;
+      text-align: center;
+    }
+
+    /* === TABLE === */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th {
+      background: #3050b5;
+      color: white;
+      padding: 10px 0;
+    }
+    td {
+      border: 1px solid #ccc;
+      text-align: center;
+      height: 80px;
+      width: 14.28%;
+      transition: 0.3s;
+    }
+    td.empty {
+      background-color: #f3f3f3;
+    }
+    td button {
+      background: none;
+      border: none;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: 0.2s;
+      color: #333;
+    }
+    td button:hover {
+      background: #598bff;
+      color: white;
+      border-radius: 8px;
+    }
+    .has-appointment {
+      background: #d8f3dc;
+      border: 2px solid #2d6a4f;
+      border-radius: 8px;
+    }
+
+    /* === FOOTER === */
+    .footer {
+      text-align: center;
+      padding: 10px;
+      background: #3050b5;
+      color: white;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      font-size: 0.9rem;
+      box-shadow: 0 -2px 8px rgba(0,0,0,0.2);
+    }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 700px) {
+      .calendar-card {
+        padding: 15px;
+      }
+      th, td {
+        font-size: 0.8rem;
+        height: 60px;
+      }
+      .month-selector {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ===== HEADER ===== -->
+  <header>
+    <div class="header-container">
+      <div class="header-left">
+        <div class="menu-container" tabindex="0">
+          <div class="hamburger" aria-label="Menu" role="button" tabindex="0">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <div class="dropdown">
+            <a href="#">User Name</a>
+            <a href="#">Modules</a>
+            <a href="#">Settings</a>
+            <a href="#">Log Out</a>
+          </div>
+        </div>
+        <div class="logo">
+          <img src="../../../../PHOTOS/headerLogo.png" alt="Petto Logo" />
+        </div>
+      </div>
+      <div class="header-center">Appointments Calendar</div>
+      <div class="header-right">
+        <a href="#">Profile</a>
+        <a href="#">Settings</a>
+        <a href="#">Notification</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== MAIN CALENDAR CARD ===== -->
+  <main class="calendar-wrapper">
+    <section class="calendar-card">
+      <div class="calendar-header">
+        <div class="month-selector">
+          <label for="month">Month:</label>
+          <select id="month" name="month"></select>
+          <label for="year">Year:</label>
+          <select id="year" name="year"></select>
+        </div>
+        <h2 id="calendar-title"></h2>
+      </div>
+
+      <div class="calendar-body">
+        <table id="calendar-table">
+          <thead>
+            <tr>
+              <th>Sun</th>
+              <th>Mon</th>
+              <th>Tue</th>
+              <th>Wed</th>
+              <th>Thu</th>
+              <th>Fri</th>
+              <th>Sat</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© 2025 Petto Veterinary Clinic | All rights reserved.</p>
+  </footer>
+
+  <!-- ===== FIREBASE SCRIPT ===== -->
+  <script type="module">
+    import { db } from "../../../SIGNUP_LOGIN/firebase_config.js";
+    import { collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+    const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    const monthSelect = document.getElementById('month');
+    const yearSelect = document.getElementById('year');
+    const calendarTitle = document.getElementById('calendar-title');
+    const calendarBody = document.querySelector('#calendar-table tbody');
+
+    months.forEach((m, i) => {
+        const option = document.createElement('option');
+        option.value = i;
+        option.textContent = m;
+        monthSelect.appendChild(option);
+    });
+
+    for (let y = 2020; y <= 2040; y++) {
+        const option = document.createElement('option');
+        option.value = y;
+        option.textContent = y;
+        yearSelect.appendChild(option);
+    }
+
+    const fetchAppointmentsForMonth = async (month, year) => {
+        const startDate = `${year}-${String(month + 1).padStart(2, '0')}-01`;
+        const endDate = `${year}-${String(month + 1).padStart(2, '0')}-${new Date(year, month + 1, 0).getDate()}`;
+        const q = query(collection(db, "appointments"), 
+            where("appointment.date", ">=", startDate),
+            where("appointment.date", "<=", endDate)
+        );
+        const querySnapshot = await getDocs(q);
+        const bookedDates = new Set();
+        querySnapshot.forEach((doc) => {
+            const date = doc.data().appointment.date;
+            const status = doc.data().appointment.status;
+            if (status !== 'Arrived' && status !== 'Finished' && status !== 'Canceled') {
+                bookedDates.add(date.slice(8, 10));
+            }
+        });
+        return bookedDates;
+    };
+
+    async function generateCalendar(month, year) {
+        calendarBody.innerHTML = '';
+        calendarTitle.textContent = `${months[month]} ${year}`;
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        let date = 1;
+        const bookedDates = await fetchAppointmentsForMonth(month, year);
+
+        for (let i = 0; i < 6; i++) {
+            const row = document.createElement('tr');
+            for (let j = 0; j < 7; j++) {
+                if (i === 0 && j < firstDay) {
+                    row.appendChild(document.createElement('td'));
+                } else if (date > daysInMonth) {
+                    row.appendChild(document.createElement('td'));
+                } else {
+                    const cell = document.createElement('td');
+                    const btn = document.createElement('button');
+                    btn.textContent = date;
+                    const currentDate = date;
+                    const formattedDay = String(currentDate).padStart(2, '0');
+                    if (bookedDates.has(formattedDay)) {
+                        cell.classList.add('has-appointment');
+                    }
+                    btn.addEventListener('click', () => {
+                        const selectedDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(currentDate).padStart(2, '0')}`;
+                        window.location.href = `bookedAppointments.html?date=${selectedDate}`;
+                    });
+                    cell.appendChild(btn);
+                    row.appendChild(cell);
+                    date++;
+                }
+            }
+            calendarBody.appendChild(row);
+        }
+    }
+
+    const today = new Date();
+    monthSelect.value = today.getMonth();
+    yearSelect.value = today.getFullYear();
+    generateCalendar(today.getMonth(), today.getFullYear());
+    monthSelect.addEventListener('change', () => {
+        generateCalendar(parseInt(monthSelect.value), parseInt(yearSelect.value));
+    });
+    yearSelect.addEventListener('change', () => {
+        generateCalendar(parseInt(monthSelect.value), parseInt(yearSelect.value));
+    });
+  </script>
+</body>
+</html>

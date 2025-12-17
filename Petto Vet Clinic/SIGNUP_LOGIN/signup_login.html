@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In / Sign Up</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+    /* Neumorphic Color Palette - Updated to Deep Ocean Blues */
+    :root {
+      --bg-color: #caf0f8;
+      /* Lightest blue for the main background */
+      --light-shadow: #90e0ef;
+      /* Lighter blue for highlights/white shadow */
+      --dark-shadow: #0077b6;
+      /* Mid blue for dark shadows/depth */
+      --primary-blue: #03045e;
+      /* Deepest blue for primary buttons and text emphasis */
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--bg-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ---------------------------------------------------- */
+    /* ADJUSTED CONTAINER SIZE */
+    /* ---------------------------------------------------- */
+    .container {
+      position: relative;
+      /* ADJUSTED: Reduced from 900px to 800px */
+      width: 800px;
+      /* ADJUSTED: Reduced from 550px to 500px */
+      height: 500px;
+      background-color: var(--bg-color);
+      border-radius: 20px;
+      box-shadow: 10px 10px 20px var(--dark-shadow), -10px -10px 20px var(--light-shadow);
+      display: flex;
+      overflow: hidden;
+      border: 1px solid var(--light-shadow);
+    }
+
+    /* ---------------------------------------------------- */
+    /* ADJUSTED FORM CONTAINERS & SLIDING */
+    /* ---------------------------------------------------- */
+    .form-container {
+      width: 65%;
+      /* 65% of 800px = 520px */
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      /* ADJUSTED: Reduced padding slightly */
+      padding: 30px;
+      box-sizing: border-box;
+      transition: transform 0.6s ease-in-out;
+      position: absolute;
+      top: 0;
+      right: 0;
+      z-index: 1;
+      background-color: #fff;
+    }
+
+    .overlay-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 35%;
+      /* 35% of 800px = 280px */
+      height: 100%;
+      overflow: hidden;
+      transition: transform 0.6s ease-in-out;
+      z-index: 10;
+    }
+
+    .overlay {
+      background: linear-gradient(to right, #00b4d8, var(--primary-blue));
+      color: #ffffff;
+      position: relative;
+      left: 0;
+      height: 100%;
+      width: 200%;
+      transition: transform 0.6s ease-in-out;
+      display: flex;
+    }
+
+    .overlay-panel {
+      width: 50%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 0 20px;
+      text-align: center;
+    }
+
+    /* Slide mechanics are based on percentages, so they work automatically */
+    .container.active .form-container {
+      transform: translateX(-100%);
+    }
+
+    .container.active .overlay-container {
+      transform: translateX(186%);
+      /* 65% / 35% * 100 = 185.7... */
+    }
+
+    .container.active .overlay {
+      transform: translateX(-50%);
+    }
+
+    /* Specific adjustments for Sign In form */
+    #sign-in-form {
+      position: absolute;
+      background-color: #fff;
+      left: 0;
+      /* ADJUSTED: Reduced padding to match form-container */
+      padding: 30px;
+      width: 65%;
+      height: 100%;
+      transform: translateX(-100%);
+      transition: transform 0.6s ease-in-out;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container.active #sign-in-form {
+      transform: translateX(0);
+      z-index: 10;
+    }
+
+    /* ---------------------------------------------------- */
+    /* CONTENT ADJUSTMENTS */
+    /* ---------------------------------------------------- */
+    h1 {
+      font-weight: 700;
+      margin: 0 0 10px;
+      font-size: 22px;
+      /* Slightly reduced */
+      color: var(--primary-blue);
+    }
+
+    .overlay h2 {
+      font-weight: 700;
+      font-size: 24px;
+      /* Slightly reduced */
+      margin-bottom: 15px;
+    }
+
+    p {
+      /* ADJUSTED: Smaller font and less vertical margin */
+      font-size: 13px;
+      font-weight: 300;
+      line-height: 18px;
+      letter-spacing: 0.5px;
+      margin: 10px 0 15px;
+      text-align: center;
+    }
+
+    .overlay-panel p {
+      font-weight: 400;
+      font-size: 14px;
+      /* Slightly reduced */
+      line-height: 20px;
+      text-align: center;
+    }
+
+    form {
+      background-color: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      /* ADJUSTED: Reduced maximum form width */
+      max-width: 320px;
+      padding: 0 15px;
+      box-sizing: border-box;
+    }
+
+    input {
+      background-color: var(--bg-color);
+      border: none;
+      padding: 12px 15px;
+      /* Reduced padding slightly */
+      margin: 7px 0;
+      /* Reduced margin slightly */
+      width: 100%;
+      border-radius: 12px;
+      box-sizing: border-box;
+      color: var(--primary-blue);
+      box-shadow: inset 5px 5px 10px var(--dark-shadow), inset -5px -5px 10px var(--light-shadow);
+      transition: box-shadow 0.3s ease-in-out, background-color 0.3s;
+    }
+
+    input::placeholder {
+      color: var(--dark-shadow);
+      opacity: 0.6;
+    }
+
+    input:focus {
+      outline: none;
+      background-color: #ffffff;
+      box-shadow: inset 3px 3px 6px var(--dark-shadow), inset -3px -3px 6px var(--light-shadow);
+    }
+
+    .button-primary {
+      border-radius: 20px;
+      border: 1px solid var(--primary-blue);
+      background-color: var(--primary-blue);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 10px 40px;
+      /* Reduced padding slightly */
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: transform 0.1s ease-in, box-shadow 0.3s, background-color 0.3s;
+      cursor: pointer;
+      margin-top: 15px;
+      /* Reduced margin */
+      box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.2);
+      position: relative;
+      /* Needed for spinner positioning */
+      overflow: hidden;
+      /* To contain the absolute spinner */
+    }
+
+    .button-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.3);
+      opacity: 0.9;
+    }
+
+    .button-primary:active {
+      transform: translateY(0);
+      box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .ghost {
+      background-color: transparent;
+      border-color: #ffffff;
+      box-shadow: none;
+    }
+
+    .ghost:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      transform: none;
+      box-shadow: none;
+    }
+
+    @keyframes rotate {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* --- LOADING SPINNER STYLES (MODIFIED) --- */
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .spinner {
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top: 3px solid #fff;
+      /* White spinner line */
+      border-radius: 50%;
+      width: 16px;
+      height: 16px;
+      animation: spin 1s linear infinite;
+    }
+
+    .spinner-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      visibility: hidden;
+      /* Start hidden */
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    /* Style for the button while loading */
+    .button-primary.loading {
+      /* Soften the color and make it look disabled */
+      background-color: #0077b6;
+      /* Mid blue from your palette */
+      border-color: #0077b6;
+      /* Crucial for preventing multiple clicks */
+      pointer-events: none;
+      cursor: default;
+      /* Reset the hover effects */
+      transform: none !important;
+      box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .button-primary.loading .button-text {
+      visibility: hidden;
+      opacity: 0;
+      transition: visibility 0s, opacity 0.3s;
+    }
+
+    .button-primary.loading .spinner-container {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    /* Adjustments for Clock Icon */
+    .image-placeholder {
+      width: 100px;
+      /* Reduced from 120px */
+      height: 100px;
+      /* Reduced from 120px */
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.2);
+      margin-bottom: 15px;
+      border: 3px solid rgba(255, 255, 255, 0.4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .clock-face {
+      width: 70px;
+      /* Reduced from 80px */
+      height: 70px;
+      /* Reduced from 80px */
+      border-radius: 50%;
+      border: 3px solid #fff;
+      position: relative;
+    }
+
+    .hand {
+      position: absolute;
+      background-color: #fff;
+      transform-origin: bottom center;
+    }
+
+    .hour-hand {
+      width: 4px;
+      height: 20px;
+      /* Reduced from 25px */
+      top: 25%;
+      left: calc(50% - 2px);
+      transform: rotate(0deg);
+      animation: rotate 12s linear infinite;
+    }
+
+    .minute-hand {
+      width: 3px;
+      height: 30px;
+      /* Reduced from 38px */
+      top: 10%;
+      left: calc(50% - 1.5px);
+      transform: rotate(0deg);
+      animation: rotate 3s linear infinite;
+    }
+
+    #sign-up-form-content {
+      z-index: 10;
+    }
+
+    .container.active #sign-up-form-content {
+      z-index: 1;
+      transform: translateX(100%);
+    }
+
+    .forgot-password {
+      color: var(--primary-blue);
+      font-size: 13px;
+      /* Reduced font size */
+      text-decoration: none;
+      margin: 10px 0;
+      /* Reduced margin */
+    }
+
+    .forgot-password:hover {
+      text-decoration: underline;
+    }
+
+    #message,
+    #login-message {
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 6px;
+      text-align: center;
+      font-weight: bold;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.3s;
+      font-size: 0.9rem;
+      /* Reduced font size */
+      width: 100%;
+      box-sizing: border-box;
+      box-shadow: 4px 4px 8px var(--dark-shadow), -4px -4px 8px var(--light-shadow);
+    }
+
+    #message.success,
+    #login-message.success {
+      background-color: #d8f5e1;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+      opacity: 1;
+      display: block;
+    }
+
+    #message.error,
+    #login-message.error {
+      background-color: #fce0e3;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+      opacity: 1;
+      display: block;
+    }
+
+    #message.info,
+    #login-message.info {
+      background-color: #fffae8;
+      color: #4a5568;
+      border: 1px solid #f6e05e;
+      opacity: 1;
+      display: block;
+    }
+
+    /* --- MOBILE-ONLY SWITCH --- */
+    .mobile-switch {
+      display: none; /* Hidden by default on desktop */
+      margin-top: 20px;
+      font-size: 14px;
+    }
+
+    .mobile-switch a {
+      color: var(--primary-blue);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    .auth-controls {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    #signOut-button {
+      padding: 8px 15px !important;
+      margin: 0 !important;
+      font-size: 10px !important;
+    }
+
+    .user-id-display {
+      font-size: 10px;
+      color: var(--primary-blue);
+      padding: 5px 10px;
+      border-radius: 5px;
+      background-color: var(--bg-color);
+      max-width: 250px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      display: none;
+      box-shadow: 2px 2px 4px var(--dark-shadow), -2px -2px 4px var(--light-shadow);
+    }
+
+    .user-id-display.visible {
+      display: block;
+    }
+
+    /* ---------------------------------------------------- */
+    /* MOBILE ADJUSTMENTS (Ensures good experience on small screens) */
+    /* ---------------------------------------------------- */
+    @media (max-width: 850px) {
+      .container {
+        width: 90%;
+        max-width: 400px;
+        height: auto;
+        flex-direction: column;
+        margin: 20px;
+        box-shadow: 5px 5px 10px var(--dark-shadow), -5px -5px 10px var(--light-shadow);
+      }
+
+      .form-container,
+      .overlay-container,
+      #sign-in-form {
+        width: 100% !important;
+        height: auto;
+        position: relative;
+        transform: none !important;
+        transition: none;
+      }
+
+      .overlay-container {
+        display: none;
+      }
+      
+      /* Show the mobile switch links */
+      .mobile-switch {
+        display: block;
+      }
+
+      .container.active #sign-in-form {
+        display: flex;
+      }
+
+      .container:not(.active) #sign-in-form {
+        order: 2;
+      }
+
+      .container.active #sign-up-form-content {
+        display: none;
+      }
+
+      .container.active #sign-up-form-content {
+        display: none;
+      }
+
+      #sign-in-form,
+      #sign-up-form-content {
+        position: relative;
+        top: auto;
+        left: auto;
+        right: auto;
+        width: 100%;
+        padding: 20px;
+        display: flex;
+      }
+
+      .auth-controls {
+        position: relative;
+        bottom: auto;
+        margin-top: 15px;
+        margin-bottom: 5px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container" id="main-container">
+
+    <div class="form-container" id="sign-up-form-content">
+      <h1 class="text-center">Create Account</h1>
+
+      <p>Enter your patient details for registration</p>
+
+      <form id="patient-signup-form">
+        <input type="text" id="fullname" placeholder="Full Name" required />
+        <input type="email" id="email" placeholder="Email (@gmail.com only)" required />
+        <input type="text" id="phoneNum" placeholder="Phone Number" required />
+        <input type="text" id="username" placeholder="Username" required />
+        <input type="password" id="password" placeholder="Password (min 6 chars)" required minlength="6" />
+        <input type="password" id="confirmPass" placeholder="Confirm Password" required minlength="6" />
+
+        <button class="button-primary" type="submit" id="signup-button-submit">
+          <span class="button-text">Sign Up</span>
+          <span class="spinner-container">
+            <div class="spinner"></div>
+          </span>
+        </button>
+        <div id="message"></div>
+        <!-- Mobile-only switch to Sign In -->
+        <p class="mobile-switch">
+          Already have an account? <a href="#" id="mobile-signIn-switch">Sign In</a>
+        </p>
+      </form>
+    </div>
+
+    <div id="sign-in-form">
+      <h1 class="text-center">Sign in to Petto</h1>
+
+      <p>Use your account credentials</p>
+
+      <form id="login-form">
+        <input type="email" id="login_email" placeholder="Email" required />
+        <input type="password" id="login_password" placeholder="Password" required />
+        <a href="#" class="forgot-password">Forgot your password?</a>
+
+        <button class="button-primary" type="submit" id="signin-button-submit">
+          <span class="button-text">Sign In</span>
+          <span class="spinner-container">
+            <div class="spinner"></div>
+          </span>
+        </button>
+        <div id="login-message"></div>
+        <!-- Mobile-only switch to Sign Up -->
+        <p class="mobile-switch">
+          Don't have an account? <a href="#" id="mobile-signUp-switch">Sign Up</a>
+        </p>
+      </form>
+    </div>
+
+
+    <div class="overlay-container">
+      <div class="overlay">
+        <div class="overlay-panel overlay-left" id="welcome-back-panel">
+          <div class="image-placeholder">
+            <div class="clock-face">
+              <div class="hand hour-hand"></div>
+              <div class="hand minute-hand"></div>
+            </div>
+          </div>
+          <h2>Welcome Back!</h2>
+          <p>To keep connected with us please login with your personal info</p>
+          <button class="button-primary ghost" id="signIn-switch">Sign In</button>
+        </div>
+
+        <div class="overlay-panel overlay-right" id="hello-friend-panel">
+          <div class="image-placeholder">
+            <div class="clock-face">
+              <div class="hand hour-hand"></div>
+              <div class="hand minute-hand"></div>
+            </div>
+          </div>
+          <h2>Hello Friend!</h2>
+          <p>Enter your personal details and start journey with us</p>
+          <button class="button-primary ghost" id="signUp-switch">Sign Up</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const mainContainer = document.getElementById('main-container');
+    const signInSwitch = document.getElementById('signIn-switch');
+    const signUpSwitch = document.getElementById('signUp-switch');
+    const messageDiv = document.getElementById('message');
+    const loginMessageDiv = document.getElementById('login-message');
+    
+    // Mobile switch links
+    const mobileSignInSwitch = document.getElementById('mobile-signIn-switch');
+    const mobileSignUpSwitch = document.getElementById('mobile-signUp-switch');
+
+    const signUpForm = document.getElementById('patient-signup-form');
+    const signInForm = document.getElementById('login-form');
+    const signUpButton = document.getElementById('signup-button-submit');
+    const signInButton = document.getElementById('signin-button-submit');
+
+    // Function to clear status messages
+    const clearMessages = () => {
+      messageDiv.textContent = '';
+      messageDiv.className = '';
+      loginMessageDiv.textContent = '';
+      loginMessageDiv.className = '';
+    };
+
+    // Function to toggle the loading state on a button
+    const handleLoading = (buttonElement, isLoading) => {
+      if (isLoading) {
+        buttonElement.classList.add('loading');
+      } else {
+        buttonElement.classList.remove('loading');
+      }
+    };
+
+    // --- View Switch Logic ---
+    // Desktop switches
+    signInSwitch.addEventListener('click', () => {
+      mainContainer.classList.add('active');
+      clearMessages();
+    });
+
+    signUpSwitch.addEventListener('click', () => {
+      mainContainer.classList.remove('active');
+      clearMessages();
+    });
+
+    // Mobile switches
+    mobileSignInSwitch.addEventListener('click', (e) => {
+      e.preventDefault(); // Prevent link from navigating
+      mainContainer.classList.add('active');
+      clearMessages();
+    });
+
+    mobileSignUpSwitch.addEventListener('click', (e) => {
+      e.preventDefault(); // Prevent link from navigating
+      mainContainer.classList.remove('active');
+      clearMessages();
+    });
+
+    // The form submission logic is now handled by the imported modules:
+    // - 'patient_register.js' for the sign-up form
+    // - 'login.js' for the sign-in form
+    // This inline script will only manage the UI switching.
+  </script>
+  <script type="module" src="patient_register.js"></script>
+  <script type="module" src="login.js"></script>
+</body>
+
+</html>

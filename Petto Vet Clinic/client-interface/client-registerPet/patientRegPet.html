@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register Pet</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+ * {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+    <style>
+        /* --- NEW CSS RULES TO REPLACE TAILWIND --- */
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr; /* Default to 1 column */
+        gap: 0 1.5rem; /* 0 for rows, 1.5rem for columns */
+    }
+
+    @media (min-width: 768px) { /* md: breakpoint */
+        .form-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2 columns on medium screens */
+        }
+    }
+
+    .required-asterisk {
+        color: #ef4444; /* red-500 */
+    }
+
+
+    /* --- CSS Variables for Neumorphic Blue Palette (Improved Maintainability) --- */
+    :root {
+        --navy: #03045e;
+        /* Darkest Blue - Text/Primary */
+        --dark-blue: #0077b6;
+        /* Dark Blue - Accents/Shadows */
+        --primary-blue: #00b4d8;
+        /* Main Blue - Highlight/Header */
+        --cyan: #90e0ef;
+        /* Medium Cyan - Success BG/Shadows */
+        --light-cyan: #caf0f8;
+        /* Light Cyan - Body/Button Background */
+        --very-light-blue: #e9f7ff;
+        /* Very Light Blue - Input Background */
+        --white: #ffffff;
+    }
+        /* RESET AND BASE STYLES */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+        .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 320px;
+            max-height: 420px;
+            overflow-y: auto;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 16px;
+            padding: 12px 0;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            z-index: 99999;
+        }
+
+        .notification-dropdown::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .notification-dropdown::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 10px;
+        }
+
+        .notification-item-header {
+            padding: 12px 18px;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(0, 70, 140, 0.824);
+            backdrop-filter: blur(20px);
+            border-radius: 12px 12px 0 0;
+        }
+
+        .notification-item {
+            display: block;
+            padding: 14px 18px;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 12px;
+            margin: 6px 10px;
+            transition: background 0.25s ease, transform 0.15s ease;
+            cursor: pointer;
+        }
+
+        .notification-item:hover {
+            background: rgba(255, 255, 255, 0.55);
+            transform: scale(1.02);
+        }
+
+        .notification-item div:first-child {
+            color: #03396c;
+            font-size: 0.95rem;
+            line-height: 1.3;
+        }
+
+        .notification-item div:last-child {
+            margin-top: 5px;
+            font-size: 0.75rem;
+            color: #003459;
+            opacity: 0.7;
+        }
+
+        .notification-item.unread {
+            background-color: #b0e9f4;
+            color: #03045e;
+            box-shadow: inset 0 0 5px rgba(3, 4, 94, 0.5);
+        }
+
+        .notification-item.unread:hover {
+            background-color: #90e0ef;
+        }
+
+        .notification-item-empty {
+            padding: 18px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: white;
+            opacity: 0.8;
+        }
+
+        /* --- MODAL STYLES --- */
+        .frost-modal {
+            background: rgba(255, 255, 255, 0.217);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        @keyframes cutePopInFinal {
+            0% { opacity: 0; transform: scale(0.7); }
+            60% { opacity: 1; transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .modal-anim-in { animation: cutePopInFinal 0.35s ease-out forwards; }
+
+        @keyframes cutePopOutFinal {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.7); }
+        }
+        .modal-anim-out { animation: cutePopOutFinal 0.25s ease-in forwards; }
+
+        #appointmentDetailsModal {
+            position: fixed;
+            top: 0; right: 0; bottom: 0; left: 0;
+            background-color: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+
+        #appointmentDetailsModal.hidden { display: none; }
+
+        #appointmentModalBox {
+            position: relative;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            width: 91.666667%;
+            max-width: 32rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Module Modal */
+        #moduleModal {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 50;
+        }
+
+        #moduleModal.hidden {
+            display: none;
+        }
+
+        #moduleModal .modal-content {
+            background-color: #fff;
+            border-radius: 0.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+                0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            width: 100%;
+            max-width: 42rem;
+            padding: 1.5rem;
+            transform: scale(0.95);
+        }
+
+        #moduleModal .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        #moduleModal .modal-title {
+            font-size: 1.5rem;
+            line-height: 2rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        #moduleModal #moduleModalCloseBtn {
+            color: #6b7280;
+            font-size: 1.5rem;
+            line-height: 2rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        #moduleModal #moduleModalCloseBtn:hover {
+            color: #1f2937;
+        }
+
+        #moduleModal .module-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        @media (min-width: 640px) {
+            #moduleModal .module-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 1024px) {
+            #moduleModal .module-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        .module-btn {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.2s, transform 0.1s;
+            text-decoration: none;
+        }
+        .module-btn:hover { transform: translateY(-2px); }
+
+        .module-btn p {
+            font-size: 1.2rem;
+        }
+
+        /* Appointment Details Modal */
+        #appointmentDetailsModal {
+            position: fixed;
+            top: 0; right: 0; bottom: 0; left: 0;
+            background-color: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+
+        #appointmentDetailsModal.hidden {
+            display: none;
+        }
+
+        #appointmentModalBox {
+            position: relative;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            width: 91.666667%;
+            max-width: 32rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        #appointmentModalBox h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #1e3a8a;
+            text-align: center;
+        }
+
+        #appointmentModalBox .details-container {
+            color: #1f2937;
+            font-size: 1.125rem;
+        }
+
+        #appointmentModalBox .close-btn-container {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        #closeAppointmentDetails {
+            padding: 0.5rem 1.5rem;
+            background-color: #1d4ed8;
+            color: white;
+            border-radius: 0.75rem;
+            cursor: pointer;
+        }
+
+        /* Module button colors */
+        .module-btn.bg-blue {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .module-btn.bg-blue:hover {
+            background-color: #bfdbfe;
+        }
+
+        .module-btn.bg-green {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .module-btn.bg-green:hover {
+            background-color: #a7f3d0;
+        }
+
+        .module-btn.bg-purple {
+            background-color: #e9d5ff;
+            color: #5b21b6;
+        }
+
+        .module-btn.bg-purple:hover {
+            background-color: #d8b4fe;
+        }
+
+        .module-btn.bg-yellow {
+            background-color: #fef08a;
+            color: #854d0e;
+        }
+
+        .module-btn.bg-yellow:hover {
+            background-color: #fde047;
+        }
+
+        .module-btn.bg-indigo {
+            background-color: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .module-btn.bg-indigo:hover {
+            background-color: #c7d2fe;
+        }
+
+        .module-btn.bg-red {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .module-btn.bg-red:hover {
+            background-color: #fecaca;
+        }
+
+        /* --- HEADER STYLES (from bookAnAppointment.html) --- */
+        body {
+            /* Light blue/white gradient background to match the design */
+        background: linear-gradient(180deg, #f0f8ff 0%, #b0d0e0 100%);
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        /* Thinner Header: Reduced padding-top */
+        padding-top: 50px;
+        }
+        
+        .font-bold {
+            font-weight: 700;
+        }
+
+        .notification-badge {
+            position: absolute; top: -5px; right: 5px; background-color: red; color: white;
+            border-radius: 50%; width: 18px; height: 18px; font-size: 12px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .notification-badge[style*="display: none;"] {
+            display: none !important;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to right, #03045e, #0077b6);
+            padding: 10px 20px;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            color: white;
+            z-index: 1000;
+            height: 40px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .header-right {
+            justify-content: flex-end;
+        }
+        .header-center {
+            font-weight: 600;
+            font-size: 1.4rem;
+            text-align: center;
+        }
+        .menu-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .menu-container:focus,
+        .menu-container:hover {
+            background-color: rgba(202, 240, 248, 0.2);
+            outline: none;
+        }
+        .hamburger {
+            display: flex;
+            flex-direction: column;
+            width: 25px;
+            height: 20px;
+            justify-content: space-between;
+        }
+        .hamburger span {
+            background: #ffffff;
+            height: 3px;
+            width: 100%;
+            border-radius: 2px;
+        }
+        .logo img {
+            width: 100px;
+            height: auto;
+            border-radius: 4px;
+        }
+        .dropdown { 
+            display: none; 
+            flex-direction: column; 
+            position: absolute; 
+            top: 100%; 
+            left: 0; 
+            background-color: #0077b6; 
+            padding: 10px 0; 
+            border-radius: 5px; 
+            min-width: 180px; 
+            z-index: 1000; 
+            box-shadow: 0 5px 15px rgba(3, 4, 94, 0.3);
+        }
+        .dropdown a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            transition: background-color 0.2s;
+        }
+        .dropdown a:hover {
+            background-color: #03045e;
+        }
+        .menu-container:hover .dropdown, .menu-container:focus-within .dropdown { display: flex; }
+        .header-right a, .notification-icon { 
+            border-radius: 0 !important;
+            width: auto !important; 
+            height: auto !important; 
+            background: none !important; 
+            border: none !important; 
+            padding: 0 !important; 
+            margin: 0 10px !important; 
+            display: inline-block !important;
+            transition: none !important;
+        }
+        .header-right a:hover, .header-right a:focus, .notification-icon:hover, .notification-icon:focus, .notification-container:hover .notification-icon {
+            background: none !important;
+            color: white !important;
+            box-shadow: none !important;
+            transform: none !important;
+            opacity: 1 !important;
+            outline: none !important;
+        }
+        .notification-container:hover .notification-dropdown,
+        .notification-container:focus-within .notification-dropdown {
+            display: block !important;
+        }
+        .header-right a svg,
+        .notification-icon svg {
+            stroke: white !important;
+            color: white !important;
+            width: 20px !important;
+            height: 20px !important;
+            transition: none !important;
+            stroke-width: 2.5;
+        }
+        .notification-container {
+            padding: 0 !important;
+            margin: 0 !important;
+            background: none !important;
+            display: inline-block;
+            position: relative;
+        }
+
+        /* Responsive Header Styles */
+        @media(max-width: 768px) {
+            body { padding-top: 90px; }
+            header { flex-wrap: wrap; height: auto; padding: 10px 20px; }
+            .header-center {display: none; order: -1; width: 100%; margin-bottom: 10px; text-align: left; font-size: 1.2rem; }
+            .header-left { width: 50%; justify-content: flex-start; }
+            .header-right a svg, .notification-icon svg { width: 18px !important; height: 18px !important; }
+            .notification-dropdown { right: 5px !important; left: auto !important; width: 280px; }
+        }
+        /* End Header Styles */
+
+        /* Form container styles from patient_regPet.css */
+        .form-container {
+            max-width: 1000px;
+            margin: 30px auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 20px;
+            /* Updated: Primary Dark Blue shadow */
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15), 0 0 10px rgba(0, 0, 0, 0.05);
+            flex-grow: 1;
+        }
+        /* Responsive Margin/Padding for Desktop */
+    @media (min-width: 640px) {
+        .form-container {
+            max-width: 600px; /* Allow a bit more width on larger screens for 2 columns */
+            margin: 20px auto;
+            padding: 20px;
+        }
+    }
+    
+        .form-container h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color:  #2d3748;
+            font-size: 2rem;
+        }
+        .form-container label {
+            font-size: 0.8rem; /* Smaller font size for labels */
+        font-weight: 500;
+        color: var(--navy) !important;
+        margin-top: 5px; /* Further reduced top margin */
+        margin-bottom: 2px; /* Reduced bottom margin */
+        }
+        .form-container input[type="text"],
+        .form-container input[type="date"],
+        .form-container input[type="number"],
+        .form-container select { 
+            width: 100%;
+            padding: 7px;
+            margin-top: 2px; /* Reduced top margin */
+            margin-bottom: 8px; /* Further reduced bottom margin */
+            /* Default margin for most fields */
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            box-sizing: border-box;
+            transition: all 0.3s;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            /* Concave Neumorphism Effect (lubog) */
+            background-color: #f8ffff;
+            /* Very Light Blue */
+            border: 1px solid #90e0ef;
+            border-radius: 8px;
+            /* Sunken/Inset ("Lubog") Effect */
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+            /* Inner shadow for depth */
+
+            /* Ensure the focus state is clear but still maintains the aesthetic */
+            transition: all 0.2s ease;
+            font-size: 0.8rem; /* Smaller font size for inputs */
+            font-size: 1rem;
+            font-family: inherit;
+            width: 100%; 
+            box-sizing: border-box;
+        }
+        input:focus,
+    select:focus {
+        /* Enhanced Focus State: White BG and sharp blue ring */
+        outline: none;
+        background-color: var(--white);
+        box-shadow: inset 1px 1px 3px #d9d9d9,
+            inset -1px -1px 3px var(--white),
+            0 0 0 3px var(--primary-blue);
+        /* Crisp focus ring */
+    }
+
+    /* Specific styling for SELECT */
+    select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%230077b6' class='bi bi-chevron-down' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        background-size: 0.7rem auto; /* Smaller dropdown arrow */
+        padding-right: 35px;
+    }
+    
+    #petIcon {
+        margin: 8px 0; /* Reduced margin */
+        font-size: 2.2rem; /* Smaller icon size */
+        /* Slightly larger icon */
+        text-align: center; /* Keep centered */
+        color: var(--dark-blue);
+        height: 32px; /* Reduced height */
+    }
+
+        /* Style for readonly inputs */
+        .readonly-input {
+            background-color: #90e0ef;
+            cursor: not-allowed;
+            color: #03045e;
+            font-weight: 500;
+        }
+        
+        .form-button {
+             width: 100%;
+        display: block;
+        /* Full width */
+        background-color: #03045e;
+        /* Darkest blue from your palette */
+        color: white; /* Keep white text */
+        padding: 9px 18px; /* Smaller padding */
+        border: 2px solid #03045e;
+        border-radius: 15px; /* Slightly less rounded */
+        font-size: 0.9rem; /* Smaller font size */
+        font-weight: bold;
+        cursor: pointer; /* Keep pointer cursor */
+        text-decoration: none;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2), 0 0 15px rgba(144, 224, 239, 0.4);
+        transition: all 0.3s ease-in-out;
+        margin-top: 30px;
+        }
+        .form-button:hover {
+            background-color: #0077b6;
+        }
+
+        /* Radio button group styling */
+        .radio-group {
+            /* Container background and concave shadow */
+        background-color: var(--very-light-blue);
+        box-shadow: inset 2px 2px 4px #c9e3f0,
+            inset -2px -2px 4px var(--white); /* Smaller shadow */
+        margin-bottom: 8px; /* Further reduced bottom margin */
+        border-radius: 8px; /* Slightly less rounded */
+        padding: 8px;
+        /* Slightly reduced container padding */
+        display: flex;
+        justify-content: space-around;
+        }
+
+        .radio-label {
+            /* Increased padding for a larger, more distinct button/checkbox look */
+        padding: 6px 12px; /* Smaller padding */
+        border-radius: 15px; /* Slightly less rounded */
+        cursor: pointer;
+        font-size: 0.8rem; /* Smaller font size */
+        /* Slightly larger text */
+        font-weight: 500;
+        color: var(--navy);
+        /* Default to transparent background and NO shadow */
+        background-color: transparent;
+        box-shadow: none;
+        transition: all 0.2s ease-in-out;
+        white-space: nowrap;
+        text-align: center;
+        flex-grow: 1; /* Make buttons expand equally */
+        /* Make buttons expand equally */
+        margin: 0 3px; /* Smaller gap between pills */
+        /* Small gap between pills */
+        }
+        /* Hover: Subtle highlight */
+    /* Hover: Subtle highlight */
+
+    .radio-label:hover {
+        background-color: var(--cyan);
+        /* Highlight on hover */
+        box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+        /* Slight lift */
+        transform: translateY(0);
+    }
+
+    /* Checked: Highlight and Pressed effect (mimicking selection/checked state) */
+    input[type="radio"]:checked+.radio-label {
+        background-color: var(--primary-blue);
+        color: var(--white);
+        box-shadow: inset 2px 2px 4px var(--dark-blue), inset -2px -2px 4px var(--navy); /* Smaller shadow */
+        font-weight: 600;
+        /* Bolder text when selected */
+    }
+
+        input[type="radio"] {
+            margin-right: 8px;
+            accent-color: #03045e;
+        }
+
+        /* Responsive Row & Column Layout */
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .form-column {
+            flex: 1 1 45%;
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 20px;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            .form-column {
+                flex: 1 1 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="header-left">
+            <div class="menu-container" tabindex="0">
+                <div class="hamburger" aria-label="Menu" role="button" tabindex="0">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="dropdown">
+                    <a href="#" id="userNameDisplay" class="font-bold">Loading...</a>
+                    <a href="#" id="moduleDisplayLink" class="font-bold">Modules</a>
+                    <a href="#" id="logoutLink">Log Out</a>
+                </div>
+            </div>
+ 
+            <div class="logo">
+                <!-- Placeholder image -->
+                <a href="../client-dashboard/clientDash.html"><img src="../../PHOTOS/headerLogo.png" alt="Petto Logo" /></a>
+
+            </div>
+        </div>
+        <div class="header-center">Register Pet</div>
+        <div class="header-right">
+            <a href="../userInfo.html" aria-label="Profile" title="Profile">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                </svg>
+            </a>
+
+            <!-- CRITICAL: Notification Container Structure -->
+            <div class="notification-container" tabindex="0" id="notificationContainer">
+                <span class="notification-icon" aria-label="Notifications" title="Notifications">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.332A8.938 8.938 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.938 8.938 0 0 1-2.31 5.07c.8 3.553 4.148 5.75 7.972 5.75a24.148 24.148 0 0 0 5.454-1.332Zm-4.464 2.593a.75.75 0 0 0 1.5 0h-1.5Z" />
+                    </svg>
+                    <!-- Badge for unread count -->
+                    <span class="notification-badge" id="notificationBadge" style="display: none;"></span>
+
+                    <!-- Dropdown Content -->
+                    <div class="notification-dropdown" id="notificationDropdown"></div>
+                </span>
+            </div>
+            <!-- End Notification Container -->
+
+        </div>
+    </header>
+
+    <!-- Module Selection Modal -->
+<div id="moduleModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Select a Module</h3>
+                <button id="moduleModalCloseBtn">&times;</button>
+            </div>
+            <div class="module-grid">
+                <!-- Client Modules -->
+                <a href="appointment booking/bookAnAppointment.html" class="module-btn client-module bg-blue">
+                    <i class="fas fa-calendar-check fa-2x"></i>
+                    <p>Book an Appointment</p>
+                </a>
+                <a href="pet product/petProducts.html" class="module-btn client-module bg-green">
+                    <i class="fas fa-shopping-cart fa-2x"></i>
+                    <p>Pet Products</p>
+                </a>
+                <a href="../admin-interface/admin-dashboard/patientRecord/patientRecord.html"
+                    class="module-btn client-module bg-purple">
+                    <i class="fas fa-file-medical fa-2x"></i>
+                    <p>My Records</p>
+                </a>
+                <a href="client-registerPet/patientRegPet.html" class="module-btn client-module bg-yellow">
+                    <i class="fas fa-paw fa-2x"></i>
+                    <p>Register Pet</p>
+                </a>
+                <a href="give feedback/giveFeedback.html" class="module-btn client-module bg-indigo">
+                    <i class="fas fa-comment-dots fa-2x"></i>
+                    <p>Give Feedback</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointment Details Modal -->
+    <div id="appointmentDetailsModal" class="hidden">
+        <div id="appointmentModalBox" class="frost-modal">
+            <h2>Appointment Details</h2>
+            <div class="details-container">
+                <p><strong>Pet Name:</strong> <span id="modalPetName"></span></p>
+                <p><strong>Breed:</strong> <span id="modalPetBreed"></span></p>
+                <p><strong>Date:</strong> <span id="modalApptDate"></span></p>
+                <p><strong>Time:</strong> <span id="modalApptTime"></span></p>
+                <p><strong>Services:</strong> <span id="modalApptServices"></span></p>
+                <p><strong>Reason:</strong> <span id="modalApptReason"></span></p>
+            </div>
+            <div class="close-btn-container">
+                <button id="closeAppointmentDetails">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-container">
+        <h2>Register New Pet</h2>
+        <form id="registerPetForm">
+
+            <div class="form-row">
+                <div class="form-column">
+                    <label for="ownerName">Owner's Name</label>
+                <input type="text" id="ownerName" name="ownerName" class="readonly-input" placeholder="Loading owner name..." required readonly />
+                </div>
+                <div class="form-column">
+                    <label for="petName">Pet Name <span class="required-asterisk">*</span></label>
+                    <input type="text" id="petName" name="petName" placeholder="Enter pet name" required />
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-column">
+                    <label for="weight">Weight (kg)</label>
+                <input type="number" id="weight" name="weight" min="0" placeholder="Enter weight" />
+                </div>
+               
+                <div class="form-column">
+                    <label for="species">Species<span class="required-asterisk">*</span></label>
+                    <select id="species" name="species" required>
+                        <option value="">Select species</option>
+                        <option value="Dog">Dog</option>
+                        <option value="Cat">Cat</option>
+                        <option value="Bird">Bird</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="customSpeciesGroup" class="form-group" style="display: none;">
+                <label for="customSpecies">Other Species</label>
+                <input type="text" id="customSpecies" name="customSpecies" placeholder="E.g., Hamster, Lizard" />
+            </div>
+
+            <div id="petIcon">
+                
+            </div>
+            <div id="feedbackMessage"></div>
+            
+            <div class="form-group">
+                <label>Sex <span class="required-asterisk">*</span></label>
+            <div class="radio-group">
+                <input type="radio" id="sexMale" name="sex" value="Male" required style="display: none;" />
+                <label for="sexMale" class="radio-label">Male</label>
+                <input type="radio" id="sexFemale" name="sex" value="Female" style="display: none;" />
+                <label for="sexFemale" class="radio-label">Female</label>
+                <input type="radio" id="sexUnknown" name="sex" value="Unknown" style="display: none;" />
+                <label for="sexUnknown" class="radio-label">Unknown</label>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-column">
+                    <label for="birthdate">Birthdate<span class="required-asterisk">*</span></label>
+                    <input type="date" id="birthdate" name="birthdate" />
+                </div>
+                <div class="form-column">
+                    <label for="age">Age</label>
+                    <input type="text" id="age" name="age" class="readonly-input" placeholder="Age" readonly />
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-column">
+                    <label for="breed">Breed</label>
+                    <input type="text" id="breed" name="breed" placeholder="Enter breed" />
+                </div>
+                <div class="form-column">
+                    <label for="color">Color</label>
+                    <input type="text" id="color" name="color" placeholder="Enter color" />
+                </div>
+            </div>
+
+            <button type="submit" class="form-button">Register Pet</button>
+
+        </form>
+    </div>
+
+    <script type="module">
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+        import { collection, query, where, onSnapshot, orderBy, doc, updateDoc, getDoc, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+        import { auth, db, fetchUserData } from "../../SIGNUP_LOGIN/firebase_config.js";
+
+        // --- DOM Elements ---
+        const userNameDisplay = document.getElementById('userNameDisplay');
+        const logoutLink = document.getElementById('logoutLink');
+
+        // Notification Elements
+        const notificationBadge = document.getElementById('notificationBadge');
+        const notificationDropdown = document.getElementById('notificationDropdown');
+
+        let notificationListener = null;
+
+        // Module Modal Elements
+        const moduleDisplayLink = document.getElementById('moduleDisplayLink');
+        const moduleModal = document.getElementById('moduleModal');
+        const moduleModalCloseBtn = document.getElementById('moduleModalCloseBtn');
+
+        // --- Utility Functions ---
+
+        /**
+         * Formats a Firebase Timestamp into a readable string (e.g., "Nov 17, 2025, 08:36 AM").
+         */
+        const formatTimestamp = (firestoreTimestamp) => {
+            if (!firestoreTimestamp || typeof firestoreTimestamp.toDate !== 'function') return 'Unknown Time';
+            return firestoreTimestamp.toDate().toLocaleString(undefined, {
+                year: 'numeric', month: 'short', day: 'numeric',
+                hour: '2-digit', minute: '2-digit', hour12: true
+            });
+        };
+
+        /**
+         * Renders notifications in the header dropdown.
+         */
+        function renderNotifications(notifications) {
+            notificationDropdown.innerHTML = `<div class="notification-item-header" style="padding: 10px 15px; font-weight: bold; color: white; border-bottom: 1px solid rgba(255, 255, 255, 0.4);">Notifications</div>`;
+            const unreadCount = notifications.filter(n => !n.read).length;
+
+            if (notifications.length === 0) {
+                const emptyMsg = `<div class="notification-item-empty">No new notifications.</div>`;
+                notificationDropdown.insertAdjacentHTML('beforeend', emptyMsg);
+            } else {
+                notifications.forEach(notif => {
+                    const isRead = notif.read;
+                    const item = document.createElement('a');
+                    item.href = notif.link || '#';
+                    item.classList.add('notification-item');
+                    if (!isRead) {
+                        item.classList.add('unread');
+                    }
+
+                    // VACCINE_DUE notifications are the only non-generic type for clients
+                    if (notif.type === 'VACCINE_DUE' && !isRead) {
+                        item.style.backgroundColor = '#90e0ef'; // Light blue highlight
+                        item.style.color = '#03045e'; // Dark text
+                    }
+
+                    const icon = notif.type === "VACCINE_DUE"
+                        ? "💉"
+                        : notif.type === "APPOINTMENT_REMINDER"
+                            ? "📅"
+                            : "🔔";
+
+                    item.innerHTML = `
+    <div style="display:flex; align-items:flex-start; gap:10px;">
+        <span style="font-size:1.2rem;">${icon}</span>
+        <div>
+            <div style="font-weight:${isRead ? 'normal' : 'bold'};">
+                ${notif.message}
+            </div>
+            <div style="font-size:0.75rem; opacity:0.8;">
+                ${formatTimestamp(notif.timestamp)}
+            </div>
+        </div>
+    </div>
+`;
+
+                    // Add click event listener to mark as read
+                    item.addEventListener('click', async (e) => {
+                        e.preventDefault(); // prevent navigating away
+
+                        // Mark as read if unread
+                        if (!isRead) {
+                            const notifRef = doc(db, "Notifications", notif.id);
+                            await updateDoc(notifRef, { read: true });
+                        }
+
+                        // If it's an appointment reminder, load full appointment details
+                        if (notif.type === "APPOINTMENT_REMINDER") {
+                            const apptRef = doc(db, "appointments", notif.appointmentId);
+                            const apptSnap = await getDoc(apptRef);
+
+                            if (apptSnap.exists()) {
+                                showAppointmentModal(apptSnap.data());
+                            } else {
+                                alert("Appointment details could not be found.");
+                            }
+                        }
+                    });
+                    notificationDropdown.appendChild(item);
+                });
+            }
+
+            // Update badge visibility and count
+            if (unreadCount > 0) {
+                notificationBadge.textContent = unreadCount;
+                notificationBadge.style.display = 'block';
+            } else {
+                notificationBadge.style.display = 'none';
+            }
+        }
+        // ---- MODAL ELEMENTS ----
+        const appointmentDetailsModal = document.getElementById("appointmentDetailsModal");
+        const modalPetName = document.getElementById("modalPetName");
+        const modalPetBreed = document.getElementById("modalPetBreed");
+        const modalApptDate = document.getElementById("modalApptDate");
+        const modalApptTime = document.getElementById("modalApptTime");
+        const modalApptServices = document.getElementById("modalApptServices");
+        const modalApptReason = document.getElementById("modalApptReason");
+        document.getElementById("closeAppointmentDetails").addEventListener("click", () => {
+            appointmentDetailsModal.classList.add("hidden");
+        });
+
+        
+
+        const modalOverlay = document.getElementById("appointmentDetailsModal");
+        const modalBox = document.getElementById("appointmentModalBox");
+
+        // SHOW MODAL (cute pop-in)
+        function showAppointmentModal(appt) {
+            // Inject info
+            modalPetName.textContent = appt.pet?.name || "N/A";
+            modalPetBreed.textContent = appt.pet?.breed || "N/A";
+            modalApptDate.textContent = appt.appointment?.date || "N/A";
+            modalApptTime.textContent = appt.appointment?.startTime || "N/A";
+
+            const services = appt.services || appt.appointment?.services;
+            modalApptServices.textContent = Array.isArray(services) ? services.join(", ") : "N/A";
+
+            modalApptReason.textContent = appt.appointment?.reason || "N/A";
+
+            // Show modal overlay
+            modalOverlay.classList.remove("hidden");
+
+            // FORCE restart animation cleanly
+            modalBox.classList.remove("modal-anim-out");
+            void modalBox.offsetWidth;
+
+            // Start pop-in animation
+            modalBox.classList.add("modal-anim-in");
+        }
+
+        // CLOSE MODAL (cute pop-out)
+        document.getElementById("closeAppointmentDetails").addEventListener("click", () => {
+
+            // Remove pop-in class first
+            modalBox.classList.remove("modal-anim-in");
+
+            // Restart animation frame
+            void modalBox.offsetWidth;
+
+            // Add pop-out class
+            modalBox.classList.add("modal-anim-out");
+
+            // Wait for animation to finish before hiding overlay
+            setTimeout(() => {
+                modalOverlay.classList.add("hidden");
+            }, 250); // must match cutePopOutFinal duration
+        });
+
+        async function checkVaccineDueDates(user) {
+            console.log("Checking for upcoming vaccine due dates for user:", user.uid);
+            const today = new Date();
+            const sevenDaysFromNow = new Date();
+            sevenDaysFromNow.setDate(today.getDate() + 7);
+            // To avoid creating duplicate notifications, fetch recent ones specific to this user
+            const recentNotifs = new Map();
+            const aWeekAgo = new Date();
+            aWeekAgo.setDate(today.getDate() - 7);
+
+            const notifQuery = query(
+                collection(db, "Notifications"),
+                where("type", "==", "VACCINE_DUE"),
+                where("recipientId", "==", user.uid), // Filter by current user
+                where("timestamp", ">", aWeekAgo)
+            );
+
+            try {
+                const recentNotifSnapshot = await getDocs(notifQuery);
+                recentNotifSnapshot.forEach(doc => {
+                    const data = doc.data();
+                    const notifKey = `${data.petId}_${data.vaccineName}`;
+                    recentNotifs.set(notifKey, true);
+                });
+            } catch (error) {
+                console.error("Could not fetch recent vaccination notifications:", error);
+            }
+
+            try {
+                // Query only for the current user's pets
+                const petsQuery = query(collection(db, "pets"),
+                    where("ownerId", "==", user.uid));
+                const petsSnapshot = await getDocs(petsQuery);
+
+                if (petsSnapshot.empty) {
+                    console.log("No pets found for this user.");
+                    return;
+                }
+
+                for (const petDoc of petsSnapshot.docs) {
+                    const petData = petDoc.data();
+                    const petId = petDoc.id;
+                    const vaccines = Array.isArray(petData.records?.vaccination) ? petData.records.vaccination : [];
+
+                    for (const vaccine of vaccines) {
+                        if (vaccine.nextDue) {
+                            const dueDate = new Date(vaccine.nextDue);
+                            if (dueDate >= today && dueDate <= sevenDaysFromNow) {
+                                const notifKey = `${petId}_${vaccine.vaccine}`;
+                                if (!recentNotifs.has(notifKey)) {
+                                    console.log(`Found due vaccine for ${petData.petName}: ${vaccine.vaccine}`);
+                                    const notificationData = {
+                                        message: `${petData.petName}'s ${vaccine.vaccine} vaccine is due on ${vaccine.nextDue}.`,
+                                        recipientRole: "client",
+                                        recipientId: user.uid, // Target the current user
+                                        read: false,
+                                        timestamp: serverTimestamp(),
+                                        link: `../../client-interface/appointment booking/bookAnAppointment.html?`,
+                                        type: "VACCINE_DUE",
+                                        petId: petId,
+                                        vaccineName: vaccine.vaccine
+                                    };
+                                    await addDoc(collection(db, "Notifications"), notificationData);
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error("Error checking vaccine due dates:", error);
+            }
+        }
+
+        // Function checkUpcomingAppointments (replaces lines 305 - 332 in clientDashHTMLLLLLL.txt)
+
+        async function checkUpcomingAppointments(user) {
+            console.warn("--- START APPOINTMENT REMINDER ---");
+
+            const now = new Date();
+            const fiveDaysFromNow = new Date();
+            fiveDaysFromNow.setDate(now.getDate() + 5);
+
+            const appointmentsQuery = query(
+                collection(db, "appointments"),
+                where("ownerId", "==", user.uid),   // field exists in Firestore
+                orderBy("appointment.date", "asc")              // string ISO format so ordering works
+            );
+
+            try {
+                const appointmentSnapshot = await getDocs(appointmentsQuery);
+
+                if (appointmentSnapshot.empty) {
+                    console.log("No appointments found for this user.");
+                    return;
+                }
+
+                // check recent notifications to prevent duplicates
+                const recentNotifQuery = query(
+                    collection(db, "Notifications"),
+                    where("type", "==", "APPOINTMENT_REMINDER"),
+                    where("recipientId", "==", user.uid),
+                    where("timestamp", ">", new Date(Date.now() - 24 * 60 * 60 * 1000))
+                );
+
+                const recentNotifSnapshot = await getDocs(recentNotifQuery);
+                const sent = new Set(recentNotifSnapshot.docs.map(d => d.data().appointmentId));
+
+                for (const docSnap of appointmentSnapshot.docs) {
+                    const appt = docSnap.data();
+
+                    // FIX: Robustly combine date and time strings to create a valid Date object.
+                    // The previous method (`new Date(dateStr + ' ' + timeStr)`) can be unreliable.
+                    const dateParts = appt.appointment.date.split('-');
+                    const timeParts = appt.appointment.startTime.match(/(\d+):(\d+)\s?(AM|PM)?/i);
+                    const apptDateTime = new Date(dateParts[0], dateParts[1] - 1, dateParts[2], timeParts[1], timeParts[2]);
+
+                    if (apptDateTime > now && apptDateTime <= fiveDaysFromNow) {
+                        if (!sent.has(docSnap.id)) {
+                            const petName = appt.pet?.name || "your pet";
+
+                            const apptString = apptDateTime.toLocaleString(undefined, {
+                                year: 'numeric',
+                                month: 'short',
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                                hour12: true
+                            });
+
+                            const notifData = {
+                                message: `Reminder: ${petName}'s appointment is scheduled on ${apptString}.`,
+                                recipientId: user.uid,
+                                recipientRole: "client",
+                                read: false,
+                                timestamp: serverTimestamp(),
+                                type: "APPOINTMENT_REMINDER",
+                                link: "../appointment booking/bookAnAppointment.html",
+                                appointmentId: docSnap.id
+                            };
+
+                            await addDoc(collection(db, "Notifications"), notifData);
+                            console.log("📌 Notification sent for appointment:", apptString);
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error("Error loading appointments:", err);
+            }
+
+            console.warn("--- END APPOINTMENT REMINDER ---");
+        }
+
+        async function loadUserData(user, userData) {
+            userNameDisplay.textContent = userData?.fullname || user.email || "Client User";
+            console.log("Client Dashboard loaded for user:", userNameDisplay.textContent);
+        }
+
+
+        // --- Modal Logic ---
+        function showModal(modal) {
+            modal.classList.remove('hidden');
+            /*setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.querySelector('.modal-content').classList.remove('scale-95');
+            }, 10);*/
+        }
+
+        function hideModal(modal) {
+            modal.classList.add('opacity-0');
+            modal.querySelector('.modal-content').classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        // --- Main Initialization ---
+
+        /**
+         * The main entry point to initialize the dashboard functionalities.
+         */
+        async function initializeDashboard() {
+
+            // Modal Event Listeners
+            moduleDisplayLink.addEventListener('click', (e) => { e.preventDefault(); showModal(moduleModal); });
+            moduleModalCloseBtn.addEventListener('click', () => hideModal(moduleModal));
+            moduleModal.addEventListener('click', (e) => { if (e.target === moduleModal) hideModal(moduleModal); });
+
+            // Authentication and Data Loading
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    const userData = await fetchUserData(user.uid);
+                    loadUserData(user, userData);
+
+                    // Call the vaccine check function for the current user
+                    checkVaccineDueDates(user);
+                    checkUpcomingAppointments(user);
+                    // Setup Notification Listener
+                    if (notificationListener) notificationListener();
+
+                    const q = query(
+                        collection(db, "Notifications"),
+                        where("recipientId", "==", user.uid), // Filter notifications by client's UID
+                        orderBy("timestamp", "desc")
+                    );
+
+                    notificationListener = onSnapshot(q, (snapshot) => {
+                        const notifications = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                        renderNotifications(notifications);
+                    }, (error) => {
+                        console.error("Notification listener failed:", error);
+                        // Optional: Display a user-friendly error message if necessary
+                        if (notificationDropdown && error.code === 'failed-precondition') {
+                            notificationDropdown.innerHTML = `<div class="notification-item-empty">Error: Missing database index. Notifications cannot be loaded.</div>`;
+                        }
+                    });
+                } else {
+                    // No user is logged in, redirect
+                    window.location.href = '../SIGNUP_LOGIN/login_signup.html';
+                }
+            });
+
+            // Logout Functionality
+            if (logoutLink) {
+                logoutLink.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (confirm('Are you sure you want to log out?')) {
+                        if (notificationListener) notificationListener(); // Detach listener on logout
+                        signOut(auth).then(() => {
+                            console.log('User signed out successfully.');
+                            // The onAuthStateChanged listener will handle the redirect.
+                        }).catch((error) => {
+                            console.error('Sign out error:', error);
+                            alert('Failed to sign out. Please try again.');
+                        });
+                    }
+                });
+            }
+        }
+
+        // Run the main initialization logic
+        document.addEventListener('DOMContentLoaded', initializeDashboard);
+
+    </script>
+    <script type="module" src="patientRegPet.js"></script>
+</body>
+
+</html>

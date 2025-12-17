@@ -1,0 +1,173 @@
+/*
+    Color Palette Reference:
+    - Darkest Blue: #03045e
+    - Medium Blue: #0077b6
+    - Lighter Medium Blue: #00b4d8
+    - Light Blue: #90e0ef
+    - Very Light Blue: #caf0f8
+*/
+
+/* --- Base and Body Styles --- */
+body {
+    background-color: #caf0f8; /* Very Light Blue */
+    font-family: 'Inter', sans-serif;
+    padding-top: 70px; /* Provide space for the fixed header */
+}
+
+/* --- Header Styles --- */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(to right, #03045e, #0077b6); /* Dark Blue Gradient */
+    padding: 10px 20px;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    color: white;
+    z-index: 1000;
+    box-shadow: 0 4px 12px rgba(3, 4, 94, 0.3);
+}
+
+.header-left, .header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-center {
+    font-weight: 600;
+    font-size: 1.4rem;
+}
+
+.header-right a {
+    color: #caf0f8;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.header-right a:hover {
+    color: #ffffff;
+}
+
+.header-right svg {
+    width: 24px;
+    height: 24px;
+    stroke-width: 2;
+}
+
+/* --- Menu/Dropdown Styles --- */
+.menu-container {
+    position: relative;
+    cursor: pointer;
+}
+
+.hamburger {
+    display: flex;
+    flex-direction: column;
+    width: 25px;
+    height: 20px;
+    justify-content: space-between;
+}
+
+.hamburger span {
+    background: #ffffff;
+    height: 3px;
+    width: 100%;
+    border-radius: 2px;
+}
+
+.logo img {
+    width: 100px;
+    height: auto;
+}
+
+.dropdown {
+    display: none;
+    flex-direction: column;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background-color: #0077b6;
+    padding: 10px 0;
+    border-radius: 5px;
+    min-width: 180px;
+    z-index: 1001;
+    box-shadow: 0 5px 15px rgba(3, 4, 94, 0.3);
+}
+
+.dropdown a {
+    color: white;
+    text-decoration: none;
+    padding: 8px 15px;
+    transition: background-color 0.2s;
+}
+
+.dropdown a:hover {
+    background-color: #03045e;
+}
+
+.menu-container:hover .dropdown,
+.menu-container:focus-within .dropdown {
+    display: flex;
+}
+
+/* --- Tab Pane Visibility --- */
+.tab-pane {
+    display: none; /* Hide all panes by default */
+}
+.tab-pane.active {
+    display: block; /* Show only the active one */
+}
+
+/* --- Form & Input Styles --- */
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-label {
+    display: block;
+    font-weight: 500;
+    color: #03045e;
+    margin-bottom: 0.5rem;
+}
+
+.form-input, .form-select {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid #90e0ef;
+    border-radius: 0.5rem;
+    background-color: #f0f8ff;
+    box-shadow: inset 2px 2px 5px rgba(144, 224, 239, 0.6), inset -2px -2px 5px #ffffff;
+    transition: all 0.2s ease-in-out;
+}
+
+.form-input:focus, .form-select:focus {
+    outline: none;
+    border-color: #00b4d8;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(0, 180, 216, 0.3);
+}
+
+/* --- Data List Styles (for History/Bookings) --- */
+.data-list {
+    list-style-type: disc;
+    padding-left: 1.5rem;
+    color: #0077b6;
+}
+
+/* --- Notification Banner Styles --- */
+.notification-banner-container {
+    background-color: #0077b6; /* Medium Blue */
+    color: white;
+    padding: 12px 20px;
+    text-align: center;
+    font-size: 0.9rem;
+    box-shadow: 0 3px 8px rgba(3, 4, 94, 0.2);
+    z-index: 999; /* Below header, above content */
+}
+
+.notification-item-banner {
+    margin: 4px 0;
+    font-weight: 500;
+}

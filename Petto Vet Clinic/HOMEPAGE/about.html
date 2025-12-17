@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Petto Veterinary Clinic</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href='https://fonts.googleapis.com/css?family=Montserrat:400,600,700' rel='stylesheet'>
+    <link rel="stylesheet" href="about.css">
+    <style>
+        .services-grid {
+            display: grid;
+            /* Create a 4-column layout on larger screens */
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem; /* Reduced gap between cards */
+        }
+
+        .service-card {
+            padding: 1rem; /* Reduced padding to make the card smaller */
+        }
+
+        .service-card h3 {
+            font-size: 1rem; /* Slightly smaller heading */
+        }
+
+        /* On smaller screens, stack the cards to prevent them from being too cramped */
+        @media (max-width: 768px) {
+            .services-grid {
+                grid-template-columns: 1fr; /* Single column on mobile */
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="header-left">
+        <span class="site-title">Petto Veterinary Clinic</span>
+    </div>
+    <nav>
+        <a id="navServices" href="#services">Services</a>
+        <a id="navContact" href="#contact">Contact</a>
+        <a id="navLogin" href="../SIGNUP_LOGIN/signup_login.html">Login</a> 
+    </nav>
+</header>
+
+<section id="services" class="main-section">
+    <h2>OUR SERVICES 🐾</h2>
+    <div class="services-grid">
+        <div class="service-card">
+            <i class="fas fa-notes-medical"></i>
+            <h3>General Checkup & Consultation</h3>
+            <p>Comprehensive check-ups, diagnostic services, and wellness exams for pets of all ages.</p>
+        </div>
+        
+        <div class="service-card">
+            <i class="fas fa-syringe"></i>
+            <h3>Vaccination & Deworming</h3>
+            <p>Preventative care including vaccinations, deworming, and parasite control programs.</p>
+        </div>
+
+        <div class="service-card">
+            <i class="fas fa-head-side-mask"></i>
+            <h3>Surgery</h3>
+            <p>Routine and advanced surgical procedures performed with utmost care and safety.</p>
+        </div>
+
+        <div class="service-card">
+            <i class="fas fa-capsules"></i>
+            <h3>Pet Pharmacy</h3>
+            <p>A healthy pet is a happy pet, and the right medicine is a promise kept.</p>
+        </div>
+    </div>
+</section>
+
+<hr class="section-divider">
+
+<section id="contact" class="main-section">
+    <h2>CONTACT & LOCATION 📍</h2>
+    
+    <div class="contact-details">
+        <div class="info-card">
+            <p><strong><i class="fas fa-phone-alt"></i></strong> 0977-700-4263</p>
+            <p><strong><i class="fas fa-clinic-medical"></i></strong> Petto Veterinary Clinic</p>
+            <p><strong><i class="fas fa-envelope"></i></strong> pettoveterinaryclinic@gmail.com</p>
+            <p><strong><i class="fas fa-map-marker-alt"></i></strong> Bearis Building Boundary-Intersection Kaylaway, Nasugbu Batangas</p> 
+        </div>
+        
+        <div class="map-container">
+            <img src="../PHOTOS/petto.png" alt="New Clinic Location">
+        </div>
+    </div>
+</section>
+
+<footer>
+    <p>© 2025 Petto Veterinary Clinic. All Rights Reserved.</p>
+</footer>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1 
+        };
+
+        function handleIntersection(entries, observer) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('pop-in');
+                    observer.unobserve(entry.target); 
+                }
+            });
+        }
+
+        const observer = new IntersectionObserver(handleIntersection, observerOptions);
+
+        document.querySelectorAll('.service-card').forEach(card => {
+            observer.observe(card);
+        });
+
+        document.querySelectorAll('.info-card, .map-container').forEach(element => {
+            observer.observe(element);
+        });
+    });
+</script>
+
+</body>
+</html>

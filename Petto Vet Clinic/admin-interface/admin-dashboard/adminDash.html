@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Petto Veterinary Admin Dashboard</title>
+  <!-- Use Tailwind classes for quick styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- The CSS is now linked in an external file, staff_dashboard.css -->
+  <link rel="stylesheet" href="../admin-dashboard/admin_dashboard.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+    /* RESET AND BASE STYLES - CUSTOM HEADER INJECTION */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Modal styles from clientDash.html */
+        .modal-overlay {
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-content {
+            transition: transform 0.3s ease;
+        }
+
+        .module-btn {
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .module-btn:hover {
+            transform: translateY(-2px);
+        }
+
+
+        /* --- Header Styles --- */
+        header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: linear-gradient(to right, #03045e, #0077b6);
+        /* Dark Blue Gradient */
+        padding: 5px 20px;
+        /* Thinner Header: Reduced vertical padding */
+        /* CHANGES: Set header to be fixed at the top */
+        position: fixed;
+        top: 0;
+        width: 100%;
+        color: white;
+        z-index: 1000;
+    }
+
+        /* Header Left (Logo & Menu) */
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Menu Container (Hamburger Button) */
+        .menu-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .menu-container:focus,
+        .menu-container:hover {
+            background-color: rgba(202, 240, 248, 0.2);
+            outline: none;
+        }
+
+        .hamburger {
+            display: flex;
+            flex-direction: column;
+            width: 25px;
+            height: 20px;
+            justify-content: space-between;
+        }
+
+        .hamburger span {
+            background: #ffffff;
+            height: 3px;
+            width: 100%;
+            border-radius: 2px;
+        }
+
+        .logo img {
+            /* Placeholder size */
+            width: 100px;
+            height: auto;
+            border-radius: 4px;
+        }
+
+        /* Dropdown Menu */
+        .dropdown {
+            display: none;
+            flex-direction: column;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: #0077b6; /* Medium Blue */
+            padding: 10px 0;
+            border-radius: 5px;
+            min-width: 180px;
+            z-index: 1000;
+            box-shadow: 0 5px 15px rgba(3, 4, 94, 0.3);
+        }
+
+        .dropdown a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            transition: background-color 0.2s;
+        }
+
+        .dropdown a:hover {
+            background-color: #03045e; /* Darkest Blue on Hover */
+        }
+
+        .menu-container:hover .dropdown,
+        .menu-container:focus-within .dropdown {
+            display: flex;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background-color: rgba(255, 255, 255, 0.2);
+            margin: 8px 0;
+        }
+
+        .dropdown-header {
+            padding: 8px 15px;
+            color: #caf0f8;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        /* Header Center (Dashboard Title) */
+        .header-center {
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        /* Header Right (Icons) */
+        .header-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        /* --- Icon Overrides --- */
+        .header-right a,
+        .notification-icon {
+            width: auto !important;
+            height: auto !important;
+            background: none !important;
+            border: none !important;
+            border-radius: 0 !important;
+            padding: 0 !important;
+            margin: 0 10px !important;
+            display: inline-block !important;
+            transition: none !important;
+        }
+
+        .header-right a:hover,
+        .header-right a:focus,
+        .notification-icon:hover,
+        .notification-icon:focus,
+        .notification-container:hover .notification-icon {
+            background: none !important;
+            color: white !important;
+            box-shadow: none !important;
+            transform: none !important;
+            opacity: 1 !important;
+            outline: none !important;
+        }
+
+        .header-right a svg,
+        .notification-icon svg {
+            stroke: white !important;
+            color: white !important;
+            width: 20px !important;
+            height: 20px !important;
+            transition: none !important;
+            stroke-width: 2.5;
+        }
+
+        .notification-container {
+            padding: 0 !important;
+            margin: 0 !important;
+            background: none !important;
+            display: inline-block;
+            position: relative;
+        }
+
+        /* --- Notification Dropdown Styles --- */
+        .notification-badge {
+            position: absolute;
+            top: -3px;
+            right: 5px;
+            background-color: #ff0000; /* Use standard red for alerts */
+            color: white;
+            border-radius: 50%;
+            padding: 2px 5px;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1;
+            min-width: 18px;
+            text-align: center;
+            pointer-events: none;
+            box-shadow: 0 0 5px rgba(3, 4, 94, 0.5);
+            display: block;
+        }
+
+        .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: #0077b6; /* Medium Blue */
+            padding: 5px 0;
+            border-radius: 5px;
+            min-width: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 99999;
+            box-shadow: 0 5px 15px rgba(3, 4, 94, 0.3);
+        }
+
+        /* Show dropdown on focus/hover */
+        .notification-container:focus-within .notification-dropdown {
+            display: block;
+        }
+
+        .notification-item {
+            color: #caf0f8; /* Lightest Blue */
+            text-decoration: none;
+            padding: 10px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            display: block;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+            white-space: normal;
+            cursor: pointer;
+        }
+
+        .notification-item:hover {
+            background-color: #03045e;
+            color: white;
+        }
+
+        /* Unread State */
+        .notification-item.unread {
+            background-color: #caf0f8;
+            color: #03045e;
+            box-shadow: inset 0 0 5px rgba(3, 4, 94, 0.5);
+        }
+        .notification-item.unread:hover {
+            background-color: #90e0ef;
+        }
+
+        .notification-item-empty {
+            padding: 10px 15px;
+            text-align: center;
+            color: #caf0f8;
+            font-style: italic;
+        }
+
+        /* Add essential custom styles for the unread notification state */
+        .notification-item.unread {
+            /* 5. Lightest Blue */
+            background-color: #caf0f8;
+            /* 1. Darkest Blue */
+            color: #03045e;
+            box-shadow: inset 0 0 5px rgba(3, 4, 94, 0.5);
+        }
+
+        .notification-item.unread:hover {
+            background-color: #90e0ef;
+            /* Darker hover */
+        }
+
+        /* --- Responsive Styles (Header specific) --- */
+        @media(max-width: 768px) {
+            header {
+                flex-wrap: wrap;
+                height: auto; /* Allow header height to expand */
+                padding: 10px 20px;
+            }
+
+            /* Fix body padding for wrapped header */
+            body { padding-top: 90px; }
+
+            .header-center {
+                display: none; 
+                order: -1;
+                width: 100%;
+                margin-bottom: 10px;
+                text-align: left;
+                font-size: 1.2rem;
+            }
+
+            .header-left {
+                width: 50%;
+                justify-content: flex-start;
+            }
+
+            .header-right {
+                width: 50%;
+                justify-content: flex-end;
+                gap: 10px;
+            }
+
+            /* Fix dropdown positioning for mobile */
+            .notification-dropdown {
+                /* On mobile, it's better to align it fully right */
+                right: 5px !important;
+                left: auto !important;
+                width: 280px;
+            }
+        }
+
+        /* --- NEW: Style for the main page notification list --- */
+        #notifications-list {
+            max-height: 280px; /* Adjust this value to comfortably fit about 3-4 notifications */
+            overflow-y: auto;  /* Adds a scrollbar only when content exceeds the max-height */
+            padding-right: 8px; /* Adds some space for the scrollbar */
+            margin-right: -8px; /* Counteract the padding to maintain alignment */
+        }
+
+        /* --- NEW: Style for expiring product notifications --- */
+        .notification-item.expiring {
+            background-color: #ffdddd; /* Light red background */
+            color: #d90429; /* Darker red text for contrast */
+            font-weight: bold;
+            border-left: 4px solid #d90429;
+        }
+
+        /* --- NEW: Style for low stock notifications --- */
+        .notification-item.low-stock {
+            background-color: #fff3d4; /* Light orange/yellow */
+            color: #856404; /* Dark yellow/brown text */
+            font-weight: bold;
+            border-left: 4px solid #ffc107; /* Amber color */
+        }
+        .notification-item.low-stock.read {
+            background-color: transparent;
+            color: #ffc107;
+            border-left: 4px solid #ffc107;
+            font-weight: normal;
+        }
+
+        /* --- NEW: Style for EXPIRED product notifications --- */
+        .notification-item.expired {
+            background-color: #a4161a; /* Dark, urgent red */
+            color: #ffffff; /* White text for contrast */
+            font-weight: bold;
+            border-left: 4px solid #660708; /* Even darker red border */
+        }
+  </style>
+  <style> /* --- MODIFIED: Styles for read/unread notifications --- */
+    /* Default state for a read notification */
+    .notification-item.read {
+        background-color: transparent;
+        color: #90e0ef; /* A dimmer blue to show it's read */
+        font-weight: normal;
+    }
+
+    /* Special style for an expiring product notification that has been READ */
+    .notification-item.expiring.read {
+        background-color: transparent; /* Remove the bright background */
+        color: #e56b6f; /* Use a less intense red for the text */
+        font-weight: normal; /* Make font normal weight */
+        border-left: 4px solid #e56b6f; /* Keep a red border, but make it less intense */
+    }
+    .notification-item.expired.read {
+        background-color: transparent;
+        color: #a4161a;
+        border-left: 4px solid #a4161a;
+        font-weight: normal;
+    }
+  </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <div class="menu-container" tabindex="0">
+                <div class="hamburger" aria-label="Menu" role="button" tabindex="0">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="dropdown">
+                    <a href="#" id="userNameDisplay" class="font-bold">Loading...</a>
+                    <a href="#" id="moduleDisplayLink" class="font-bold">Modules</a>
+                    <a href="#" id="logoutLink">Log Out</a>
+                </div>
+            </div>
+ 
+            <div class="logo">
+                <!-- Placeholder image -->
+                <a><img src="../../PHOTOS/headerLogo.png" alt="Petto Logo" /></a>
+            </div>
+        </div>
+
+        <div class="header-center">Admin Dashboard</div>
+
+        <div class="header-right">
+            <a href="../staff-dashboard/staffUseriInfo.html" aria-label="Profile" title="Profile">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                </svg>
+            </a>
+
+            <!-- CRITICAL: Notification Container Structure -->
+            <div class="notification-container" tabindex="0" id="notificationContainer">
+                <span class="notification-icon" aria-label="Notifications" title="Notifications">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.332A8.938 8.938 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.938 8.938 0 0 1-2.31 5.07c.8 3.553 4.148 5.75 7.972 5.75a24.148 24.148 0 0 0 5.454-1.332Zm-4.464 2.593a.75.75 0 0 0 1.5 0h-1.5Z" />
+                    </svg>
+                    <!-- Badge for unread count -->
+                    <span class="notification-badge" id="notificationBadge" style="display: none;"></span>
+
+                    <!-- Dropdown Content -->
+                    <div class="notification-dropdown" id="notificationDropdown"></div>
+                </span>
+            </div>
+            <!-- End Notification Container -->
+
+        </div>
+    </header>
+
+    <div class="main">
+        <div class="content-layout">
+            <div class="quick-access">
+                <h3>Quick Access</h3>
+                <a href="../../SIGNUP_LOGIN/adminSignup.html"> <button>Register an Admin/Staff</button> </a>
+                <a href="../patientRecord/staffList.html"> <button>Staff List</button> </a>
+                <a href="../staff-dashboard/BOOKING/addAppointment.html"> <button>Add Appointment</button></a>
+                <a href="../staff-dashboard/register-pet/registerPet.html"><button>Register Pet</button></a>
+                <a href="../staff-dashboard/add pet products/addProducts.html"><button>Add Products</button></a>
+                <a href="./arrivedPatients/arrivedPatients.html"><button>Arrived/Treated Patients</button></a>
+                <a href="../reports/reportsSummary.html"><button>Reports</button> </a>
+            </div>
+            <div class="options-and-notifications">
+                <div class="options">
+                    
+                    <div class="option-column">
+                        <a href="../staff-dashboard/BOOKING/appointmentCalendar.html">
+                            <div class="option">
+                                <div class="option-icon">&#128197;</div>
+                        </a>
+                            <div>Appointments</div>
+                        </div>
+                    </div>
+                    
+                    <div class="option-column">
+                        <a href="../staff-dashboard/inventory Module/inventoryCategories.html">
+                            <div class="option">
+                                <div class="option-icon">&#128230;</div>
+                        </a>
+                            <div>Inventory</div>
+                        </div>
+                    </div>
+                    
+                    <div class="option-column">
+                        <a href="../patientRecord/patientList.html">
+                            <div class="option">
+                                <div class="option-icon">&#128054;</div>
+                        </a>
+                        <div>Pet Owners</div>
+                        </div>
+                    </div>
+                    
+                    <div class="option-column">
+                        <a href="../feedback/feedbacks.html">
+                            <div class="option">
+                                <div class="option-icon">&#128227;</div>
+                        </a>
+                        <div>Feedback</div>
+                        </div>
+                    </div>
+                    <div class="notifications notifications-under-options">
+                        <div class="notification-filter">
+    <label for="notificationPeriod">Time Period:</label>
+    <select id="notificationPeriod">
+        <option value="7">Last 7 Days</option>
+        <option value="30" selected>Last 30 Days</option>
+        <option value="month">This Month</option>
+    </select>
+</div>
+
+                    <h3 class="text-xl font-bold text-gray-700 mb-4">Notifications</h3>
+                    <div id="notifications-list" class="space-y-2"></div>
+                </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Module Selection Modal -->
+    <div id="moduleModal" class="modal-overlay fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+        <div class="modal-content bg-white rounded-lg shadow-xl w-full max-w-2xl p-6 transform scale-95">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">Select a Module</h3>
+                <button id="moduleModalCloseBtn" class="text-gray-500 hover:text-gray-800 text-2xl">&times;</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                <!-- Client Modules (hidden for admin/staff) -->
+                <a href="../../staffBookingsample.html" class="module-btn client-module hidden block text-center p-4 bg-blue-100 hover:bg-blue-200 rounded-lg font-semibold text-blue-800">
+                    <i class="fas fa-calendar-check fa-2x mb-2"></i><p>Book an Appointment</p>
+                </a>
+                <a href="../../client-interface/pet product/petProducts.html" class="module-btn client-module hidden block text-center p-4 bg-green-100 hover:bg-green-200 rounded-lg font-semibold text-green-800">
+                    <i class="fas fa-shopping-cart fa-2x mb-2"></i><p>Pet Products</p>
+                </a>
+                <a href="../../client-interface/Records/records.html" class="module-btn client-module hidden block text-center p-4 bg-purple-100 hover:bg-purple-200 rounded-lg font-semibold text-purple-800">
+                    <i class="fas fa-file-medical fa-2x mb-2"></i><p>My Records</p>
+                </a>
+                <a href="../../client-interface/client-registerPet/patientRegPet.html" class="module-btn client-module hidden block text-center p-4 bg-yellow-100 hover:bg-yellow-200 rounded-lg font-semibold text-yellow-800">
+                    <i class="fas fa-paw fa-2x mb-2"></i><p>Register Pet</p>
+                </a>
+                <a href="../../client-interface/give feedback/giveFeedback.html" class="module-btn client-module hidden block text-center p-4 bg-indigo-100 hover:bg-indigo-200 rounded-lg font-semibold text-indigo-800">
+                    <i class="fas fa-comment-dots fa-2x mb-2"></i><p>Give Feedback</p>
+                </a>
+
+                <!-- Staff & Admin Modules -->
+                <a href="../../staffBookingsample.html" class="module-btn block text-center p-4 bg-blue-100 hover:bg-blue-200 rounded-lg font-semibold text-blue-800">
+                    <i class="fas fa-plus-circle fa-2x mb-2"></i><p>Add Appointment</p>
+                </a>
+                <a href="../staff-dashboard/BOOKING/appointmentCalendar.html" class="module-btn block text-center p-4 bg-blue-100 hover:bg-blue-200 rounded-lg font-semibold text-blue-800">
+                    <i class="fas fa-calendar-alt fa-2x mb-2"></i><p>Appointments Calendar</p>
+                </a>
+                <a href="../staff-dashboard/register-pet/registerPet.html" class="module-btn block text-center p-4 bg-yellow-100 hover:bg-yellow-200 rounded-lg font-semibold text-yellow-800">
+                    <i class="fas fa-paw fa-2x mb-2"></i><p>Register Pet</p>
+                </a>
+                <a href="../patientRecord/patientList.html" class="module-btn block text-center p-4 bg-yellow-100 hover:bg-yellow-200 rounded-lg font-semibold text-yellow-800">
+                    <i class="fas fa-book-medical fa-2x mb-2"></i><p>Patients List</p>
+                </a>
+                <a href="../staff-dashboard/add pet products/addProducts.html" class="module-btn block text-center p-4 bg-green-100 hover:bg-green-200 rounded-lg font-semibold text-green-800">
+                    <i class="fas fa-box-open fa-2x mb-2"></i><p>Add Products</p>
+                </a>
+                <a href="../staff-dashboard/inventory Module/inventoryCategories.html" class="module-btn block text-center p-4 bg-green-100 hover:bg-green-200 rounded-lg font-semibold text-green-800">
+                    <i class="fas fa-dolly-flatbed fa-2x mb-2"></i><p>Inventory</p>
+                </a>
+                <a href="./arrivedPatients/arrivedPatients.html" class="module-btn block text-center p-4 bg-purple-100 hover:bg-purple-200 rounded-lg font-semibold text-purple-800">
+                    <i class="fas fa-clipboard-check fa-2x mb-2"></i><p>Arrived/Finished Patients</p>
+                </a>
+                <a href="../feedback/feedbacks.html" class="module-btn block text-center p-4 bg-purple-100 hover:bg-purple-200 rounded-lg font-semibold text-purple-800">
+                    <i class="fas fa-comment-alt fa-2x mb-2"></i><p>Feedback</p>
+                </a>
+
+                <!-- Admin-Only Modules -->
+                <a href="../../SIGNUP_LOGIN/adminSignup.html" class="module-btn admin-only-module hidden block text-center p-4 bg-red-100 hover:bg-red-200 rounded-lg font-semibold text-red-800">
+                    <i class="fas fa-user-plus fa-2x mb-2"></i><p>Register Staff</p>
+                </a>
+                <a href="../reports/reportsSummary.html" class="module-btn admin-only-module hidden block text-center p-4 bg-red-100 hover:bg-red-200 rounded-lg font-semibold text-red-800">
+                    <i class="fas fa-chart-line fa-2x mb-2"></i><p>Reports</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+        import { collection, query, where, onSnapshot, orderBy, doc, getDocs, addDoc, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+        import { auth, db, fetchUserData } from "../../SIGNUP_LOGIN/firebase_config.js";
+
+        let allNotifications = [];
+
+        // --- DOM Elements ---
+        const userNameDisplay = document.getElementById('userNameDisplay');
+        const logoutLink = document.getElementById('logoutLink');
+
+        // Notification Elements
+        const notificationBadge = document.getElementById('notificationBadge');
+        const notificationDropdown = document.getElementById('notificationDropdown');
+        const mainNotificationsList = document.getElementById('notifications-list'); // The main panel
+
+        let notificationListener = null; // To hold the unsubscribe function
+
+        /**
+         * Formats a Firebase Timestamp into a readable string (e.g., "Nov 17, 2025, 08:36 AM").
+         */
+        const formatTimestamp = (firestoreTimestamp) => {
+            if (!firestoreTimestamp || typeof firestoreTimestamp.toDate !== 'function') return 'Unknown Time';
+            return firestoreTimestamp.toDate().toLocaleString(undefined, {
+                year: 'numeric', month: 'short', day: 'numeric',
+                hour: '2-digit', minute: '2-digit', hour12: true
+            });
+        };
+
+        /**
+         * Renders notifications in both the header dropdown and the main dashboard panel.
+         */
+        function renderNotifications(notifications) {
+            notificationDropdown.innerHTML = `<div class="notification-item-header" style="padding: 10px 15px; font-weight: bold; color: white; border-bottom: 1px solid rgba(255, 255, 255, 0.4);">Notifications</div>
+            <div class="notification-filter" style="padding: 8px 15px; background-color: #0061a0;">
+                <label for="notificationPeriodDropdown" style="color: white; font-size: 0.8rem; font-weight: 600;">Period:</label>
+                <select id="notificationPeriodDropdown" style="padding: 2px 5px; border-radius: 4px; border: 1px solid #90e0ef; font-size: 0.8rem; width: auto; display: inline-block; margin-left: 5px; background-color: #0077b6; color: white;">
+                    <option value="7">Last 7 Days</option>
+                    <option value="30" selected>Last 30 Days</option>
+                    <option value="month">This Month</option>
+                </select>
+            </div>`;
+            mainNotificationsList.innerHTML = ''; // Reset main panel
+
+            const unreadCount = notifications.filter(n => !n.read).length;
+
+            const dropdownFilter = document.getElementById('notificationPeriodDropdown');
+            const mainFilter = document.getElementById('notificationPeriod');
+            if (dropdownFilter && mainFilter) {
+                dropdownFilter.value = mainFilter.value;
+            }
+            if (notifications.length === 0) {
+                const emptyMsg = `<div class="notification-item-empty" style="padding: 10px 15px; text-align: center; color: #caf0f8; font-style: italic;">No new notifications.</div>`;
+                notificationDropdown.insertAdjacentHTML('beforeend', emptyMsg);
+                mainNotificationsList.insertAdjacentHTML('beforeend', `<div class="notification-item">No new notifications.</div>`);
+            } else {
+                notifications.forEach(notif => {
+                    const isRead = notif.read;
+                    const item = document.createElement('div'); // Use div for better click handling
+                    item.classList.add('notification-item');
+                    if (!isRead) {
+                        item.classList.add('unread');
+                    } else {
+                        item.classList.add('read');
+                    }
+
+                    // NEW: Add a special class for expiring products
+                    if (notif.type === 'PRODUCT_EXPIRING') {
+                        item.classList.add('expiring');
+                    }
+
+                    // NEW: Add class for low stock
+                    if (notif.type === 'LOW_STOCK') {
+                        item.classList.add('low-stock');
+                    }
+
+                    // NEW: Add class for expired products
+                    if (notif.type === 'PRODUCT_EXPIRED') {
+                        item.classList.add('expired');
+                    }
+
+                    const timestampColor = isRead ? '#666' : '#0077b6';
+                    item.innerHTML = `
+                        <div style="font-weight: ${isRead ? 'normal' : 'bold'}; font-size: 0.95rem;">${notif.message}</div>
+                        <div style="font-size: 0.75rem; color: ${timestampColor}; margin-top: 3px;">${formatTimestamp(notif.timestamp)}</div>
+                    `;
+
+                    // Add click event listener to mark as read and navigate
+                    item.addEventListener('click', async () => {
+                        if (!isRead) {
+                            const notifRef = doc(db, "Notifications", notif.id);
+                            await updateDoc(notifRef, { read: true });
+                        }
+                        if (notif.link) {
+                            window.location.href = notif.link;
+                        }
+                    });
+
+                    const dropdownItem = item.cloneNode(true);
+                    dropdownItem.addEventListener('click', async () => {
+                        if (!isRead) {
+                            const notifRef = doc(db, "Notifications", notif.id);
+                            await updateDoc(notifRef, { read: true });
+                        }
+                        if (notif.link) {
+                            window.location.href = notif.link;
+                        }
+                    });
+                    notificationDropdown.appendChild(dropdownItem);
+                    mainNotificationsList.appendChild(item);
+                });
+            }
+
+            if (unreadCount > 0) {
+                notificationBadge.textContent = unreadCount;
+                notificationBadge.style.display = 'block';
+            } else {
+                notificationBadge.style.display = 'none';
+            }
+        }
+        // Prevent the notification dropdown from closing when the filter inside it is clicked.
+        notificationDropdown.addEventListener('click', (event) => {
+            if (event.target.id === 'notificationPeriodDropdown') {
+                event.stopPropagation();
+            }
+        });
+        document.addEventListener('click', function(event) {
+            const dropdownFilter = document.getElementById('notificationPeriodDropdown');
+            if (dropdownFilter && event.target.id === 'notificationPeriodDropdown') {
+                document.getElementById('notificationPeriod').value = dropdownFilter.value;
+                applyNotificationFilter();
+            }
+        });
+        function applyNotificationFilter() {
+    const period = document.getElementById('notificationPeriod').value;
+    const now = new Date();
+
+    let filtered = allNotifications.filter(notif => {
+        if (!notif.timestamp || typeof notif.timestamp.toDate !== "function") {
+            return false;
+        }
+
+        const notifDate = notif.timestamp.toDate();
+
+        if (period === "7") {
+            const sevenDaysAgo = new Date();
+            sevenDaysAgo.setDate(now.getDate() - 7);
+            return notifDate >= sevenDaysAgo;
+        }
+
+        if (period === "30") {
+            const thirtyDaysAgo = new Date();
+            thirtyDaysAgo.setDate(now.getDate() - 30);
+            return notifDate >= thirtyDaysAgo;
+        }
+
+        if (period === "month") {
+            return (
+                notifDate.getMonth() === now.getMonth() &&
+                notifDate.getFullYear() === now.getFullYear()
+            );
+        }
+
+        return true;
+    });
+
+    renderNotifications(filtered);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const mainFilter = document.getElementById('notificationPeriod');
+    if(mainFilter) {
+        mainFilter.addEventListener('change', () => {
+            const dropdownFilter = document.getElementById('notificationPeriodDropdown');
+            if(dropdownFilter) dropdownFilter.value = mainFilter.value;
+            applyNotificationFilter();
+        });
+    }
+});
+
+        /**
+         * Fetches all products and their batches to generate notifications for items expiring soon.
+         * It checks for products/batches expiring within the next 30 days.
+         */
+        async function checkProductExpirationDates() {
+            console.log("Checking for upcoming product expiration dates...");
+            const today = new Date();
+            const thirtyDaysFromNow = new Date();
+            thirtyDaysFromNow.setDate(today.getDate() + 30);
+
+            // To avoid creating duplicate notifications, fetch recent ones to check against.
+            const recentNotifs = new Map();
+            const aMonthAgo = new Date();
+            aMonthAgo.setDate(today.getDate() - 30);
+
+            const notifQuery = query(collection(db, "Notifications"), where("type", "==", "PRODUCT_EXPIRING"), where("timestamp", ">", aMonthAgo));
+            try {
+                const recentNotifSnapshot = await getDocs(notifQuery);
+                recentNotifSnapshot.forEach(doc => {
+                    const data = doc.data();
+                    // A unique key for each product batch to prevent duplicates
+                    const notifKey = data.productBatchId; 
+                    if (notifKey) {
+                        recentNotifs.set(notifKey, true);
+                    }
+                });
+            } catch (error) {
+                console.error("Could not fetch recent product expiration notifications:", error);
+            }
+
+            try {
+                const productsSnapshot = await getDocs(collection(db, "products"));
+                if (productsSnapshot.empty) {
+                    console.log("No products found in the database to check for expiration.");
+                    return;
+                }
+
+                for (const productDoc of productsSnapshot.docs) {
+                    const productId = productDoc.id;
+                    const batchesSnapshot = await getDocs(collection(db, "products", productId, "inventory_batches"));
+
+                    for (const batchDoc of batchesSnapshot.docs) {
+                        const batchData = batchDoc.data();
+                        const batchId = batchDoc.id;
+                        const notifKey = `${productId}_${batchId}`;
+
+                        if (batchData.expirationDate && !recentNotifs.has(notifKey)) {
+                            const dueDate = new Date(batchData.expirationDate);
+                            if (dueDate >= today && dueDate <= thirtyDaysFromNow) {
+                                console.log(`Found expiring product: ${batchData.name} (Batch: ${batchData.productCode})`);
+                                const notificationData = {
+                                    message: `Product expiring soon: ${batchData.name} (Batch: ${batchData.productCode}) expires on ${batchData.expirationDate}.`,
+                                    recipientRole: "admin",
+                                    read: false,
+                                    timestamp: serverTimestamp(),
+                                    link: `../staff-dashboard/inventory%20Module/inventory.html?id=${productId}`,
+                                    type: "PRODUCT_EXPIRING",
+                                    productBatchId: notifKey // Unique identifier for this notification
+                                };
+                                await addDoc(collection(db, "Notifications"), notificationData);
+                            }
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error("Error checking product expiration dates:", error);
+            }
+        }
+
+        /**
+         * Fetches all products to generate notifications for items that are low on stock.
+         * It checks for products with quantity <= 10.
+         */
+        async function checkLowStockProducts() {
+            console.log("Checking for low stock products...");
+            const LOW_STOCK_THRESHOLD = 10;
+
+            // Avoid duplicate notifications by checking recent ones
+            const recentNotifs = new Map();
+            const aWeekAgo = new Date();
+            aWeekAgo.setDate(new Date().getDate() - 7);
+
+            const notifQuery = query(collection(db, "Notifications"), where("type", "==", "LOW_STOCK"), where("timestamp", ">", aWeekAgo));
+            try {
+                const recentNotifSnapshot = await getDocs(notifQuery);
+                recentNotifSnapshot.forEach(doc => recentNotifs.set(doc.data().productId, true));
+            } catch (error) {
+                console.error("Could not fetch recent low stock notifications:", error);
+            }
+
+            try {
+                const productsSnapshot = await getDocs(collection(db, "products"));
+                if (productsSnapshot.empty) return;
+
+                for (const productDoc of productsSnapshot.docs) {
+                    const productData = productDoc.data();
+                    const productId = productDoc.id;
+
+                    if (productData.quantity <= LOW_STOCK_THRESHOLD && !recentNotifs.has(productId)) {
+                        console.log(`Found low stock product: ${productData.name}`);
+                        const notificationData = {
+                            message: `Low stock alert: ${productData.name} has only ${productData.quantity} items left.`,
+                            recipientRole: "admin",
+                            read: false,
+                            timestamp: serverTimestamp(),
+                            link: `../staff-dashboard/inventory%20Module/inventory.html?id=${productId}`,
+                            type: "LOW_STOCK",
+                            productId: productId
+                        };
+                        await addDoc(collection(db, "Notifications"), notificationData);
+                    }
+                }
+            } catch (error) {
+                console.error("Error checking for low stock products:", error);
+            }
+        }
+
+        /**
+         * Fetches all products and their batches to generate notifications for items that have already expired.
+         */
+        async function checkExpiredProducts() {
+            console.log("Checking for EXPIRED products...");
+            const today = new Date();
+
+            // Avoid duplicate notifications
+            const recentNotifs = new Map();
+            const aMonthAgo = new Date();
+            aMonthAgo.setDate(today.getDate() - 30);
+
+            const notifQuery = query(collection(db, "Notifications"), where("type", "==", "PRODUCT_EXPIRED"), where("timestamp", ">", aMonthAgo));
+            try {
+                const recentNotifSnapshot = await getDocs(notifQuery);
+                recentNotifSnapshot.forEach(doc => {
+                    if (doc.data().productBatchId) recentNotifs.set(doc.data().productBatchId, true);
+                });
+            } catch (error) {
+                console.error("Could not fetch recent expired product notifications:", error);
+            }
+
+            try {
+                const productsSnapshot = await getDocs(collection(db, "products"));
+                if (productsSnapshot.empty) return;
+
+                for (const productDoc of productsSnapshot.docs) {
+                    const productId = productDoc.id;
+                    const batchesSnapshot = await getDocs(collection(db, "products", productId, "inventory_batches"));
+
+                    for (const batchDoc of batchesSnapshot.docs) {
+                        const batchData = batchDoc.data();
+                        const notifKey = `${productId}_${batchDoc.id}`;
+
+                        if (batchData.expirationDate && new Date(batchData.expirationDate) < today && !recentNotifs.has(notifKey)) {
+                            console.log(`Found EXPIRED product: ${batchData.name} (Batch: ${batchData.productCode})`);
+                            const notificationData = {
+                                message: `Product EXPIRED: ${batchData.name} (Batch: ${batchData.productCode}) expired on ${batchData.expirationDate}.`,
+                                recipientRole: "admin",
+                                read: false,
+                                timestamp: serverTimestamp(),
+                                link: `../staff-dashboard/inventory%20Module/inventory.html?id=${productId}`,
+                                type: "PRODUCT_EXPIRED",
+                                productBatchId: notifKey
+                            };
+                            await addDoc(collection(db, "Notifications"), notificationData);
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error("Error checking expired products:", error);
+            }
+        }
+
+        // Module Modal Elements
+        const moduleDisplayLink = document.getElementById('moduleDisplayLink');
+        const moduleModal = document.getElementById('moduleModal');
+        const moduleModalCloseBtn = document.getElementById('moduleModalCloseBtn');
+
+        /**
+         * Updates the dashboard UI with the authenticated staff/admin's name.
+         * @param {object} user - The Firebase User object.
+         */
+        async function loadUserData(user) {
+            if (!user) {
+                userNameDisplay.textContent = "Guest";
+                return;
+            }
+            try {
+                const userData = await fetchUserData(user.uid);
+                userNameDisplay.textContent = userData?.fullname || user.email || "Admin User";
+                console.log("Admin Dashboard loaded for user:", userNameDisplay.textContent);
+            } catch (error) {
+                console.error("Error fetching admin profile:", error);
+                userNameDisplay.textContent = "Profile Error";
+            }
+        }
+
+        // --- Modal Logic ---
+        function showModal(modal) {
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.querySelector('.modal-content').classList.remove('scale-95');
+            }, 10);
+        }
+
+        function hideModal(modal) {
+            modal.classList.add('opacity-0');
+            modal.querySelector('.modal-content').classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        moduleDisplayLink.addEventListener('click', (e) => { e.preventDefault(); showModal(moduleModal); });
+        moduleModalCloseBtn.addEventListener('click', () => hideModal(moduleModal));
+        moduleModal.addEventListener('click', (e) => { if (e.target === moduleModal) hideModal(moduleModal); });
+
+        // --- Authentication Logic ---
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                // User is signed in, fetch their data from Firestore
+                const userData = await fetchUserData(user.uid);
+
+                // IMPORTANT: Security check to ensure only 'admin' or 'staff' can access this page.
+                if (userData && (userData.role === 'admin' || userData.role === 'staff')) {
+                    loadUserData(user);
+
+                    // If user is an admin, show admin-only module buttons
+                    if (userData.role === 'admin') {
+                        document.querySelectorAll('.admin-only-module').forEach(el => el.classList.remove('hidden'));
+                    
+                    // Run the vaccine check only for admins to avoid multiple triggers
+                    checkProductExpirationDates();
+                    checkLowStockProducts(); // <-- Run the new low stock check
+                    checkExpiredProducts(); // <-- Run the new expired product check
+                    }
+
+                // Detach any existing listener to prevent duplicates
+                if (notificationListener) notificationListener();
+
+                // Set up a real-time listener for notifications targeted at staff/admin
+                const q = query(
+                    collection(db, "Notifications"),
+                    where("recipientRole", "in", ["admin", "staff", "patient"]),
+                    orderBy("timestamp", "desc")
+                );
+
+                notificationListener = onSnapshot(q, (snapshot) => {
+                    allNotifications = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    applyNotificationFilter();
+                   
+                }, (error) => console.error("Notification listener failed:", error));
+
+
+                } else {
+                    // If the user is not an admin/staff, deny access and redirect.
+                    console.warn(`Unauthorized access attempt by user ${user.uid} with role '${userData?.role}'. Redirecting.`);
+                    alert('Access Denied. You do not have permission to view this page.');
+                    window.location.href = '../../SIGNUP_LOGIN/signup_login.html';
+                }
+            } else {
+                // No user is signed in, redirect to the login page.
+                console.log("User not authenticated, redirecting to login.");
+                window.location.href = '../../SIGNUP_LOGIN/signup_login.html';
+            }
+        });
+
+        // --- Logout Logic ---
+        logoutLink.addEventListener('click', async (e) => {
+            e.preventDefault();
+            if (confirm('Are you sure you want to log out?')) {
+                if (notificationListener) notificationListener(); // Detach listener on logout
+                await signOut(auth);
+                // The onAuthStateChanged listener will automatically handle the redirect to the login page.
+            }
+        });
+
+        // --- THEME LOADER ---
+        // Apply stored theme on page load to prevent flash of unstyled content
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+        }
+    </script>
+</body>
+</html>

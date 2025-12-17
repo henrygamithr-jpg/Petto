@@ -1,0 +1,450 @@
+/* Basic Reset */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+
+/* 5. Body/Neumorphism Base: #caf0f8 (Very Light Blue) */
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #caf0f8;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+
+/* 1. & 2. Header Gradient: #03045e (Darkest Blue) to #0077b6 (Dark Blue) */
+header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to right, #03045e, #0077b6);
+            /* Dark Blue Gradient */
+            padding: 5px 20px;
+            /* Thinner Header: Reduced vertical padding */
+            /* CHANGES: Set header to be fixed at the top */
+            position: fixed;
+            top: 0;
+            width: 100%;
+            color: white;
+            z-index: 1000;
+        }
+
+        /* Header Left (Logo & Menu) */
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+
+/* Hamburger menu styles */
+.menu-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+
+.menu-container:focus, .menu-container:hover {
+    /* Using a transparent shade of the lightest blue */
+    background-color: rgba(202, 240, 248, 0.2);
+    outline: none;
+}
+
+
+.hamburger {
+    display: flex;
+    flex-direction: column;
+    width: 25px;
+    height: 20px;
+    justify-content: space-between;
+}
+
+
+/* 5. Hamburger lines: #caf0f8 */
+.hamburger span {
+    background: #caf0f8;
+    height: 3px;
+    width: 100%;
+    border-radius: 2px;
+}
+
+
+.logo img {
+    width: 100px;
+    height: auto;
+    border-radius: 4px;
+}
+
+
+/* Dashboard options container */
+.dashboard-options {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 40px;
+    margin-top: 50px;
+    flex-wrap: wrap;
+}
+
+
+.option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    text-align: center;
+    font-weight: 500;
+    /* 1. Option Text Color: #03045e */
+    color: #03045e;
+    width: 180px;
+}
+
+
+/* Neumorphism (Soft UI) Style for Option Icons (Rounded Square) */
+.option-icon {
+    width: 150px;
+    height: 150px;
+    /* White for contrast */
+    background-color: #ffffff;
+    border-radius: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 80px;
+    margin-bottom: 10px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    /* 4. Neumorphism Shadow (Dark): #90e0ef */
+    box-shadow: 8px 8px 16px #90e0ef,
+        -8px -8px 16px #ffffff;
+    /* 1. Icon Color: #03045e */
+    color: #03045e;
+}
+
+
+/* Neumorphism Hover Effect (Simulates being pressed down/concave) */
+.option-icon:hover {
+    /* New: Change background to Middle Blue (#00b4d8) on hover */
+    background-color: #00b4d8;
+    /* New: Change icon color to Darkest Blue (#03045e) for max visibility */
+    color: #03045e;
+
+    transform: translateY(0);
+
+    /* 4. Inset Shadow (Dark): #90e0ef (This simulates the press) */
+    box-shadow: inset 5px 5px 10px #90e0ef,
+        inset -5px -5px 10px #ffffff;
+}
+
+
+/* 2. Dropdown menu styles: #0077b6 (Dark Blue) */
+.dropdown {
+    display: none;
+    flex-direction: column;
+    position: absolute;
+    top: 100%; 
+    left: 0;
+    background-color: #0077b6;
+    padding: 10px 0;
+    border-radius: 5px;
+    min-width: 180px;
+    /* High z-index to match header */
+    z-index: 1000;
+    box-shadow: 0 5px 15px rgba(3, 4, 94, 0.3);
+}
+
+.dropdown a {
+    color: white;
+    text-decoration: none;
+    padding: 8px 15px;
+    transition: background-color 0.2s;
+}
+
+
+/* 1. Dropdown Hover: #03045e */
+.dropdown a:hover {
+    background-color: #03045e;
+}
+
+
+/* Show dropdown when container is focused or hovered */
+.menu-container:hover .dropdown,
+.menu-container:focus-within .dropdown {
+    display: flex;
+}
+
+
+/* Right side nav */
+.header-right {
+    display: flex;
+    gap: 20px;
+    align-items: center; /* Ensure alignment with new notification container */
+}
+
+
+/* 5. Nav Link Color: #caf0f8 */
+.header-right a {
+    color: #caf0f8;
+    text-decoration: none;
+    font-weight: 400;
+    transition: color 0.2s;
+}
+
+/* 4. Nav Link Hover: #90e0ef */
+.header-right a:hover {
+    color: #90e0ef;
+}
+
+/* -------------------------------------- */
+/* --- Dynamic Notification Styles --- */
+/* -------------------------------------- */
+
+.notification-container {
+    /* CRITICAL FIX: Add inline-block to prevent weird flex behaviors */
+    display: inline-block; 
+    position: relative;
+    padding: 5px; 
+    border-radius: 4px;
+    transition: background-color 0.2s;
+    color: #caf0f8;
+    font-weight: 400;
+    cursor: pointer;
+    text-decoration: none;
+    user-select: none;
+}
+
+.notification-container:hover {
+    color: #90e0ef; /* Match link hover color */
+}
+
+/* Style for the Bell Icon inside the container */
+.notification-icon {
+    font-size: 1.2rem;
+    line-height: 1;
+}
+
+/* Notification Badge (Red Dot) */
+.notification-badge {
+    position: absolute;
+    top: -3px;
+    right: -5px;
+    background-color: #ff0000; /* Standard alert red */
+    color: white;
+    border-radius: 50%;
+    padding: 2px 5px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    min-width: 18px; /* Ensures a round shape even for single digits */
+    text-align: center;
+    pointer-events: none; /* Allows clicks to pass through to the container */
+    box-shadow: 0 0 5px rgba(3, 4, 94, 0.5);
+    display: none; /* Controlled by JS based on unread count */
+}
+
+/* Notification Dropdown (Matches Hamburger Menu Dropdown) */
+.notification-dropdown {
+    display: none; /* Toggled by JS */
+    position: absolute;
+    top: 100%; 
+    right: 0; /* Align to the right of the container */
+    background-color: #0077b6; /* Dark Blue */
+    padding: 5px 0;
+    border-radius: 5px;
+    min-width: 300px; /* Wider to accommodate notification messages */
+    max-height: 400px;
+    overflow-y: auto;
+    /* CRITICAL FIX: Max possible z-index to guarantee it is on top */
+    z-index: 99999;
+    box-shadow: 0 5px 15px rgba(3, 4, 94, 0.3);
+}
+
+.notification-dropdown.show {
+    display: block;
+}
+
+/* Style for individual notification items */
+.notification-item {
+    color: #caf0f8; /* Light blue text */
+    text-decoration: none;
+    padding: 10px 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2); /* Subtle separator */
+    display: block; /* Make it take full width */
+    font-size: 0.9rem;
+    transition: background-color 0.2s;
+    white-space: normal; /* Allow text wrapping */
+}
+
+.notification-item:last-child {
+    border-bottom: none;
+}
+
+.notification-item:hover {
+    background-color: #03045e; /* Darkest Blue hover effect */
+    color: white;
+}
+
+.notification-item-empty {
+    padding: 10px 15px;
+    text-align: center;
+    color: #caf0f8;
+    font-style: italic;
+}
+
+
+/* Main container (content only, no sidebar) */
+.main-container {
+    display: flex;
+    flex: 1;
+    padding: 40px 20px;
+    justify-content: center;
+}
+
+
+.content {
+    flex: 1;
+    max-width: 900px;
+    padding: 20px;
+    text-align: center;
+}
+
+
+/* 1. H2 Color: #03045e */
+h2 {
+    margin-bottom: 10px;
+    color: #03045e;
+    font-size: 2rem;
+}
+
+
+/* 2. Paragraph Color: #0077b6 */
+p {
+    margin-bottom: 30px;
+    color: #0077b6;
+}
+
+
+/* --- MODIFIED Feedback Button Styles (Neumorphism) --- */
+.feedback-btn {
+    width: 100%;
+    max-width: 350px;
+    padding: 12px 20px;
+    /* 5. Background matches body for Neumorphism */
+    background-color: #caf0f8;
+    border: none;
+    /* Very rounded edges */
+    border-radius: 50px;
+    /* 1. Text color is Darkest Blue */
+    color: #03045e;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 50px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    /* Neumorphism Shadow (Darker and Lighter) */
+    /* 4. Neumorphism Shadow (Dark): #90e0ef */
+    box-shadow: 6px 6px 12px #90e0ef,
+        -6px -6px 12px #ffffff;
+}
+
+
+/* Feedback Button Hover (Pressed/Concave Effect) */
+.feedback-btn:hover {
+    /* Keep background color or slightly darker (Optional) */
+    background-color: #caf0f8;
+    /* Inset shadows to simulate a press */
+    /* 4. Inset Shadow (Dark): #90e0ef */
+    box-shadow: inset 4px 4px 8px #90e0ef,
+        inset -4px -4px 8px #ffffff;
+    transform: translateY(1px); /* Slight downward movement */
+}
+
+
+/* Feedback Button Active (While pressed down) */
+.feedback-btn:active {
+    /* This is for the moment of click */
+    background-color: #00b4d8; /* Optionally change color when pressed */
+    color: white; /* Optional: change text color too */
+    box-shadow: inset 4px 4px 8px #0077b6, /* Slightly stronger inset shadow */
+        inset -4px -4px 8px #03045e;
+    transform: translateY(2px);
+    transition: all 0.1s ease-out; /* Quicker transition for click feedback */
+}
+
+
+/* --- Responsive Styles (Header specific) --- */
+        @media(max-width: 768px) {
+            header {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .header-center {
+                display: none;
+                order: -1;
+                width: 100%;
+                margin-bottom: 10px;
+                text-align: left;
+                font-size: 1.2rem;
+            }
+
+            .header-left {
+                width: 50%;
+                justify-content: flex-start;
+            }
+
+            .header-right {
+                width: 50%;
+                justify-content: flex-end;
+                gap: 10px;
+            }
+
+            /* Icon size adjustment */
+            .header-right a{
+                /* Resetting the forced auto width/height for responsiveness */
+                width: 36px;
+                height: 36px;
+                margin: 0 5px !important;
+            }
+
+            .header-right a svg {
+                width: 18px !important;
+                height: 18px !important;
+            }
+
+    .dashboard-options {
+        gap: 25px;
+    }
+
+    .option {
+        width: 45%;
+    }
+
+
+    .option-icon {
+        width: 120px;
+        height: 120px;
+        font-size: 60px;
+    }
+
+
+    .feedback-btn {
+        margin-top: 30px;
+    }
+    
+    /* Ensure notification dropdown stays visible on mobile */
+    .notification-dropdown {
+        /* On mobile, it's better to align it fully right */
+        right: 5px; 
+        left: auto;
+        width: 280px;
+    }
+
+}

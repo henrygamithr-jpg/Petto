@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pet Registration</title> 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+
+    <style>
+    /* --- NEW CSS RULES TO REPLACE TAILWIND --- */
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr; /* Default to 1 column */
+        gap: 0 1.5rem; /* 0 for rows, 1.5rem for columns */
+    }
+
+    @media (min-width: 768px) { /* md: breakpoint */
+        .form-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2 columns on medium screens */
+        }
+    }
+
+    .required-asterisk {
+        color: #ef4444; /* red-500 */
+    }
+
+
+    /* --- CSS Variables for Neumorphic Blue Palette (Improved Maintainability) --- */
+    :root {
+        --navy: #03045e;
+        /* Darkest Blue - Text/Primary */
+        --dark-blue: #0077b6;
+        /* Dark Blue - Accents/Shadows */
+        --primary-blue: #00b4d8;
+        /* Main Blue - Highlight/Header */
+        --cyan: #90e0ef;
+        /* Medium Cyan - Success BG/Shadows */
+        --light-cyan: #caf0f8;
+        /* Light Cyan - Body/Button Background */
+        --very-light-blue: #e9f7ff;
+        /* Very Light Blue - Input Background */
+        --white: #ffffff;
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: 'Arial', sans-serif;
+    }
+
+    body {
+        /* Light blue/white gradient background to match the design */
+        background: linear-gradient(180deg, #f0f8ff 0%, #b0d0e0 100%);
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        /* Thinner Header: Reduced padding-top */
+        padding-top: 50px;
+    }
+
+    /* --- FORM CONTAINER STYLING (SMALLER & CENTERED) --- */
+    .form-container {
+        max-width: 380px; /* Made container even smaller */
+        margin: 10px auto; /* Reduced margin */
+        /* Reduced margin for mobile */
+        padding: 12px; /* Reduced padding */
+        /* Reduced padding for mobile */
+        background-color: var(--white);
+        border-radius: 12px; /* Slightly less rounded */
+        /* Increased roundness */
+        /* Enhanced outer shadow for better lift */
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15), 0 0 10px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Responsive Margin/Padding for Desktop */
+    @media (min-width: 640px) {
+        .form-container {
+            max-width: 600px; /* Allow a bit more width on larger screens for 2 columns */
+            margin: 20px auto;
+            padding: 20px;
+        }
+    }
+    
+    /* --- NEW LAYOUT CLASSES FOR MULTIPLE COLUMNS --- */
+
+    /* 2 Inputs per row (50% width each) */
+    .form-row-2 {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 0px; 
+    }
+
+    /* 3 Inputs per row (33% width each) */
+    .form-row-3 {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 0px; 
+    }
+    
+    /* Apply flex-grow to form groups inside rows */
+    .form-row-2 .form-group,
+    .form-row-3 .form-group {
+        flex: 1 1 0; /* Grow equally and shrink if needed */
+        min-width: 0; /* Allows shrinking */
+    }
+
+    /* Override default margin-bottom when inside a row */
+    .form-row-2 .form-group input,
+    .form-row-3 .form-group input,
+    .form-row-2 .form-group select,
+    .form-row-3 .form-group select {
+        margin-bottom: 20px; /* Keep standard bottom margin for inputs */
+    }
+
+    /* Standard single form group (if not inside a row) */
+    .form-group {
+        margin-bottom: 0; /* Margins handled by input/label spacing */
+    }
+
+    /* --- LABEL STYLING: High Contrast --- */
+    .form-container label {
+        font-size: 0.8rem; /* Smaller font size for labels */
+        font-weight: 500;
+        color: var(--navy) !important;
+        margin-top: 5px; /* Further reduced top margin */
+        margin-bottom: 2px; /* Reduced bottom margin */
+    }
+
+    /* -----------------------------------------------------------------
+    /* --- Header Styles --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to right, #03045e, #0077b6);
+            /* Dark Blue Gradient */
+            padding: 5px 20px;
+            /* Thinner Header: Reduced vertical padding */
+            /* CHANGES: Set header to be fixed at the top */
+            position: fixed;
+            top: 0;
+            width: 100%;
+            color: white;
+            z-index: 1000;
+        }
+
+        /* Header Left (Logo & Menu) */
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Menu Container (Hamburger Button) */
+        .menu-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .menu-container:focus,
+        .menu-container:hover {
+            background-color: rgba(202, 240, 248, 0.2);
+            outline: none;
+        }
+
+        .hamburger {
+            display: flex;
+            flex-direction: column;
+            width: 25px;
+            height: 20px;
+            justify-content: space-between;
+        }
+
+        .hamburger span {
+            background: #ffffff;
+            height: 3px;
+            width: 100%;
+            border-radius: 2px;
+        }
+
+        .logo img {
+            width: 100px;
+            /* Thinner Header: Smaller logo */
+            height: auto;
+            border-radius: 4px;
+        }
+
+        /* Dropdown Menu */
+        .dropdown {
+            display: none;
+            flex-direction: column;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: #0077b6;
+            padding: 10px 0;
+            border-radius: 5px;
+            min-width: 180px;
+            z-index: 1000;
+            box-shadow: 0 5px 15px rgba(3, 4, 94, 0.3);
+        }
+
+        .dropdown a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            transition: background-color 0.2s;
+        }
+
+        .dropdown a:hover {
+            background-color: #03045e;
+        }
+
+        .menu-container:hover .dropdown,
+        .menu-container:focus-within .dropdown {
+            display: flex;
+        }
+
+        /* Header Center (Dashboard Title) */
+        .header-center {
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        /* Header Right (Icons) */
+        .header-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+
+        /* --- Icon Overrides (to make them plain white/borderless) --- */
+        .header-right a,
+        .notification-icon {
+            width: auto !important;
+            height: auto !important;
+            background: none !important;
+            border: none !important;
+            border-radius: 0 !important;
+            padding: 0 !important;
+            margin: 0 10px !important;
+            display: inline-block !important;
+            transition: none !important;
+        }
+
+        /* Remove all hover effects */
+        .header-right a:hover,
+        .header-right a:focus,
+        .notification-icon:hover,
+        .notification-icon:focus,
+        .notification-container:hover .notification-icon {
+            background: none !important;
+            color: white !important;
+            box-shadow: none !important;
+            transform: none !important;
+            opacity: 1 !important;
+            outline: none !important;
+        }
+
+        /* Ensure the SVG icons are plain white and sized correctly */
+        .header-right a svg,
+        .notification-icon svg {
+            stroke: white !important;
+            color: white !important;
+            width: 20px !important;
+            height: 20px !important;
+            transition: none !important;
+            stroke-width: 2.5;
+        }
+
+        .notification-container {
+            padding: 0 !important;
+            margin: 0 !important;
+            background: none !important;
+            display: inline-block;
+            position: relative;
+        }
+
+        /* --- Notification Dropdown Styles --- */
+        .notification-badge {
+            position: absolute;
+            top: -3px;
+            right: 5px;
+            background-color: #ff0000;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 5px;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1;
+            min-width: 18px;
+            text-align: center;
+            pointer-events: none;
+            box-shadow: 0 0 5px rgba(3, 4, 94, 0.5);
+            display: block;
+        }
+
+        .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: #0077b6;
+            padding: 5px 0;
+            border-radius: 5px;
+            min-width: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 99999;
+            box-shadow: 0 5px 15px rgba(3, 4, 94, 0.3);
+        }
+
+        .notification-dropdown.show {
+            display: block;
+        }
+
+        .notification-item {
+            color: #caf0f8;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            display: block;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+            white-space: normal;
+            cursor: pointer;
+        }
+
+        .notification-item:hover {
+            background-color: #03045e;
+            color: white;
+        }
+
+        .notification-item.unread {
+            background-color: #caf0f8;
+            color: #03045e;
+            box-shadow: inset 0 0 5px rgba(3, 4, 94, 0.5);
+        }
+
+        .notification-item.unread:hover {
+            background-color: #90e0ef;
+        }
+
+        .notification-item-empty {
+            padding: 10px 15px;
+            text-align: center;
+            color: #caf0f8;
+            font-style: italic;
+        }
+
+        .notification-item.read {
+            background-color: transparent;
+            color: #90e0ef;
+            font-weight: normal;
+        }
+
+        /* --- Special Notification Type Styles (from adminDash) --- */
+        .notification-item.expiring {
+            background-color: #ffdddd;
+            color: #d90429;
+            font-weight: bold;
+            border-left: 4px solid #d90429;
+        }
+
+        .notification-item.expiring.read {
+            background-color: transparent;
+            color: #e56b6f;
+            font-weight: normal;
+            border-left: 4px solid #e56b6f;
+        }
+
+        .notification-item.low-stock {
+            background-color: #fff3d4;
+            color: #856404;
+            font-weight: bold;
+            border-left: 4px solid #ffc107;
+        }
+
+        .notification-item.low-stock.read {
+            background-color: transparent;
+            color: #ffc107;
+            border-left: 4px solid #ffc107;
+            font-weight: normal;
+        }
+
+        .notification-item.expired {
+            background-color: #a4161a;
+            color: #ffffff;
+            font-weight: bold;
+            border-left: 4px solid #660708;
+        }
+
+        /* --- Responsive Styles (Header specific) --- */
+        @media(max-width: 768px) {
+            header {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .header-center {
+                display: none;
+                order: -1;
+                width: 100%;
+                margin-bottom: 10px;
+                text-align: left;
+                font-size: 1.2rem;
+            }
+
+            .header-left {
+                width: 50%;
+                justify-content: flex-start;
+            }
+
+            .header-right {
+                width: 50%;
+                justify-content: flex-end;
+                gap: 10px;
+            }
+
+            /* Icon size adjustment */
+            .header-right a,
+            .notification-icon {
+                /* Resetting the forced auto width/height for responsiveness */
+                width: 36px;
+                height: 36px;
+                margin: 0 5px !important;
+            }
+
+            .header-right a svg,
+            .notification-icon svg {
+                width: 18px !important;
+                height: 18px !important;
+            }
+
+            /* Fix dropdown positioning for mobile */
+            .notification-dropdown {
+                right: 5px !important;
+                left: auto !important;
+                min-width: 280px;
+            }
+        }
+    
+    /* --- Responsive Fix for Multi-Column Layouts on Small Screens --- */
+    @media (max-width: 550px) {
+        .form-row-2,
+        .form-row-3 {
+            flex-direction: column; /* Stack inputs vertically on very small screens */
+            gap: 0;
+        }
+        
+        .form-row-2 .form-group,
+        .form-row-3 .form-group {
+            width: 100%;
+        }
+    }
+
+    /* --- INPUT STYLING (CONCAVE NEUMORPHISM) --- */
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select { /* Combined input and select styles */
+        width: 100%;
+        padding: 7px; /* Smaller padding */
+        margin-top: 2px; /* Reduced top margin */
+        margin-bottom: 8px; /* Further reduced bottom margin */
+        /* Default margin for most fields */
+        border: none;
+        border-radius: 10px;
+        box-sizing: border-box;
+        transition: all 0.3s;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        /* Concave Neumorphism Effect (lubog) */
+        background-color: #f8ffff;
+        /* Very Light Blue */
+        border: 1px solid #90e0ef;
+        border-radius: 8px;
+        /* Sunken/Inset ("Lubog") Effect */
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+        /* Inner shadow for depth */
+
+        /* Ensure the focus state is clear but still maintains the aesthetic */
+        transition: all 0.2s ease;
+        font-size: 0.8rem; /* Smaller font size for inputs */
+    }
+
+    /* Specific override for search input inside flex to remove bottom margin */
+    .search-field-group input {
+        margin-bottom: 0 !important;
+    }
+
+
+    input:focus,
+    select:focus {
+        /* Enhanced Focus State: White BG and sharp blue ring */
+        outline: none;
+        background-color: var(--white);
+        box-shadow: inset 1px 1px 3px #d9d9d9,
+            inset -1px -1px 3px var(--white),
+            0 0 0 3px var(--primary-blue);
+        /* Crisp focus ring */
+    }
+
+    /* Specific styling for SELECT */
+    select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%230077b6' class='bi bi-chevron-down' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        background-size: 0.7rem auto; /* Smaller dropdown arrow */
+        padding-right: 35px;
+    }
+
+    /* Read-only Fields - Looks like a standard input, but cursor shows it's uneditable */
+    input[readonly] {
+        cursor: not-allowed !important;
+        /* Ensure it uses the standard input style (very-light-blue background) */
+        background-color: var(--very-light-blue);
+        box-shadow: inset 3px 3px 6px #c9e3f0,
+            inset -3px -3px 6px var(--white);
+    }
+
+    /* Truly Disabled Fields - Use distinct grayed-out/cyan look */
+    input[disabled] {
+        background-color: var(--cyan) !important;
+        cursor: not-allowed !important;
+        box-shadow: inset 1px 1px 3px var(--dark-blue) !important;
+        border: none !important;
+    }
+
+    /* --- RADIO BUTTON STYLING (Pills/Toggle Buttons) --- */
+    .radio-group {
+        /* Container background and concave shadow */
+        background-color: var(--very-light-blue);
+        box-shadow: inset 2px 2px 4px #c9e3f0,
+            inset -2px -2px 4px var(--white); /* Smaller shadow */
+        margin-bottom: 8px; /* Further reduced bottom margin */
+        border-radius: 8px; /* Slightly less rounded */
+        padding: 8px;
+        /* Slightly reduced container padding */
+        display: flex;
+        justify-content: space-around;
+    }
+
+    .radio-label {
+        /* Increased padding for a larger, more distinct button/checkbox look */
+        padding: 6px 12px; /* Smaller padding */
+        border-radius: 15px; /* Slightly less rounded */
+        cursor: pointer;
+        font-size: 0.8rem; /* Smaller font size */
+        /* Slightly larger text */
+        font-weight: 500;
+        color: var(--navy);
+        /* Default to transparent background and NO shadow */
+        background-color: transparent;
+        box-shadow: none;
+        transition: all 0.2s ease-in-out;
+        white-space: nowrap;
+        text-align: center;
+        flex-grow: 1; /* Make buttons expand equally */
+        /* Make buttons expand equally */
+        margin: 0 3px; /* Smaller gap between pills */
+        /* Small gap between pills */
+    }
+
+    /* Ensure the label is centered on mobile too */
+    .flex {
+        justify-content: center;
+    }
+
+    /* Hover: Subtle highlight */
+    .radio-label:hover {
+        background-color: var(--cyan);
+        /* Highlight on hover */
+        box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+        /* Slight lift */
+        transform: translateY(0);
+    }
+
+    /* Checked: Highlight and Pressed effect (mimicking selection/checked state) */
+    input[type="radio"]:checked+.radio-label {
+        background-color: var(--primary-blue);
+        color: var(--white);
+        box-shadow: inset 2px 2px 4px var(--dark-blue), inset -2px -2px 4px var(--navy); /* Smaller shadow */
+        font-weight: 600;
+        /* Bolder text when selected */
+    }
+
+    /* --- BUTTON STYLING (Neumorphic) --- */
+    button[type="submit"] {
+        width: 100%;
+        display: block;
+        /* Full width */
+        background-color: #03045e;
+        /* Darkest blue from your palette */
+        color: white; /* Keep white text */
+        padding: 9px 18px; /* Smaller padding */
+        border: 2px solid #03045e;
+        border-radius: 15px; /* Slightly less rounded */
+        font-size: 0.9rem; /* Smaller font size */
+        font-weight: bold;
+        cursor: pointer; /* Keep pointer cursor */
+        text-decoration: none;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2), 0 0 15px rgba(144, 224, 239, 0.4);
+        transition: all 0.3s ease-in-out;
+        margin-top: 30px;
+    }
+
+
+    /* Hover (Pressed/Concave Effect) */
+    button[type="submit"]:hover:not(:disabled) {
+        background-color: #fff;
+        color: #03045e;
+        border: 2px solid #03045e;
+        box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.4), inset 0 1px 5px rgba(0, 0, 0, 0.3);
+    }
+
+    /* --- New Search Button Styling (Convex/Raised for Action) --- */
+    .search-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        /* Use secondary blue for search action */
+        background-color: var(--dark-blue);
+        color: white;
+        padding: 6px 12px; /* Smaller padding */
+        border: none;
+        border-radius: 6px; /* Less rounded */
+        /* Less rounded to look like a tool button */ /* Duplicate comment */
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease-in-out;
+        /* Neumorphic convex lift */
+        box-shadow: 3px 3px 6px #b0d0e0, -3px -3px 6px var(--white);
+        height: 40px;
+        /* Fixed height to match input height */
+        white-space: nowrap;
+    }
+
+    /* Hover/Active for Search Button */
+    .search-button:hover {
+        background-color: var(--navy);
+        box-shadow: 5px 5px 10px #b0d0e0, -5px -5px 10px var(--white);
+    }
+
+    .search-button:active {
+        /* Concave press effect */
+        background-color: var(--dark-blue);
+        box-shadow: inset 2px 2px 4px rgba(0, 0, 0, 0.4), inset -2px -2px 4px var(--white);
+    }
+
+
+    #petIcon {
+        margin: 8px 0; /* Reduced margin */
+        font-size: 2.2rem; /* Smaller icon size */
+        /* Slightly larger icon */
+        text-align: center; /* Keep centered */
+        color: var(--dark-blue);
+        height: 32px; /* Reduced height */
+    }
+
+
+    /* Feedback messages */
+    #feedbackMessage {
+        text-align: center;
+        margin-top: 15px;
+        padding: 10px;
+        border-radius: 6px;
+        font-weight: 600;
+        min-height: 20px;
+    }
+
+    .success-message {
+        background-color: var(--cyan);
+        color: var(--navy);
+    }
+
+    .error-message {
+        background-color: var(--dark-blue);
+        color: var(--light-cyan);
+    }
+
+    /* Override for the main title */
+    .form-title {
+        font-size: 1.15rem; /* Smaller title font size */
+        margin-bottom: 0.01rem; /* Reduced margin below title */
+        font-weight: 700; /* font-bold */
+        text-align: center; /* text-center */
+        color: #2d3748; /* text-gray-800 */
+    }
+
+     /* Module Modal Styles */
+        #moduleModal.modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 50;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+
+        #moduleModal.modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        #moduleModal .modal-content {
+            background-color: #fff;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            width: 90%;
+            max-width: 42rem;
+            padding: 1.5rem;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+
+        #moduleModal.modal-overlay.show .modal-content {
+            transform: scale(1);
+        }
+
+        #moduleModal .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        #moduleModal .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        /* --- NEW: Styles for Module Modal from adminDash --- */
+        #moduleModal.modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 1050;
+            /* Higher than header */
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+
+        #moduleModal.modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        #moduleModal .modal-content {
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 42rem;
+            max-height: 90vh;
+            padding: 1.5rem;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #moduleModal.modal-overlay.show .modal-content {
+            transform: scale(1);
+        }
+
+        #moduleModal .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        #moduleModal .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        #moduleModal #moduleModalCloseBtn {
+            color: #6b7280;
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        #moduleModal #moduleModalCloseBtn:hover {
+            color: #1f2937;
+        }
+
+        #moduleGrid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        @media (min-width: 640px) {
+            #moduleGrid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 1024px) {
+            #moduleGrid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        .module-btn {
+            display: block;
+            text-align: center;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.2s, transform 0.1s;
+            text-decoration: none;
+        }
+
+        .module-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .module-btn p {
+            margin: 0;
+        }
+
+        .module-btn.bg-blue-100 {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .module-btn.bg-blue-100:hover {
+            background-color: #bfdbfe;
+        }
+
+        .module-btn.bg-yellow-100 {
+            background-color: #fef9c3;
+            color: #854d0e;
+        }
+
+        .module-btn.bg-yellow-100:hover {
+            background-color: #fef08a;
+        }
+
+        .module-btn.bg-green-100 {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .module-btn.bg-green-100:hover {
+            background-color: #a7f3d0;
+        }
+
+        .module-btn.bg-purple-100 {
+            background-color: #f3e8ff;
+            color: #6b21a8;
+        }
+
+        .module-btn.bg-purple-100:hover {
+            background-color: #e9d5ff;
+        }
+
+        .module-btn.bg-red-100 {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .module-btn.bg-red-100:hover {
+            background-color: #fecaca;
+        }
+
+
+        #moduleModal #moduleModalCloseBtn {
+            color: #6b7280;
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        #moduleModal #moduleModalCloseBtn:hover {
+            color: #1f2937;
+        }
+
+        #moduleGrid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        @media (min-width: 640px) {
+            #moduleGrid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 1024px) {
+            #moduleGrid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        .module-btn {
+            display: block;
+            text-align: center;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.2s, transform 0.1s;
+            text-decoration: none;
+        }
+
+        .module-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .module-btn.bg-blue-100 {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .module-btn.bg-blue-100:hover {
+            background-color: #bfdbfe;
+        }
+
+        .module-btn.bg-green-100 {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .module-btn.bg-green-100:hover {
+            background-color: #a7f3d0;
+        }
+
+        .module-btn.bg-purple-100 {
+            background-color: #f3e8ff;
+            color: #6b21a8;
+        }
+
+        .module-btn.bg-purple-100:hover {
+            background-color: #e9d5ff;
+        }
+
+        .module-btn.bg-red-100 {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .module-btn.bg-red-100:hover {
+            background-color: #fecaca;
+        }
+
+        .patients-list-btn {
+            display: block;
+            text-align: center;
+            padding: 1rem;
+            background-color: #fef9c3;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            color: #854d0e;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .patients-list-btn:hover {
+            background-color: #fef08a;
+        }
+
+    /* --- NEW: Styles for the "Register New Owner" Modal --- */
+    .register-owner-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        z-index: 1050; /* Higher than header */
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease;
+    }
+
+    .register-owner-modal-overlay.show {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .register-owner-modal-content {
+        background-color: #cfe2f3; /* Matching blue from booking page */
+        box-shadow: 0 4px 8px #2446b5;
+        border-radius: 10px;
+        padding: 25px;
+        width: 100%;
+        max-width: 450px;
+        transform: scale(0.95);
+        transition: transform 0.3s ease;
+    }
+
+    .register-owner-modal-overlay.show .register-owner-modal-content {
+        transform: scale(1);
+    }
+
+    .register-owner-modal-content h2 {
+        font-size: 1.5em;
+        margin-bottom: 20px;
+        color: #5b75e6;
+        text-align: center;
+    }
+
+    .register-owner-modal-content label {
+        font-weight: bold;
+        color: #555;
+        margin-bottom: 5px;
+        text-align: left;
+        display: block;
+    }
+
+    .register-owner-modal-content input {
+        padding: 10px;
+        margin-bottom: 15px;
+        border: 1px solid #999;
+        border-radius: 8px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .register-owner-modal-content button {
+        width: 100%;
+        padding: 12px;
+        background-color: #567ef7;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: bold;
+        transition: background-color 0.3s;
+        margin-top: 10px;
+    }
+
+    .register-owner-modal-content button:hover {
+        background-color: #2878d0;
+    }
+
+    #registerOwnerModalCloseBtn {
+        background-color: #6c757d; /* Gray */
+    }
+    #registerOwnerModalCloseBtn:hover {
+        background-color: #5a6268;
+    }
+
+    /* --- NEW: Style for the trigger button --- */
+    #registerNewOwnerBtn {
+        padding: 0 12px;
+        height: 34px; /* Match input height */
+        margin-top: 20px; /* Align with the input field's label */
+        background-color: #0077b6;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="header-left">
+            <div class="menu-container" tabindex="0">
+                <div class="hamburger" aria-label="Menu" role="button" tabindex="0">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="dropdown">
+                    <a href="#" id="userNameDisplay" class="font-bold">Loading...</a>
+                    <a href="#" id="moduleDisplayLink" class="font-bold">Modules</a>
+                    <a href="#" id="logoutLink">Log Out</a>
+                </div>
+            </div>
+
+            <div class="logo">
+                <a id="logoLink" href=""><img src="../../../PHOTOS/headerLogo.png" alt="Petto Logo" /></a>
+            </div>
+        </div>
+
+        <div class="header-center">Register Pet</div>
+
+        <div class="header-right">
+            <a href="../staffUseriInfo.html" aria-label="Profile" title="Profile">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                </svg>
+            </a>
+
+            <!-- Notification Container Structure -->
+            <div class="notification-container" tabindex="0" id="notificationContainer">
+                <span class="notification-icon" aria-label="Notifications" title="Notifications">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.332A8.938 8.938 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.938 8.938 0 0 1-2.31 5.07c.8 3.553 4.148 5.75 7.972 5.75a24.148 24.148 0 0 0 5.454-1.332Zm-4.464 2.593a.75.75 0 0 0 1.5 0h-1.5Z" />
+                    </svg>
+                    <!-- Badge for unread count -->
+                    <span class="notification-badge" id="notificationBadge" style="display: none;"></span>
+
+                    <!-- Dropdown Content -->
+                    <div class="notification-dropdown" id="notificationDropdown">
+                    </div>
+                </span>
+            </div>
+            <!-- End Notification Container -->
+        </div>
+    </header>
+
+    <!-- MODULE MODAL HTML -->
+    <div id="moduleModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Select a Module</h3>
+                <button id="moduleModalCloseBtn">&times;</button>
+            </div>
+            <div id="moduleGrid">
+                <!-- Staff Modules -->
+                <a href="../../staff-dashboard/BOOKING/addAppointment.html" class="module-btn staff-module bg-blue-100">
+                    <p>Add Appointment</p>
+                </a>
+                <a href="../BOOKING/appointmentCalendar.html" class="module-btn staff-module bg-blue-100">
+                    <p>Appointments Calendar</p>
+                </a>
+                <a href="./registerPet.html" class="module-btn staff-module bg-yellow-100">
+                    <p>Register Pet</p>
+                </a>
+                <a href="../../patientRecord/patientList.html" class="module-btn staff-module bg-yellow-100">
+                    <p>Patients List</p>
+                </a>
+                <a href="../add pet products/addProducts.html" class="module-btn staff-module bg-green-100">
+                    <p>Add Products</p>
+                </a>
+                <a href="../inventory Module/inventoryCategories.html" class="module-btn staff-module bg-green-100">
+                    <p>Inventory</p>
+                </a>
+                <a href="../../admin-dashboard/arrivedPatients/arrivedPatients.html" class="module-btn staff-module bg-purple-100">
+                    <p>Arrived/Finished Patients</p>
+                </a>
+                <a href="../../feedback/feedbacks.html" class="module-btn staff-module bg-purple-100">
+                    <p>Feedback</p>
+                </a>
+
+                <!-- Admin Modules -->
+                 <a href="../../patientRecord/staffList.html" class="module-btn admin-module bg-yellow-100">
+                    <p>Staff List</p>
+                </a>
+                <a href="../../reports/reportsSummary.html" class="module-btn staff-module bg-red-100">
+                    <p>Reports</p>
+                </a>
+                <a href="../../../SIGNUP_LOGIN/adminSignup.html" class="module-btn admin-module bg-red-100">
+                    <p>Register Staff/Admin</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-container">
+        <h2 class="form-title">Register New Pet</h2>
+
+        <div id="feedbackMessage"></div>
+
+        <form id="registerPetForm">
+
+        <div class="form-grid">
+            <div style="display: flex; align-items: flex-end; gap: 10px;">
+                <div style="flex-grow: 1;">
+                    <label for="ownerSearchInput">Find Owner (Type Name)</label>
+                    <input type="text" list="owner-suggestions" id="ownerSearchInput" name="ownerSearchInput"
+                        placeholder="Loading client data..." autocomplete="off" />
+                    <datalist id="owner-suggestions"></datalist>
+                </div>
+                <button type="button" id="registerNewOwnerBtn" title="Register New Owner">+</button>
+            </div>
+
+            <div>
+            <label for="petName">Pet Name <span
+                    class="required-asterisk">*</span></label>
+            <input type="text" id="petName" name="petName" placeholder="Enter pet's name" required />
+            </div>
+        </div>
+            <label>Sex <span class="required-asterisk">*</span></label>
+            <div class="radio-group">
+                <input type="radio" id="sexMale" name="sex" value="Male" required style="display: none;" />
+                <label for="sexMale" class="radio-label">Male</label>
+                <input type="radio" id="sexFemale" name="sex" value="Female" style="display: none;" />
+                <label for="sexFemale" class="radio-label">Female</label>
+                <input type="radio" id="sexUnknown" name="sex" value="Unknown" style="display: none;" />
+                <label for="sexUnknown" class="radio-label">Unknown</label>
+            </div>
+
+            <div id="petIcon"></div>
+
+            <!-- Grid for multi-column inputs -->
+            <div class="form-grid">
+                <div>
+                    <label for="species">Species <span
+                            class="required-asterisk">*</span></label>
+                    <select id="species" name="species" required>
+                        <option value="" disabled selected>Select Species</option>
+                        <option value="Dog">Dog</option>
+                        <option value="Cat">Cat</option>
+
+                    </select>
+                </div>
+                <div>
+                    <label for="breed">Breed</label>
+                    <select id="breed" name="breed">
+                        <option value="" disabled selected>Select a species first</option>
+                    </select>
+                    <input type="text" id="otherBreed" name="otherBreed" placeholder="Please specify breed" style="display: none; margin-top: 0.5rem;" />
+                </div>
+                <div>
+                    <label for="birthdate">Birthdate</label>
+                    <input type="date" id="birthdate" name="birthdate" />
+                </div>
+                <div>
+                    <label for="age">Age</label>
+                    <input type="text" id="age" name="age" placeholder="Age" readonly />
+                </div>
+                <div>
+                    <label for="color">Color</label>
+                    <input type="text" id="color" name="color" placeholder="Enter color" />
+                </div>
+                <div>
+                    <label for="weight">Weight (kg)</label>
+                    <input type="number" id="weight" name="weight" min="0" step="0.1" placeholder="Enter weight" />
+                </div>
+            </div>
+
+            <button type="submit" id="submitButton">Select Owner & Fill Required Fields</button>
+        </form>
+    </div>
+
+    <!-- NEW: Modal for Registering a New Owner -->
+    <div id="registerOwnerModal" class="register-owner-modal-overlay">
+        <div class="register-owner-modal-content">
+            <h2>New Client Sign Up</h2>
+            <form id="register-owner-form">
+                <label for="fullname-reg">Full Name:</label>
+                <input type="text" id="fullname-reg" name="fullname" placeholder="Enter full name" required />
+
+                <label for="email-reg">Email:</label>
+                <input type="email" id="email-reg" name="email" placeholder="Enter your email" required />
+
+                <label for="phoneNum-reg">Phone Number (11 digits):</label>
+                <input 
+                    type="tel" 
+                    id="phoneNum-reg" 
+                    name="phoneNum" 
+                    placeholder="e.g., 09171234567" 
+                    required 
+                    pattern="[0-9]{11}" 
+                    maxlength="11" 
+                    title="Phone number must be exactly 11 numeric digits (e.g., 09171234567)." 
+                />
+
+                <label for="username-reg">Username:</label>
+                <input type="text" id="username-reg" name="username" placeholder="Choose a username" required />
+                
+                <label for="password-reg">Password:</label>
+                <input type="password" id="password-reg" name="password" placeholder="Create a password" required />
+
+                <label for="confirmPass-reg">Confirm Password:</label>
+                <input type="password" id="confirmPass-reg" name="confirmPass" placeholder="Confirm your password" required />
+                
+                <button id="register-owner-submit" type="submit">Sign Up</button>
+                <button type="button" id="registerOwnerModalCloseBtn">Cancel</button>
+                <div id="register-owner-message" style="text-align: center; margin-top: 10px; font-weight: bold;"></div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        // 1. IMPORT NECESSARY FUNCTIONS FROM FIREBASE CONFIG/AUTH FILES
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+        import { collection, query, where, onSnapshot, orderBy, doc, getDocs, addDoc, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+        import { auth, db, fetchUserData } from "../../../SIGNUP_LOGIN/firebase_config.js";
+        // IMPORT REQUIRED FUNCTIONS FROM staffBooking.txt CONTEXT
+        import { fetchAllClients, registerUser } from "../../../SIGNUP_LOGIN/firebase_auth.js";
+        // New import based on staffBooking.txt
+        
+
+        // --- Global Variables for Client Search ---
+        let ALL_CLIENT_RECORDS = []; // Stores all fetched client data
+        let CURRENT_OWNER_ID = null; // CRITICAL: Stores the UID of the client whose pet is being registered
+
+        // --- Breed Data Structure ---
+        const breedOptions = {
+            Dog: ["Shih Tzu", "Golden Retriever", "Husky", "Poodle", "Beagle", "German Shepherd", "Other"],
+            Cat: ["Persian", "Siamese", "Maine Coon", "Bengal", "Sphynx", "Domestic Shorthair", "Other"],
+            Bird: ["Parakeet", "Cockatiel", "Macaw", "Finch", "Canary", "Other"],
+            Reptile: ["Bearded Dragon", "Leopard Gecko", "Ball Python", "Turtle", "Iguana", "Other"],
+            'Small Mammal': ["Rabbit", "Hamster", "Guinea Pig", "Ferret", "Chinchilla", "Other"],
+            Other: [] // An empty array will indicate no predefined breeds
+        };
+
+        // --- Age Calculation Utility ---
+        function calculateAge(birthdateString) {
+            if (!birthdateString) return null;
+            const birthDate = new Date(birthdateString);
+            const today = new Date();
+
+            // Calculate full years
+            let years = today.getFullYear() - birthDate.getFullYear();
+            let months = today.getMonth() - birthDate.getMonth();
+            let days = today.getDate() - birthDate.getDate();
+
+            // Adjust year if birth month/day hasn't passed yet
+            if (months < 0 || (months === 0 && days < 0)) {
+                years--;
+                months += 12; // Recalculate months based on the "borrowed" year
+            }
+
+            // If only months are left (less than a year old)
+            if (years === 0 && months > 0) {
+                // Return age in years with one decimal (e.g., 0.5 for 6 months)
+                const totalMonths = months + (days / 30.44); // Use average days per month
+                return parseFloat((totalMonths / 12).toFixed(1));
+            } else if (years > 0) {
+                // If over a year, represent as Years.Months (e.g., 1.5)
+                const remainingMonthsAsDecimal = parseFloat((months / 12).toFixed(1));
+                return years + remainingMonthsAsDecimal;
+            } else if (years === 0 && months === 0 && days >= 0) {
+                // For very young animals (less than 1 month), display a small decimal
+                return parseFloat((days / 365.25).toFixed(2));
+            }
+
+            return null;
+        }
+
+        // --- Message Display Helper ---
+        function displayFeedback(message, isError = false) {
+            const feedbackDiv = document.getElementById('feedbackMessage');
+            if (feedbackDiv) {
+                feedbackDiv.textContent = message;
+                feedbackDiv.className = isError
+                    ? 'error-message'
+                    : 'success-message';
+                // Padding and rounding are handled by the class in CSS
+            } else {
+                console.log(`[FEEDBACK] ${isError ? 'ERROR' : 'SUCCESS'}: ${message}`);
+            }
+        }
+
+        /**
+         * Populates the Datalist with client names from Firestore.
+         */
+        const populateSearchDatalist = () => {
+            const ownerSuggestionsDatalist = document.getElementById('owner-suggestions');
+            if (!ownerSuggestionsDatalist) return;
+            ownerSuggestionsDatalist.innerHTML = '';
+            const searchOptions = new Set();
+
+            ALL_CLIENT_RECORDS.forEach(record => {
+                // Only add 'patient' roles for registration and ensure they have a name
+                if (record.fullname && record.role === 'patient') {
+                    searchOptions.add(record.fullname);
+                }
+            });
+            searchOptions.forEach(displayValue => {
+                const option = document.createElement('option');
+                option.value = displayValue;
+                ownerSuggestionsDatalist.appendChild(option);
+            });
+        };
+
+        /**
+         * Main function to fetch client data and initialize the search bar.
+         */
+        const initializeStaffSearch = async () => {
+            const ownerSearchInput = document.getElementById('ownerSearchInput');
+            ownerSearchInput.placeholder = "Loading client data...";
+            try {
+                // Fetch all client records from Firestore
+                const records = await fetchAllClients(); // Requires firebase_auth.js
+                // Filter records for only patients and ensure they have a UID (id) and name
+                ALL_CLIENT_RECORDS = records.filter(r => r.fullname && r.role === 'patient' && r.id);
+                populateSearchDatalist();
+                ownerSearchInput.placeholder = "Type client's full name";
+
+            } catch (error) {
+                console.error("Failed to initialize staff search:", error);
+                ownerSearchInput.placeholder = "Error loading client data.";
+            }
+        };
+
+        /**
+         * Checks if a valid owner is selected and enables/disables the submit button.
+         */
+        const checkRegistrationReadiness = () => {
+            const submitButton = document.getElementById('submitButton');
+            const petName = document.getElementById('petName').value.trim();
+            const species = document.getElementById('species').value;
+            const sex = document.querySelector('input[name="sex"]:checked')?.value;
+
+            // Check if an owner is selected AND required pet fields are filled
+            const isReady = !!CURRENT_OWNER_ID && !!petName && !!species && !!sex;
+            if (submitButton) {
+                submitButton.disabled = !isReady;
+                submitButton.textContent = isReady ?
+                    'Register Pet' : 'Select Owner & Fill Required Fields';
+            }
+        };
+
+        // --- Main Application Logic ---
+        document.addEventListener('DOMContentLoaded', async () => {
+
+            // --- DOM ELEMENTS ---
+            const form = document.getElementById('registerPetForm');
+            const speciesSelect = document.getElementById('species');
+            const petIcon = document.getElementById('petIcon');
+            const birthdateInput = document.getElementById('birthdate');
+            const breedSelect = document.getElementById('breed');
+            const otherBreedInput = document.getElementById('otherBreed');
+            const breedLabel = document.querySelector('label[for="breed"]'); // Get the label for the breed field
+            const ageInput = document.getElementById('age');
+            const ownerSearchInput = document.getElementById('ownerSearchInput');
+            const submitButton = document.getElementById('submitButton');
+            const sexInputs = document.querySelectorAll('input[name="sex"]');
+
+            // NEW: Register Owner Modal Elements
+            const registerOwnerModal = document.getElementById('registerOwnerModal');
+            const registerNewOwnerBtn = document.getElementById('registerNewOwnerBtn');
+            const registerOwnerModalCloseBtn = document.getElementById('registerOwnerModalCloseBtn');
+            const registerOwnerForm = document.getElementById('register-owner-form');
+
+
+            if (!form) {
+                console.error("Error: Could not find the 'registerPetForm' element.");
+                return;
+            }
+
+            // Set max attribute to today's date to prevent future dates
+            const today = new Date();
+            // Format as YYYY-MM-DD which is required by HTML date inputs
+            const todayFormatted = today.toISOString().split('T')[0];
+            if (birthdateInput) {
+                birthdateInput.setAttribute('max', todayFormatted);
+            }
+
+            // --- CONSTANTS ---
+            const speciesIcons = {
+                Dog: '<i class="fas fa-dog"></i>',
+                Cat: '<i class="fas fa-cat"></i>',
+                Bird: '<i class="fas fa-dove"></i>',
+                Reptile: '<i class="fas fa-snake"></i>',
+                'Small Mammal': '<i class="fas fa-rabbit"></i>',
+                Other: '<i class="fas fa-paw"></i>'
+            };
+            // Define default medical/record structure
+            const defaultRecords = {
+                medical: { 'Allergies': '', 'Chronic Conditions': '', 'Medications': '' },
+                vaccination: { 'Rabies': '', 'Distemper': '', 'Parvovirus': '' },
+                consultation: { 'Last Visit': '', 'Diagnosis': '', 'Treatment': '' },
+                lab: { 'VACCINES': '', 'DEWORMING': '', 'HEARTWORM': '', 'ANTI - RABIES': '' }
+            };
+
+            // --- INITIALIZATION ---
+            // Start fetching client data immediately for the search
+            initializeStaffSearch();
+
+            // Disable form submission initially until an owner is selected
+            if (submitButton) submitButton.disabled = true;
+
+            // --- OWNER SEARCH LISTENER ---
+            ownerSearchInput.addEventListener('input', (event) => {
+                const searchName = event.target.value.trim();
+                // Find the corresponding record based on the full name
+                const selectedRecord = ALL_CLIENT_RECORDS.find(record => record.fullname === searchName);
+
+                if (selectedRecord) {
+                    // Owner is found, set the global ID and display name
+                    CURRENT_OWNER_ID = selectedRecord.id;
+                } else {
+                    // Owner not found, reset ID and display
+                    CURRENT_OWNER_ID = null;
+                }
+                checkRegistrationReadiness();
+            });
+
+            // --- BREED DROPDOWN LISTENER (for "Other" option) ---
+            breedSelect.addEventListener('change', () => {
+                if (breedSelect.value === 'Other') {
+                    otherBreedInput.style.display = 'block';
+                    otherBreedInput.required = true;
+                } else {
+                    otherBreedInput.style.display = 'none';
+                    otherBreedInput.value = '';
+                    otherBreedInput.required = false;
+                }
+            });
+
+            // --- PET ICON/SPECIES LISTENER ---
+            const updateBreedDropdown = () => {
+                const selectedSpecies = speciesSelect.value;
+
+                // If 'Other' species is selected, show the text input for breed.
+                if (selectedSpecies === 'Other') {
+                    breedSelect.style.display = 'none'; // Hide dropdown
+                    otherBreedInput.style.display = 'block'; // Show text input
+                    otherBreedInput.placeholder = "Specify species and breed"; // Update placeholder
+                    otherBreedInput.required = true; // Make it required
+                    breedSelect.required = false;
+                } else {
+                    // For any other species, show and populate the dropdown.
+                    breedSelect.style.display = 'block'; // Show dropdown
+                    otherBreedInput.style.display = 'none'; // Hide text input
+                    otherBreedInput.value = ''; // Clear any custom input
+                    otherBreedInput.required = false;
+                    breedSelect.required = true;
+
+                    const breeds = breedOptions[selectedSpecies] || [];
+                    breedSelect.innerHTML = ''; // Clear existing options
+
+                    if (breeds.length > 0) {
+                        breedSelect.disabled = false;
+                        breedSelect.add(new Option('Select Breed', ''));
+                        breeds.forEach(breed => {
+                            breedSelect.add(new Option(breed, breed));
+                        });
+                    } else {
+                        // This case handles a new species without predefined breeds
+                        breedSelect.add(new Option('N/A for this species', ''));
+                        breedSelect.disabled = true;
+                    }
+                }
+            };
+
+            const updatePetIcon = () => {
+                const selectedSpecies = speciesSelect.value;
+                petIcon.innerHTML = speciesIcons[selectedSpecies] || speciesIcons.Other;
+                updateBreedDropdown(); // Also update the breed dropdown
+            };
+            speciesSelect.addEventListener('change', updatePetIcon); // This now triggers both icon and breed updates
+
+            // --- AGE CALCULATION LISTENER ---
+            const updateAge = () => {
+                const birthDateValue = birthdateInput.value;
+                const ageValue = calculateAge(birthDateValue);
+                ageInput.value = ageValue !== null ? `${ageValue} years` : '';
+            };
+            birthdateInput.addEventListener('change', updateAge);
+
+
+            // --- INPUT/SELECT LISTENERS FOR READINESS CHECK ---
+            document.getElementById('petName').addEventListener('input', checkRegistrationReadiness);
+            speciesSelect.addEventListener('change', checkRegistrationReadiness);
+            sexInputs.forEach(input => input.addEventListener('change', checkRegistrationReadiness));
+
+
+            // --- FORM SUBMISSION HANDLER ---
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                submitButton.textContent = 'Registering...';
+                submitButton.disabled = true;
+                displayFeedback('Registering pet...', false);
+
+                // Recalculate age just before submission
+                const ageValue = calculateAge(form.birthdate.value);
+                const ownerRecord = ALL_CLIENT_RECORDS.find(r => r.id === CURRENT_OWNER_ID);
+
+                if (!ownerRecord) {
+                    displayFeedback('Error: Selected owner record not found. Please re-select the owner.', true);
+                    submitButton.textContent = 'Register Pet';
+                    checkRegistrationReadiness();
+                    return;
+                }
+
+                const petData = {
+                    ownerId: CURRENT_OWNER_ID,
+                    ownerName: ownerRecord.fullname,
+                    petName: form.petName.value.trim(),
+                    species: form.species.value,
+                    sex: form.sex.value,
+                    birthdate: form.birthdate.value || null, // Use the breed dropdown value
+                    breed: form.species.value === 'Other'
+                        ? form.otherBreed.value.trim() // If species is Other, use the text input
+                        : (form.breed.value === 'Other'
+                            ? form.otherBreed.value.trim() // If breed is Other, use the text input
+                            : (form.breed.value.trim() || null)), // Otherwise, use the dropdown
+                    color: form.color.value.trim() || null,
+                    age: ageValue,
+                    weight: parseFloat(form.weight.value) || null,
+                    records: defaultRecords,
+                    createdAt: serverTimestamp()
+                };
+                const petCollectionRef = collection(db, 'pets');
+
+                try {
+                    await addDoc(petCollectionRef, petData);
+                    displayFeedback(`Pet '${petData.petName}' registered successfully for ${petData.ownerName}!`, false);
+
+                    // Reset fields and search
+                    form.reset();
+                    ownerSearchInput.value = '';
+                    CURRENT_OWNER_ID = null;
+                    petIcon.innerHTML = '';
+                    ageInput.value = '';
+                    updateBreedDropdown(); // Reset breed dropdown
+                    checkRegistrationReadiness(); // Re-disable button
+
+                } catch (error) {
+                    console.error("Error adding pet:", error);
+                    displayFeedback(`Failed to register pet. Error: ${error.message}`, true);
+                } finally {
+                    if (submitButton) {
+                        submitButton.textContent = 'Register Pet';
+                        checkRegistrationReadiness(); // Re-check readiness after attempt
+                    }
+                }
+            });
+
+            // --- NEW: Register New Owner Modal Logic ---
+            registerNewOwnerBtn.addEventListener('click', () => {
+                registerOwnerModal.classList.add('show');
+            });
+
+            registerOwnerModalCloseBtn.addEventListener('click', () => {
+                registerOwnerModal.classList.remove('show');
+            });
+
+            registerOwnerModal.addEventListener('click', (e) => {
+                if (e.target === registerOwnerModal) {
+                    registerOwnerModal.classList.remove('show');
+                }
+            });
+
+            registerOwnerForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const messageDiv = document.getElementById('register-owner-message');
+                messageDiv.textContent = 'Registering...';
+                messageDiv.style.color = 'blue';
+
+                const fullname = document.getElementById('fullname-reg').value.trim();
+                const email = document.getElementById('email-reg').value.trim();
+                const phoneNum = document.getElementById('phoneNum-reg').value.trim();
+                const username = document.getElementById('username-reg').value.trim();
+                const password = document.getElementById('password-reg').value;
+                const confirmPass = document.getElementById('confirmPass-reg').value;
+
+                if (password !== confirmPass) {
+                    messageDiv.style.color = 'red';
+                    messageDiv.textContent = 'Passwords do not match.';
+                    return;
+                }
+
+                try {
+                    const result = await registerUser({ fullname, email, phoneNum, username, password, role: 'patient' });
+                    messageDiv.innerHTML = `✅ Registration Successful!`;
+                    messageDiv.style.color = 'green';
+
+                    // Refresh the client list in the background
+                    await initializeStaffSearch();
+
+                    setTimeout(() => {
+                        registerOwnerForm.reset();
+                        messageDiv.textContent = '';
+                        registerOwnerModal.classList.remove('show');
+                    }, 2000);
+
+                } catch (error) {
+                    messageDiv.textContent = `Error: ${error.message.replace(/firebase:/i, '').trim()}`;
+                    messageDiv.style.color = 'red';
+                }
+            });
+
+            // Notification variables
+const notificationBadge = document.getElementById('notificationBadge');
+const notificationDropdown = document.getElementById('notificationDropdown');
+let notificationListener = null;
+
+// --- NOTIFICATION UTILITY FUNCTIONS ---
+const formatTimestamp = (firestoreTimestamp) => {
+    if (!firestoreTimestamp || typeof firestoreTimestamp.toDate !== 'function') return 'Unknown Time';
+    return firestoreTimestamp.toDate().toLocaleString(undefined, {
+        year: 'numeric', month: 'short', day: 'numeric',
+        hour: '2-digit', minute: '2-digit', hour12: true
+    });
+};
+function renderNotifications(notifications) {
+    notificationDropdown.innerHTML = `<div class="notification-item-header" style="padding: 10px 15px; font-weight: bold; color: white; border-bottom: 1px solid rgba(255, 255, 255, 0.4);">Notifications</div>`;
+    const unreadCount = notifications.filter(n => !n.read).length;
+
+    if (notifications.length === 0) {
+        notificationDropdown.insertAdjacentHTML('beforeend', `<div class="notification-item-empty">No new notifications.</div>`);
+    } else {
+        notifications.forEach(notif => {
+            const isRead = notif.read;
+            const item = document.createElement('div');
+            item.classList.add('notification-item');
+            if (!isRead) item.classList.add('unread'); else item.classList.add('read');
+
+            // Add special classes for different notification types
+            if (notif.type === 'PRODUCT_EXPIRING') item.classList.add('expiring');
+            if (notif.type === 'LOW_STOCK') item.classList.add('low-stock');
+            if (notif.type === 'PRODUCT_EXPIRED') item.classList.add('expired');
+
+            const timestampColor = isRead ? '#666' : '#0077b6';
+            item.innerHTML = `
+                        <div style="font-weight: ${isRead ? 'normal' : 'bold'};">${notif.message}</div>
+                        <div style="font-size: 0.75rem; color: ${timestampColor}; margin-top: 3px;">${formatTimestamp(notif.timestamp)}</div>
+                    `;
+
+            item.addEventListener('click', async () => {
+                if (!isRead) {
+                    await updateDoc(doc(db, "Notifications", notif.id), { read: true });
+                }
+                if (notif.link) {
+                    window.location.href = notif.link;
+                }
+            });
+            notificationDropdown.appendChild(item);
+        });
+    }
+
+    if (unreadCount > 0) {
+        notificationBadge.textContent = unreadCount;
+        notificationBadge.style.display = 'block';
+    } else {
+        notificationBadge.style.display = 'none';
+    }
+}
+
+const initializePage = async (user) => {
+    const userNameDisplay = document.getElementById('userNameDisplay');
+    const moduleDisplayLink = document.getElementById('moduleDisplayLink');
+    const moduleModal = document.getElementById('moduleModal');
+    const moduleModalCloseBtn = document.getElementById('moduleModalCloseBtn');
+    const logoLink = document.getElementById('logoLink');
+    const logoutLink = document.getElementById('logoutLink');
+
+    // Fetch and display user data
+    const userData = await fetchUserData(user.uid);
+    if (userData && userNameDisplay) {
+        userNameDisplay.textContent = userData.fullname || 'Staff User';
+    }
+
+    // Role-based module visibility
+    const staffModules = document.querySelectorAll('.staff-module');
+    const adminModules = document.querySelectorAll('.admin-module');
+    if (userData && (userData.role === 'admin' || userData.role === 'staff')) {
+
+        // --- NOTIFICATION LISTENER ---
+        if (notificationListener) notificationListener(); // Detach any existing listener
+
+        // Set up a real-time listener for notifications targeted at staff/admin
+        const q = query(
+            collection(db, "Notifications"),
+            where("recipientRole", "in", ["admin", "staff"]),
+            orderBy("timestamp", "desc")
+        );
+
+        notificationListener = onSnapshot(q, (snapshot) => {
+            const notifications = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            }));
+            renderNotifications(notifications); // This function is already defined in the file
+        }, (error) => console.error("Notification listener failed:", error));
+
+
+        if (moduleDisplayLink) moduleDisplayLink.style.display = 'block';
+        if (userData.role === 'admin') {
+            adminModules.forEach(btn => btn.style.display = 'block');
+            staffModules.forEach(btn => btn.style.display = 'block');
+            if (logoLink) logoLink.href = '../../admin-dashboard/adminDash.html';
+        } else { // staff
+            staffModules.forEach(btn => btn.style.display = 'block');
+            adminModules.forEach(btn => btn.style.display = 'none');
+            if (logoLink) logoLink.href = '../../staff-dashboard/staffDash.html';
+        }
+    } else {
+        if (moduleDisplayLink) moduleDisplayLink.style.display = 'none';
+    }
+
+    // Modal event listeners
+    function showModal(modal) { if (modal) { modal.classList.remove('hidden'); setTimeout(() => modal.classList.add('show'), 10); } }
+    function hideModal(modal) { if (modal) { modal.classList.remove('show'); setTimeout(() => modal.classList.add('hidden'), 300); } }
+    if (moduleDisplayLink) moduleDisplayLink.addEventListener('click', (e) => { e.preventDefault(); showModal(moduleModal); });
+    if (moduleModalCloseBtn) moduleModalCloseBtn.addEventListener('click', () => hideModal(moduleModal));
+    if (moduleModal) moduleModal.addEventListener('click', (e) => { if (e.target === moduleModal) hideModal(moduleModal); });
+
+    // --- NOTIFICATION DROPDOWN LOGIC ---
+    const notificationContainer = document.getElementById('notificationContainer');
+    if (notificationContainer) {
+        notificationContainer.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const isVisible = notificationDropdown.style.display === 'block';
+            notificationDropdown.style.display = isVisible ? 'none' : 'block';
+        });
+    }
+    // Close the dropdown if the user clicks outside of it
+    window.addEventListener('click', (event) => {
+        if (notificationDropdown.style.display === 'block' && !notificationContainer.contains(event.target)) {
+            notificationDropdown.style.display = 'none';
+        }
+    });
+
+    // Logout listener
+    logoutLink.addEventListener('click', async (e) => {
+            e.preventDefault();
+            if (confirm('Are you sure you want to log out?')) {
+                if (notificationListener) notificationListener(); // Detach listener on logout
+                await signOut(auth);
+                // The onAuthStateChanged listener will automatically handle the redirect to the login page.
+            }
+        });
+    if (logoutLink) logoutLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        signOut(auth).then(() => window.location.href = '../../SIGNUP_LOGIN/signup_login.html');
+    });
+};
+
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        initializePage(user);
+    } else {
+        window.location.href = '../../../SIGNUP_LOGIN/login.html';
+    }
+});
+            // --- END of new header logic ---
+
+
+
+            // Initial calls for the form
+            updatePetIcon();
+            updateBreedDropdown();
+        });
+    </script>
+</body>
+
+</html>
